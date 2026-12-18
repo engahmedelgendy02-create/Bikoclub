@@ -12,3 +12,4 @@
 .rig2d.speaking .closed,.rig2d.laugh .closed{animation:mouthBlend .28s ease-in-out infinite alternate;opacity:0}.rig2d .beak,.rig2d.speaking .beak,.rig2d.laugh .beak{display:none}.rig2d .piece.cape{animation-duration:6s}.biko-3d-shell.large{width:min(102%,410px);height:min(100%,435px)}.rotate-tip{bottom:14%}.hero:has(.biko-3d-shell){inset:8% 5% 14%}
 @keyframes mouthBlend{0%{opacity:0}40%{opacity:.2}100%{opacity:1}}
 @media(max-width:800px){.biko-3d-shell.large{width:98%;height:100%;max-width:315px}.hero:has(.biko-3d-shell){inset:9% 6% 14%}}
+.rig-preview{position:absolute;inset:0;min-height:0;display:grid;place-items:center;pointer-events:none}.rig-preview img{width:90%;height:90%;object-fit:contain}.rig-preview small{position:absolute;bottom:5px;color:#d9bda2;font-size:11px}.biko-webgl{position:relative}.biko-webgl canvas{position:absolute;inset:0;touch-action:pan-y}

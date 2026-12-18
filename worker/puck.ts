@@ -9,7 +9,7 @@ export async function puck(req:Request,env:Env){
  try{
   const raw=await req.text();if(raw.length>3500)return json({error:"Message too long"},413);
   const body=JSON.parse(raw);if(typeof body.text!=="string"||!body.text.trim())return json({error:"Missing text"},400);
-  const locale=body.lang==="ar"?"Egyptian Arabic":"English";const mood=["happy","laugh","think","story","wave","dance","turn"].includes(body.mood)?body.mood:"happy";
+  const locale=body.lang==="ar"?"Egyptian Arabic":"English";const mood=["happy","laugh","think","story","wave","dance","turn","fly","sit","sleep","stand","sad","surprise","celebrate","listen","blink","nod","stretch"].includes(body.mood)?body.mood:"happy";
   // Private adult prototype only. Never send secrets, raw microphone recordings, or user messages to the TTS endpoint.
   const style=`A cheerful small cartoon chick superhero, youthful, confident, upbeat and enthusiastic, warm and playful yet natural, expressive ${locale}, clear and easy for children to follow, never perform an adult announcer voice. Mood: ${mood}. Natural flexible pitch, reference about 134 Hz, do not flatten pitch; short natural pauses.`;
   const r=await fetch("https://generativelanguage.googleapis.com/v1beta/interactions",{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":env.GEMINI_API_KEY},body:JSON.stringify({model:env.GEMINI_TTS_MODEL||"gemini-3.8-flash-tts",input:[{type:"user_input",content:[{type:"text",text:body.text.slice(0,650),annotations:[{type:"speech_metadata",style}]}]}],response_format:{type:"audio"},generation_config:{speech_config:[{voice:"Puck"}]}}),signal:AbortSignal.timeout(35000)});

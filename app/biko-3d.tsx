@@ -1,56 +1,69 @@
 "use client";
 import React,{useEffect,useRef,useState} from "react";
 import * as T from "three";
-import BikoFallback from "./biko-fallback";
+import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
+import {clone} from "three/addons/utils/SkeletonUtils.js";
 import type {Mood} from "./companion-data";
-type Props={face?:string,mood?:Mood,talk?:boolean,large?:boolean,energy?:number|null};
-import {makeModel} from "./biko-model";
+type Props={face?:string;mood?:Mood;talk?:boolean;large?:boolean;energy?:number|null};
+let rigPromise:Promise<T.Group>|null=null;
+const load=()=>rigPromise??=(new GLTFLoader().loadAsync("/biko/living-rig.glb").then(g=>g.scene).catch(e=>{rigPromise=null;throw e}));
+const clamp=(n:number,min=0,max=1)=>Math.max(min,Math.min(max,n));
+const ease=(v:number)=>v*v*(3-2*v);
 export default function Biko3D({face="front",mood="happy",talk=false,large=false,energy=null}:Props){
- const host=useRef<HTMLDivElement>(null),state=useRef({mood,talk,energy}),[failed,setFailed]=useState(false);state.current={mood,talk,energy};
+ const host=useRef<HTMLDivElement>(null),state=useRef({mood,talk,energy}),[failed,setFailed]=useState(false),[loaded,setLoaded]=useState(false);state.current={mood,talk,energy};
  useEffect(()=>{
-   if(!host.current)return;
-   let render:T.WebGLRenderer;try{render=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:"low-power",premultipliedAlpha:false})}catch{setFailed(true);return}
-   const el=host.current; const scene=new T.Scene();const camera=new T.PerspectiveCamera(35,1,.1,100);
-   const r=makeModel();scene.add(r.model);
-   scene.add(new T.HemisphereLight(0xfff8df,0x6463a7,2.1));
-   const key=new T.DirectionalLight(0xfff2d0,3.15);key.position.set(-3,5,5);scene.add(key);
-   const fill=new T.DirectionalLight(0xa8c6ff,1.5);fill.position.set(4,3,2);scene.add(fill);
-   const rim=new T.DirectionalLight(0xffe9ac,2.4);rim.position.set(2,4,-4);scene.add(rim);
-   const target=face==="right"?Math.PI/2:face==="left"?-Math.PI/2:face==="back"?Math.PI:0;
-   camera.position.set(Math.sin(target)*5.9,1.79,Math.cos(target)*5.9);camera.lookAt(0,1.58,0);
-   render.setClearColor(0,0);render.setPixelRatio(Math.min(devicePixelRatio,large?1.75:1.2));render.outputColorSpace=T.SRGBColorSpace;render.toneMapping=T.ACESFilmicToneMapping;render.toneMappingExposure=1.12;
-   el.appendChild(render.domElement);render.domElement.setAttribute("aria-hidden","true");
-   const resize=()=>{const w=Math.max(1,el.clientWidth),h=Math.max(1,el.clientHeight);render.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()};const ro=new ResizeObserver(resize);ro.observe(el);resize();
-   let frame=0,prevMood: Mood="happy",started=performance.now(),rotation=0,dragging=false,lastX=0,desired=0;
-   const down=(e:PointerEvent)=>{if(!large)return;dragging=true;lastX=e.clientX;render.domElement.setPointerCapture(e.pointerId)};
-   const move=(e:PointerEvent)=>{if(dragging){desired+=(e.clientX-lastX)*.014;lastX=e.clientX}};
-   const up=()=>{dragging=false};
-   render.domElement.addEventListener("pointerdown",down);render.domElement.addEventListener("pointermove",move);render.domElement.addEventListener("pointerup",up);render.domElement.addEventListener("pointercancel",up);
-   const animate=(now:number)=>{
-     frame=requestAnimationFrame(animate);const {mood:m,talk:s,energy:e}=state.current;
-     if(m!==prevMood){started=now;prevMood=m}const t=now/1000,q=(now-started)/1000;
-     const smooth=(v:number)=>v*v*(3-2*v), wave=Math.sin(q*7), b=Math.sin(t*1.8);
-     // Stable feet and breathing: no whole-picture bounce. Each joint is posed separately.
-     r.torso.scale.set(1+.013*b,1+.016*b,1+.010*b);
-     let zl=-.11,zr=.11,yl=0,yr=0,xl=0,xr=0,headZ=.025*Math.sin(t*1.5),headX=0,headY=.04*Math.sin(t*.7),legL=0,legR=0,yaw=0;
-     if(s){const g=Math.sin(t*3.2),h=Math.sin(t*2.35+.8);zl=-.15-.25*(.5+.5*g);zr=.15+.25*(.5+.5*h);yl=-.14*Math.sin(t*2.4);yr=.18*Math.sin(t*2.25);headX=.045*Math.sin(t*3.4);headZ+=.035*Math.sin(t*2.3);}
-     if(m==="wave"){zl=-.72-.32*wave;yl=-.25+.18*Math.sin(q*5);zr=.21;headZ=-.085;headY=.05;}
-     if(m==="think"){zr=.55;yr=.48;headZ=.12;headY=-.15;headX=.12}
-     if(m==="story"){zl=-.40-.18*Math.sin(q*2.8);zr=.4+.20*Math.cos(q*2.7);yl=.17;yr=-.16;headX=.055*Math.sin(q*2.1)}
-     if(m==="laugh"){zl=-.48-.25*Math.sin(q*9);zr=.48+.24*Math.sin(q*9);headZ=.065*Math.sin(q*8);headX=-.17+.075*Math.sin(q*9);r.torso.scale.y=1+.04*Math.sin(q*9)}
-     if(m==="dance"){const d=Math.sin(q*6.6);zl=-.65-.35*d;zr=.65-.35*d;legL=.39*Math.max(0,d);legR=.39*Math.max(0,-d);r.model.position.y=.04*Math.abs(d);headZ=.12*d;yaw=.28*Math.sin(q*3.2)}
-     else{r.model.position.y=0}
-     if(m==="turn"){const p=Math.min(1,q/2.3);yaw=Math.PI*2*smooth(p);zl=-.2;zr=.2;legL=.25*Math.max(0,Math.sin(q*11));legR=.25*Math.max(0,-Math.sin(q*11));}
-     rotation+=Math.atan2(Math.sin(desired+yaw-rotation),Math.cos(desired+yaw-rotation))*.13;r.model.rotation.y=rotation;
-     r.head.rotation.set(headX,headY,headZ);r.lWing.rotation.set(xl,yl,zl);r.rWing.rotation.set(xr,yr,zr);r.lLeg.rotation.x=legL;r.rLeg.rotation.x=legR;r.capePivot.rotation.x=.045*Math.sin(t*2)+.06*Math.sin(rotation);r.capePivot.rotation.z=.028*Math.sin(t*1.7)+.08*Math.sin(rotation);
-     const blinkPhase=(t%4.7);const blink=blinkPhase>4.49?Math.max(.06,Math.abs(blinkPhase-4.595)/.105):1;r.eyeGroups.forEach(g=>g.scale.y=blink);
-     r.eyeIris.forEach(g=>{g.position.x=.022*Math.sin(t*.76);g.position.y=m==="think"?.035:.008*Math.sin(t*1.3)});
-     // Analyser energy when audio is available, phoneme-like mouth motion on device TTS.
-     const open=m==="laugh"?.55+.40*Math.abs(Math.sin(t*11)):s?(e!==null?Math.min(.98,.12+e*2.7):.15+.69*Math.abs(Math.sin(t*10.5)*Math.sin(t*5.8+.4))):.30;
-     r.jaw.rotation.x=.10+open*.37;r.jaw.position.y=-.035-open*.080;r.mouth.scale.y=.038+open*.115;r.mouth.position.y=-.02-open*.04;
-     render.render(scene,camera);
-   };frame=requestAnimationFrame(animate);
-   return()=>{cancelAnimationFrame(frame);ro.disconnect();render.domElement.removeEventListener("pointerdown",down);render.domElement.removeEventListener("pointermove",move);render.domElement.removeEventListener("pointerup",up);render.domElement.removeEventListener("pointercancel",up);scene.traverse(o=>{const mesh=o as T.Mesh;if(mesh.isMesh){mesh.geometry?.dispose();const mats=Array.isArray(mesh.material)?mesh.material:[mesh.material];mats.forEach(m=>m.dispose())}});render.dispose();render.forceContextLoss();render.domElement.remove()};
+  if(!host.current)return;let render:T.WebGLRenderer;try{render=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:"high-performance",premultipliedAlpha:false})}catch{setFailed(true);return}
+  const el=host.current,scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.1,50),pivot=new T.Group();scene.add(pivot);
+  const angle=face==="right"?Math.PI/2:face==="left"?-Math.PI/2:face==="back"?Math.PI:0;
+  camera.position.set(Math.sin(angle)*4.7,1.18,Math.cos(angle)*4.7);camera.lookAt(0,1.03,0);
+  scene.add(new T.HemisphereLight(0xfff8ef,0xaaa0a3,2.35));
+  const key=new T.DirectionalLight(0xfff1d5,2.1);key.position.set(-3,5,4);scene.add(key);
+  const fill=new T.DirectionalLight(0xe8e8ff,1.25);fill.position.set(3,1,3);scene.add(fill);
+  const edge=new T.DirectionalLight(0xffe8bf,1.1);edge.position.set(0,3,-4);scene.add(edge);
+  render.setClearColor(0,0);render.setPixelRatio(Math.min(devicePixelRatio,large?1.6:1.0));render.outputColorSpace=T.SRGBColorSpace;render.toneMapping=T.ACESFilmicToneMapping;render.toneMappingExposure=1.04;el.appendChild(render.domElement);
+  const resize=()=>{const w=Math.max(1,el.clientWidth),h=Math.max(1,el.clientHeight);render.setSize(w,h);camera.aspect=w/h;camera.fov=camera.aspect<.78?39:32;camera.updateProjectionMatrix()};const ro=new ResizeObserver(resize);ro.observe(el);resize();
+  let disposed=false,frame=0,drag=false,lastX=0,desired=0,previous:Mood="happy",from=performance.now(),yaw=0,turnBase=0,flight=0,sit=0,sleep=0,blinkAt=performance.now()+2500,blinkStart=0;
+  const bones:Record<string,T.Bone>={},rests:Record<string,T.Vector3>={},morphs:T.Mesh[]=[];
+  load().then(source=>{if(disposed)return;const model=clone(source);pivot.add(model);model.traverse(o=>{if((o as T.Bone).isBone){bones[o.name]=o as T.Bone;rests[o.name]=o.position.clone()}if((o as T.Mesh).isMesh){const m=o as T.Mesh;if(m.morphTargetInfluences)morphs.push(m);m.frustumCulled=false}});setLoaded(true)}).catch(()=>{if(!disposed)setFailed(true)});
+  const down=(e:PointerEvent)=>{if(!large)return;drag=true;lastX=e.clientX;render.domElement.setPointerCapture(e.pointerId)},move=(e:PointerEvent)=>{if(drag){desired+=(e.clientX-lastX)*.014;lastX=e.clientX}},up=()=>{drag=false};
+  render.domElement.addEventListener("pointerdown",down);render.domElement.addEventListener("pointermove",move);render.domElement.addEventListener("pointerup",up);render.domElement.addEventListener("pointercancel",up);
+  const rot=(n:string,x=0,y=0,z=0,s=.12)=>{const b=bones[n];if(!b)return;const q=new T.Quaternion().setFromEuler(new T.Euler(x,y,z,"YXZ"));b.quaternion.slerp(q,s)};
+  const pos=(n:string,x:number,y:number,z:number)=>{const b=bones[n],r=rests[n];if(b&&r)b.position.lerp(new T.Vector3(r.x+x,r.y+y,r.z+z),.1)};
+  const morph=(name:string,value:number)=>{for(const m of morphs){const idx=m.morphTargetDictionary?.[name];if(idx!==undefined&&m.morphTargetInfluences)m.morphTargetInfluences[idx]+=(value-m.morphTargetInfluences[idx])*.37}};
+  const tick=(now:number)=>{if(disposed)return;frame=requestAnimationFrame(tick);const {mood:m,talk,energy}=state.current,t=now/1000;
+   if(m!==previous){if(previous==="turn")turnBase+=Math.PI*2;previous=m;from=now}const q=(now-from)/1000;
+   let l=-.34,r=.34,ly=0,ry=0,lx=0,rx=0,lh=0,rh=0,tipL=0,tipR=0,hx=.022*Math.sin(t*1.5),hy=.04*Math.sin(t*.8),hz=.026*Math.sin(t*1.05),bodyX=0,bodyZ=.018*Math.sin(t*1.1),cape=.025*Math.sin(t*2.1),wingRate=0,flightTarget=0,sitTarget=0,sleepTarget=0;
+   if(talk){const phrase=.5+.5*Math.sin(t*2.6);l=-.23+.28*phrase;r=.27-.15*Math.sin(t*2.1);ly=.22*Math.sin(t*2);ry=-.14*Math.sin(t*2.45);hx+=.07*Math.sin(t*2.6);hz+=.045*Math.sin(t*1.55)}
+   switch(m){
+    case "listen":hy=.10;hz=.11;hx=-.06;l=-.48;r=.48;break;
+    case "think":r=.18;ry=.65;rx=-.28;hx=.12;hy=-.18;hz=-.12;break;
+    case "story":l=.04+.27*Math.sin(q*2.5);r=-.04-.23*Math.cos(q*2.4);ly=.18;ry=-.22;hy=.10*Math.sin(q*2);break;
+    case "wave":l=.62+.23*Math.sin(q*7);ly=.24;tipL=.2*Math.sin(q*8.5);hz=.07;break;
+    case "laugh":l=.12+.14*Math.sin(q*8);r=-l;hx=-.14+.12*Math.sin(q*8);bodyX=.04*Math.sin(q*8);break;
+    case "dance":l=.24+.30*Math.sin(q*5.5);r=-.24+.30*Math.sin(q*5.5);lh=.48*Math.max(0,Math.sin(q*5.5));rh=.48*Math.max(0,-Math.sin(q*5.5));bodyZ=.14*Math.sin(q*5.5);hz=.09*Math.sin(q*5.5+.5);break;
+    case "celebrate":l=.6;r=-.6;ly=.16;ry=-.16;hx=-.12;bodyZ=.04*Math.sin(q*8);lh=.12;rh=.12;break;
+    case "surprise":l=.32;r=-.32;hx=-.16;hy=0;break;
+    case "sad":l=-.57;r=.57;hx=.18;hz=.08;bodyX=.08;break;
+    case "fly":flightTarget=Math.min(1.2,.18+1.01*ease(clamp(q/1.5)));wingRate=Math.sin(q*10);l=.68*wingRate;r=-.68*wingRate;tipL=.24*Math.sin(q*10-.7);tipR=-tipL;lh=-.21;rh=-.21;bodyX=-.13;cape=-.32+.09*Math.sin(q*8);break;
+    case "sit":sitTarget=1;l=-.47;r=.47;hx=.05;break;
+    case "sleep":sitTarget=1;sleepTarget=1;l=-.72;r=.72;hx=.27;hz=.13;break;
+    case "stretch":l=.52;r=-.52;hx=-.11;bodyX=-.07;break;
+    case "nod":hx=.17*Math.sin(q*6);break;
+    case "turn":l=-.25;r=.25;lh=.25*Math.max(0,Math.sin(q*10));rh=.25*Math.max(0,-Math.sin(q*10));break;
+   }
+   flight+=(flightTarget-flight)*.055;sit+=(sitTarget-sit)*.075;sleep+=(sleepTarget-sleep)*.09;
+   const turn=m==="turn"?Math.PI*2*ease(clamp(q/2.4)):0;yaw+=Math.atan2(Math.sin(desired+turnBase+turn-yaw),Math.cos(desired+turnBase+turn-yaw))*.12;pivot.rotation.y=yaw;
+   camera.position.set(Math.sin(angle)*4.7*(1+flight*.25),1.18+flight*.5,Math.cos(angle)*4.7*(1+flight*.25));camera.lookAt(0,1.03+flight*.53,0);
+   pivot.position.y=flight*(1+.035*Math.sin(q*5));pos("Body",0,-.23*sit,0);rot("Body",bodyX+.09*sit,0,bodyZ);
+   rot("Head",hx,hy,hz);rot("Wing_L",lx,ly,l);rot("Wing_R",rx,ry,r);rot("WingTip_L",0,0,tipL);rot("WingTip_R",0,0,tipR);rot("Thigh_L",lh+.63*sit,0,.12*sit);rot("Thigh_R",rh+.63*sit,0,-.12*sit);
+   rot("Foot_L",-.62*sit-.12*lh);rot("Foot_R",-.62*sit-.12*rh);rot("Cape",cape,0,.035*Math.sin(t*1.3));rot("CapeTip",cape*.4,0,.025*Math.sin(t*2.5));
+   if(now>=blinkAt){blinkStart=now;blinkAt=now+3200+1400*Math.random()}const blink=blinkStart&&now-blinkStart<230?Math.sin(Math.PI*clamp((now-blinkStart)/230)):0;
+   morph("Blink",Math.max(sleep*.97,m==="blink"?.99:blink,m==="laugh"?.35+.30*Math.abs(Math.sin(q*5)):0));
+   const open=talk?(energy!==null?clamp(.12+energy*2.9):.19+.55*Math.abs(Math.sin(t*11)*Math.sin(t*6.7))):m==="laugh"?.77+.20*Math.sin(q*12):m==="surprise"?.89:m==="sleep"?.07:.20;
+   morph("BeakClose",clamp(1-open)*.82);morph("BeakOpen",clamp((open-.47)*1.65));
+   render.render(scene,camera);
+  };frame=requestAnimationFrame(tick);
+  return()=>{disposed=true;cancelAnimationFrame(frame);ro.disconnect();render.domElement.removeEventListener("pointerdown",down);render.domElement.removeEventListener("pointermove",move);render.domElement.removeEventListener("pointerup",up);render.domElement.removeEventListener("pointercancel",up);render.dispose();render.domElement.remove()};
  },[face,large]);
- return <div ref={host} className={"biko-webgl "+(large?"large-model":"")} role="img" aria-label="Interactive three-dimensional Biko character">{failed&&<BikoFallback face={face} mood={mood} talk={talk} energy={energy}/>}</div>
+ return <div ref={host} className={"biko-webgl "+(large?"large-model":"")} role="img" aria-label="BIKO original sculpted 3D character with articulated body">{(!loaded||failed)&&<div className="rig-preview"><img src="/biko/rig-preview.png" alt="Biko"/>{failed&&<small>3D WebGL غير متاح على هذا المتصفح</small>}</div>}</div>
 }
