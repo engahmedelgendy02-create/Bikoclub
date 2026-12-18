@@ -45,7 +45,7 @@ function protectFace(mesh:T.SkinnedMesh){
 export default function Biko3D({face="front",mood="happy",talk=false,large=false,energy=null}:Props){
  const host=useRef<HTMLDivElement>(null),state=useRef({mood,talk,energy}),[failed,setFailed]=useState(false),[loaded,setLoaded]=useState(false);state.current={mood,talk,energy};
  useEffect(()=>{
-  if(!host.current)return;let render:T.WebGLRenderer;try{render=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:"high-performance",premultipliedAlpha:false})}catch{setFailed(true);return}
+  if(!host.current)return;let render:T.WebGLRenderer;try{render=new T.WebGLRenderer({alpha:true,antialias:!window.matchMedia("(pointer: coarse)").matches,powerPreference:"default",premultipliedAlpha:false})}catch{setFailed(true);return}
   const el=host.current,scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.1,50),pivot=new T.Group();scene.add(pivot);
   const angle=face==="right"?Math.PI/2:face==="left"?-Math.PI/2:face==="back"?Math.PI:0;
   camera.position.set(Math.sin(angle)*4.7,1.18,Math.cos(angle)*4.7);camera.lookAt(0,1.03,0);
@@ -106,7 +106,7 @@ export default function Biko3D({face="front",mood="happy",talk=false,large=false
    render.render(scene,camera);
    if(renderedRig){renderedRig=false;setLoaded(true)}
   };frame=requestAnimationFrame(tick);
-  return()=>{disposed=true;cancelAnimationFrame(frame);ro.disconnect();render.domElement.removeEventListener("pointerdown",down);render.domElement.removeEventListener("pointermove",move);render.domElement.removeEventListener("pointerup",up);render.domElement.removeEventListener("pointercancel",up);for(const g of rigGeometries)g.dispose();render.dispose();render.domElement.remove()};
+  return()=>{disposed=true;cancelAnimationFrame(frame);ro.disconnect();render.domElement.removeEventListener("pointerdown",down);render.domElement.removeEventListener("pointermove",move);render.domElement.removeEventListener("pointerup",up);render.domElement.removeEventListener("pointercancel",up);for(const g of rigGeometries)g.dispose();render.dispose();render.forceContextLoss();render.domElement.remove()};
  },[face,large]);
  return <div ref={host} className={"biko-webgl "+(large?"large-model":"")} data-render={loaded&&!failed?"webgl":failed?"fallback":"loading"} role="img" aria-label="BIKO original sculpted 3D character with articulated body">{(!loaded||failed)&&<div className="rig-preview"><img src="/biko/rig-preview.png" alt="Biko"/>{failed&&<small>3D WebGL غير متاح على هذا المتصفح</small>}</div>}</div>
 }

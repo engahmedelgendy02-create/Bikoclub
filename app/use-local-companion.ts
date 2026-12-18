@@ -12,6 +12,11 @@ export function useLocalCompanion(lang:Lang,onMood:(m:Mood)=>void,onMessage:(m:L
  const hide=()=>{if(document.hidden)stop()};document.addEventListener("visibilitychange",hide);window.addEventListener("pagehide",hide);
  return()=>{alive.current=false;stop();void engine.current?.unload().catch(()=>{});engine.current=null;document.removeEventListener("visibilitychange",hide);window.removeEventListener("pagehide",hide);window.speechSynthesis?.removeEventListener("voiceschanged",update)}},[lang]);
  function stop(){session.current=false;job.current++;thinking.current=false;if(restart.current)clearTimeout(restart.current);try{recognizer.current?.abort()}catch{}recognizer.current=null;if(typeof speechSynthesis!=="undefined")speechSynthesis.cancel();setActive(false);setPhase("off");callbacks.current.onMood("happy");engine.current?.interruptGenerate()}
+ async function unload(){
+  stop();const previous=engine.current;engine.current=null;history.current=[];
+  setReady(false);setProgress(0);
+  if(previous)await previous.unload().catch(()=>{});
+ }
  async function load(size:ModelSize){
   if(loadingRef.current)return;stop();setError("");setLoading(true);loadingRef.current=true;setProgress(0);setReady(false);
   try{if(engine.current){await engine.current.unload();engine.current=null}
@@ -62,5 +67,5 @@ export function useLocalCompanion(lang:Lang,onMood:(m:Mood)=>void,onMessage:(m:L
   if(!voices.some(v=>v.voiceURI===voiceURI)){setError(lang==="ar"?"اختار أو نزّل صوت عربي محلي على الموبايل الأول.":"Install or select a local voice first.");return}
   session.current=true;setActive(true);setPhase("listening");listen()
  }
- return {ready,loading,progress,error,phase,active,voices,voiceURI,setVoiceURI,allowBrowserSpeech,setAllowBrowserSpeech,listenInfo,load,ask,start,stop};
+ return {ready,loading,progress,error,phase,active,voices,voiceURI,setVoiceURI,allowBrowserSpeech,setAllowBrowserSpeech,listenInfo,load,unload,ask,start,stop};
 }
