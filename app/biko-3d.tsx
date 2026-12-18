@@ -9,6 +9,39 @@ let rigPromise:Promise<T.Group>|null=null;
 const load=()=>rigPromise??=(new GLTFLoader().loadAsync("/biko/protected-face-v7.glb").then(g=>g.scene).catch(e=>{rigPromise=null;throw e}));
 const clamp=(n:number,min=0,max=1)=>Math.max(min,Math.min(max,n));
 const ease=(v:number)=>v*v*(3-2*v);
+const fade=(v:number,a:number,b:number)=>ease(clamp((v-a)/(b-a)));
+/** The original asset is a fused mesh. Fade shoulder skin weights out of
+ * the jaw/cheek area before upload, without touching UVs or vertex positions. */
+function protectFace(mesh:T.SkinnedMesh){
+ const names=mesh.skeleton.bones.map(b=>b.name);
+ const head=names.indexOf("Head"),body=names.indexOf("Body");
+ const g=mesh.geometry.clone(), p=g.getAttribute("position"), idx=g.getAttribute("skinIndex"), w=g.getAttribute("skinWeight");
+ if(head<0||body<0||!p||!idx||!w){g.dispose();return}
+ for(let i=0;i<p.count;i++){
+  const y=p.getY(i),z=p.getZ(i);
+  const cheek=1-fade(Math.abs(p.getX(i)),.64,.80);
+  const keep=1-cheek*Math.max(fade(y,.92,1.035),fade(z,.12,.255)*fade(y,.82,.98));
+  if(keep>.99999)continue;
+  const js=[idx.getX(i),idx.getY(i),idx.getZ(i),idx.getW(i)];
+  const ws=[w.getX(i),w.getY(i),w.getZ(i),w.getW(i)];
+  const sums=new Map<number,number>();let residual=0;
+  for(let k=0;k<4;k++){
+   const joint=js[k],weight=ws[k];
+   const delta=/^Wing/.test(names[joint]??"")?weight*(1-keep):0;
+   residual+=delta;sums.set(joint,(sums.get(joint)??0)+weight-delta);
+  }
+  if(residual<1e-7)continue;
+  // Keep neighboring protected points bound to a rigid, unchanged transform.
+  const stable=y>=1 ? head : body;
+  sums.set(stable,(sums.get(stable)??0)+residual);
+  const row=[...sums].sort((a,b)=>b[1]-a[1]).slice(0,4);
+  const total=row.reduce((a,v)=>a+v[1],0)||1;
+  while(row.length<4)row.push([0,0]);
+  idx.setXYZW(i,row[0][0],row[1][0],row[2][0],row[3][0]);
+  w.setXYZW(i,row[0][1]/total,row[1][1]/total,row[2][1]/total,row[3][1]/total);
+ }
+ idx.needsUpdate=true;w.needsUpdate=true;mesh.geometry=g;
+}
 export default function Biko3D({face="front",mood="happy",talk=false,large=false,energy=null}:Props){
  const host=useRef<HTMLDivElement>(null),state=useRef({mood,talk,energy}),[failed,setFailed]=useState(false),[loaded,setLoaded]=useState(false);state.current={mood,talk,energy};
  useEffect(()=>{
@@ -23,11 +56,12 @@ export default function Biko3D({face="front",mood="happy",talk=false,large=false
   render.setClearColor(0,0);render.setPixelRatio(Math.min(devicePixelRatio,large?1.6:1.0));render.outputColorSpace=T.SRGBColorSpace;render.toneMapping=T.ACESFilmicToneMapping;render.toneMappingExposure=1.33;el.appendChild(render.domElement);
   const resize=()=>{const w=Math.max(1,el.clientWidth),h=Math.max(1,el.clientHeight);render.setSize(w,h);camera.aspect=w/h;camera.fov=camera.aspect<.78?39:32;camera.updateProjectionMatrix()};const ro=new ResizeObserver(resize);ro.observe(el);resize();
   let disposed=false,frame=0,drag=false,lastX=0,startX=0,startY=0,captured=false,desired=0,previous:Mood="happy",from=performance.now(),yaw=0,turnBase=0,flight=0,sit=0,sleep=0,blinkAt=performance.now()+2500,blinkStart=0;
-  const bones:Record<string,T.Bone>={},rests:Record<string,T.Vector3>={},morphs:T.Mesh[]=[];
-  load().then(source=>{if(disposed)return;const model=clone(source);pivot.add(model);model.traverse(o=>{if((o as T.Bone).isBone){bones[o.name]=o as T.Bone;rests[o.name]=o.position.clone()}if((o as T.Mesh).isMesh){const m=o as T.Mesh;if(m.morphTargetInfluences)morphs.push(m);m.frustumCulled=false}});setLoaded(true)}).catch(()=>{if(!disposed)setFailed(true)});
+  const bones:Record<string,T.Bone>={},rests:Record<string,T.Vector3>={},binds:Record<string,T.Quaternion>={},morphs:T.Mesh[]=[],rigGeometries:T.BufferGeometry[]=[];
+  let renderedRig=false;
+  load().then(source=>{if(disposed)return;const model=clone(source);pivot.add(model);model.traverse(o=>{if((o as T.Bone).isBone){bones[o.name]=o as T.Bone;rests[o.name]=o.position.clone();binds[o.name]=o.quaternion.clone()}if((o as T.Mesh).isMesh){const m=o as T.Mesh;if((m as T.SkinnedMesh).isSkinnedMesh){const original=m.geometry;protectFace(m as T.SkinnedMesh);if(m.geometry!==original)rigGeometries.push(m.geometry)}if(m.morphTargetInfluences)morphs.push(m);m.frustumCulled=false}});renderedRig=true}).catch(()=>{if(!disposed)setFailed(true)});
   const down=(e:PointerEvent)=>{if(!large)return;drag=true;captured=e.pointerType==="mouse";lastX=startX=e.clientX;startY=e.clientY;if(captured)render.domElement.setPointerCapture(e.pointerId)},move=(e:PointerEvent)=>{if(drag){if(!captured){const dx=Math.abs(e.clientX-startX),dy=Math.abs(e.clientY-startY);if(dy>8&&dy>dx){drag=false;return}if(dx<8||dx<dy)return;captured=true;render.domElement.setPointerCapture(e.pointerId)}desired+=(e.clientX-lastX)*.014;lastX=e.clientX}},up=()=>{drag=false;captured=false};
   render.domElement.addEventListener("pointerdown",down);render.domElement.addEventListener("pointermove",move);render.domElement.addEventListener("pointerup",up);render.domElement.addEventListener("pointercancel",up);
-  const rot=(n:string,x=0,y=0,z=0,s=.12)=>{const b=bones[n];if(!b)return;const q=new T.Quaternion().setFromEuler(new T.Euler(x,y,z,"YXZ"));b.quaternion.slerp(q,s)};
+  const rot=(n:string,x=0,y=0,z=0,s=.12)=>{const b=bones[n];if(!b)return;const q=new T.Quaternion().setFromEuler(new T.Euler(x,y,z,"YXZ"));q.premultiply(binds[n]);b.quaternion.slerp(q,s)};
   const pos=(n:string,x:number,y:number,z:number)=>{const b=bones[n],r=rests[n];if(b&&r)b.position.lerp(new T.Vector3(r.x+x,r.y+y,r.z+z),.1)};
   const morph=(name:string,value:number)=>{for(const m of morphs){const idx=m.morphTargetDictionary?.[name];if(idx!==undefined&&m.morphTargetInfluences)m.morphTargetInfluences[idx]+=(value-m.morphTargetInfluences[idx])*.37}};
   const tick=(now:number)=>{if(disposed)return;frame=requestAnimationFrame(tick);const {mood:m,talk,energy}=state.current,t=now/1000;
@@ -58,7 +92,10 @@ export default function Biko3D({face="front",mood="happy",talk=false,large=false
    pivot.position.y-=.045*sit;pos("Body",0,0,0);rot("Body",0,0,0);
    pivot.rotation.x=clamp(bodyX,-.05,.05);pivot.rotation.z=clamp(bodyZ,-.065,.065);
    // Rigid head until independent facial surfaces are available; prevent sinking into neck.
-   rot("Head",0,0,0);rot("Wing_L",lx,ly,l);rot("Wing_R",rx,ry,r);rot("WingTip_L",0,0,tipL);rot("WingTip_R",0,0,tipR);rot("Thigh_L",lh+.63*sit,0,.12*sit);rot("Thigh_R",rh+.63*sit,0,-.12*sit);
+   rot("Head",0,0,0);// Shoulders may swing outwards, but not into the cheeks. Whole-body
+   // bobbing, yaw, cape, feet and speech still animate.
+   rot("Wing_L",clamp(lx,-.20,.20),clamp(ly,-.27,.27),clamp(l,-.62,.42));
+   rot("Wing_R",clamp(rx,-.20,.20),clamp(ry,-.27,.27),clamp(r,-.42,.62));rot("WingTip_L",0,0,tipL);rot("WingTip_R",0,0,tipR);rot("Thigh_L",lh+.63*sit,0,.12*sit);rot("Thigh_R",rh+.63*sit,0,-.12*sit);
    rot("Foot_L",-.62*sit-.12*lh);rot("Foot_R",-.62*sit-.12*rh);rot("Cape",cape,0,.035*Math.sin(t*1.3));rot("CapeTip",cape*.4,0,.025*Math.sin(t*2.5));
    if(now>=blinkAt){blinkStart=now;blinkAt=now+3200+1400*Math.random()}const blink=blinkStart&&now-blinkStart<230?Math.sin(Math.PI*clamp((now-blinkStart)/230)):0;
    // Fused eye/mask topology: disable collapse morph rather than distorting the original face.
@@ -67,8 +104,9 @@ export default function Biko3D({face="front",mood="happy",talk=false,large=false
    // Only small jaw movement until independent eyelids and mandible are sculpted.
    morph("BeakClose",0);morph("BeakOpen",talk?clamp((open-.47)*.65)*.12:0);
    render.render(scene,camera);
+   if(renderedRig){renderedRig=false;setLoaded(true)}
   };frame=requestAnimationFrame(tick);
-  return()=>{disposed=true;cancelAnimationFrame(frame);ro.disconnect();render.domElement.removeEventListener("pointerdown",down);render.domElement.removeEventListener("pointermove",move);render.domElement.removeEventListener("pointerup",up);render.domElement.removeEventListener("pointercancel",up);render.dispose();render.domElement.remove()};
+  return()=>{disposed=true;cancelAnimationFrame(frame);ro.disconnect();render.domElement.removeEventListener("pointerdown",down);render.domElement.removeEventListener("pointermove",move);render.domElement.removeEventListener("pointerup",up);render.domElement.removeEventListener("pointercancel",up);for(const g of rigGeometries)g.dispose();render.dispose();render.domElement.remove()};
  },[face,large]);
- return <div ref={host} className={"biko-webgl "+(large?"large-model":"")} role="img" aria-label="BIKO original sculpted 3D character with articulated body">{(!loaded||failed)&&<div className="rig-preview"><img src="/biko/rig-preview.png" alt="Biko"/>{failed&&<small>3D WebGL غير متاح على هذا المتصفح</small>}</div>}</div>
+ return <div ref={host} className={"biko-webgl "+(large?"large-model":"")} data-render={loaded&&!failed?"webgl":failed?"fallback":"loading"} role="img" aria-label="BIKO original sculpted 3D character with articulated body">{(!loaded||failed)&&<div className="rig-preview"><img src="/biko/rig-preview.png" alt="Biko"/>{failed&&<small>3D WebGL غير متاح على هذا المتصفح</small>}</div>}</div>
 }
