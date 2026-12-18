@@ -47,3 +47,5 @@ yarn-error.log*
 /public/biko/cpu-worker-v11.mjs
 
 /public/biko/cpu-runtime-v10/
+
+/public/biko/mobile-safe-v12.js
