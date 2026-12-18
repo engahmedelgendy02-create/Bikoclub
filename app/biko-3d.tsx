@@ -54,15 +54,18 @@ export default function Biko3D({face="front",mood="happy",talk=false,large=false
    flight+=(flightTarget-flight)*.055;sit+=(sitTarget-sit)*.075;sleep+=(sleepTarget-sleep)*.09;
    const turn=m==="turn"?Math.PI*2*ease(clamp(q/2.4)):0;yaw+=Math.atan2(Math.sin(desired+turnBase+turn-yaw),Math.cos(desired+turnBase+turn-yaw))*.12;pivot.rotation.y=yaw;
    camera.position.set(Math.sin(angle)*4.7*(1+flight*.25),1.18+flight*.5,Math.cos(angle)*4.7*(1+flight*.25));camera.lookAt(0,1.03+flight*.53,0);
-   pivot.position.y=flight*(1+.035*Math.sin(q*5));pos("Body",0,-.23*sit,0);rot("Body",bodyX+.09*sit,0,bodyZ);
-   rot("Head",hx,hy,hz);rot("Wing_L",lx,ly,l);rot("Wing_R",rx,ry,r);rot("WingTip_L",0,0,tipL);rot("WingTip_R",0,0,tipR);rot("Thigh_L",lh+.63*sit,0,.12*sit);rot("Thigh_R",rh+.63*sit,0,-.12*sit);
+   pivot.position.y=flight*(1+.035*Math.sin(q*5));// Keep torso height and neck bind pose intact. Move the whole avatar, not a collapsed torso.
+   pivot.position.y-=.045*sit;pos("Body",0,0,0);rot("Body",0,0,0);
+   pivot.rotation.x=clamp(bodyX,-.05,.05);pivot.rotation.z=clamp(bodyZ,-.065,.065);
+   // Rigid head until independent facial surfaces are available; prevent sinking into neck.
+   rot("Head",0,0,0);rot("Wing_L",lx,ly,l);rot("Wing_R",rx,ry,r);rot("WingTip_L",0,0,tipL);rot("WingTip_R",0,0,tipR);rot("Thigh_L",lh+.63*sit,0,.12*sit);rot("Thigh_R",rh+.63*sit,0,-.12*sit);
    rot("Foot_L",-.62*sit-.12*lh);rot("Foot_R",-.62*sit-.12*rh);rot("Cape",cape,0,.035*Math.sin(t*1.3));rot("CapeTip",cape*.4,0,.025*Math.sin(t*2.5));
    if(now>=blinkAt){blinkStart=now;blinkAt=now+3200+1400*Math.random()}const blink=blinkStart&&now-blinkStart<230?Math.sin(Math.PI*clamp((now-blinkStart)/230)):0;
    // Fused eye/mask topology: disable collapse morph rather than distorting the original face.
    morph("Blink",0);
    const open=talk?(energy!==null?clamp(.12+energy*2.9):.19+.55*Math.abs(Math.sin(t*11)*Math.sin(t*6.7))):m==="laugh"?.77+.20*Math.sin(q*12):m==="surprise"?.89:m==="sleep"?.07:.20;
    // Only small jaw movement until independent eyelids and mandible are sculpted.
-   morph("BeakClose",clamp(1-open)*.20);morph("BeakOpen",clamp((open-.47)*.65)*.30);
+   morph("BeakClose",0);morph("BeakOpen",talk?clamp((open-.47)*.65)*.12:0);
    render.render(scene,camera);
   };frame=requestAnimationFrame(tick);
   return()=>{disposed=true;cancelAnimationFrame(frame);ro.disconnect();render.domElement.removeEventListener("pointerdown",down);render.domElement.removeEventListener("pointermove",move);render.domElement.removeEventListener("pointerup",up);render.domElement.removeEventListener("pointercancel",up);render.dispose();render.domElement.remove()};
