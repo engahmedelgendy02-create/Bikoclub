@@ -1,4 +1,4 @@
-export const moods=["happy","laugh","think","story","wave","dance","turn","fly","sit","sleep","stand","sad","surprise","celebrate","listen","blink","nod","stretch"] as const;
+export const moods=["happy","laugh","think","story","wave","dance","turn","fly","sit","sleep","stand","sad","surprise","celebrate","listen","blink","nod","stretch","wink","jump","walk","run","lookLeft","lookRight","lookUp","lookDown","salute","clap","shake","kick","cheer"] as const;
 export type Mood=typeof moods[number];
 export type Beat={mood:Mood,seconds:number};
 export type Answer={text:string,mood:Mood,beats?:Beat[]};

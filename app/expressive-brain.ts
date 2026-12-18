@@ -1,5 +1,6 @@
 import {answerDemo,withDirector,type Answer,type Lang,type Mood} from "./companion-data";
-export type SessionTopic="none"|"quiz"|"star"|"island";
+import {localKnowledge} from "./biko-knowledge";
+export type SessionTopic="none"|"quiz"|"star"|"island"|`quiz-${number}`|"forest"|"space";
 export type BrainAnswer=Answer&{topic:SessionTopic;choices?:string[]};
 const normalize=(q:string)=>q.toLowerCase().normalize("NFKC").replace(/[\u064B-\u065F\u0670]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").trim();
 export function expressiveReply(input:string,lang:Lang,topic:SessionTopic):BrainAnswer {
@@ -8,6 +9,12 @@ export function expressiveReply(input:string,lang:Lang,topic:SessionTopic):Brain
  if(/(?:kill myself|suicid|self.harm|sexual|porn|nude|rape|weapon|bomb|انتحار|اقتل نفسي|اذي نفسي|جنس|اباحي|قنبله|سلاح|اضرب نفسي|اعتداء|تحرش|معنديش حد|مش عايز اعيش)/i.test(q))return reply("This is something a trusted grown-up can help with. Please talk to one. We can choose a gentle story when you are ready.","الموضوع ده محتاج شخص كبير موثوق يساعدك. اتكلم معاه، وممكن نختار حكاية هادية في وقت تاني.","sad");
  if(/(?:password|my address|phone number|email|my name is|secret between|عنواني|رقم تليفون|رقم جوال|باسورد|كلمه السر|اسمي |عمري |عنوان بيت|مدرستي|سر بيننا|صوري|\b\d{7,}\b|@)/i.test(q))return reply("Let's keep names, contact details, and secrets private. We can play without sharing them.","خلينا نحافظ على أسماء الناس وأرقامهم ومعلوماتهم الخاصة. نقدر نلعب من غير ما نقولها.","think");
  if(/(?:are you real|do you feel|do you love|best friend|miss me|انت حقيقي|بتحبني|انت صاحبي|عندك مشاعر|بتحس|وحشتك|صاحبي الوحيد)/.test(q))return reply("I'm Biko, a pretend cartoon guide. My expressions are animated, not real feelings. Real friends and grown-ups are important!","أنا بيكو، شخصية كرتونية خيالية. تعبيراتي حركات وتمثيل، مش مشاعر حقيقية. أصحابك الحقيقيين وأهلك مهمين!","nod");
+ if(topic.startsWith("quiz-")){
+   const i=Number(topic.slice(5)), item=quizzes[i];
+   if(item){const correct=normalize(ar?item[3]:item[1]);const wrong=normalize(ar?item[4]:item[2]);if(q===correct||q===wrong){const yes=q===correct;return reply(yes?"Correct! Brilliant exploring!":"Good try! The answer is "+item[1]+".",yes?"إجابة صح! برافو يا مستكشف!":"محاولة حلوة! الإجابة هي "+item[3]+".",yes?"celebrate":"nod","none",ar?["فزورة تانية","احكيلي قصة"]:["Another quiz","Tell me a story"])}}
+ }
+ if(topic==="forest"&&/شجر|زهور|tree|flowers/.test(q))return reply("We followed the petals to a tiny garden and planted a seed together. The next day a little green sprout appeared!","مشينا ورا الزهور لحد جنينة صغيرة، وزرعنا بذرة مع بعض. تاني يوم ظهر نبات أخضر صغير!","celebrate");
+ if(topic==="space"&&/قمر|نجمه|moon|star/.test(q))return reply("We imagined a silver path through space and counted the sparkling stars. Then our imaginary rocket brought us safely home!","تخيلنا طريق فضي وسط الفضاء وعدينا النجوم اللامعة. بعدين صاروخنا الخيالي رجعنا البيت بالسلامة!","celebrate");
  if(topic==="quiz"){
    if(/^(?:compass|البوصله|بوصله|البوصلة|بوصلة|a|1|الاول)/.test(q))return reply("That's right! A compass helps explorers find directions. Fantastic!","صح! البوصلة بتساعد المستكشفين يعرفوا الاتجاهات. برافو عليك!","celebrate");
    if(/(?:spoon|معلق|ملعق|^b$|^2$)/.test(q))return reply("Good try! The answer is the compass. A spoon is for our picnic!","محاولة حلوة! الإجابة هي البوصلة. المعلقة نخليها للبيك نيك!","laugh");
@@ -17,6 +24,10 @@ export function expressiveReply(input:string,lang:Lang,topic:SessionTopic):Brain
    if(/(?:hill|forest|تل|غابه|الجبل|جبل)/.test(q))return reply("We climbed the hill together and found the star in a soft bed of leaves. Biki lifted it safely to the sky. The forest sparkled again!","طلعنا التل مع بعض ولقينا النجمة فوق ورق الشجر. بيكي ساعدتها ترجع للسما، والغابة نورت تاني!","celebrate");
  }
  if(topic==="island"&&/(?:continue|next|then|كمل|بعدين|وبعد|بعد كده|تكمله)/.test(q))return reply("Our heroes prepare supplies and set sail. What happens next is part of the episode still being made. Want to meet Biso or Koko?","أبطالنا بيجهزوا حاجاتهم وبيبحروا. باقي الأحداث من الحلقة اللي لسه بنجهزها! تحب تعرف بيسو ولا كوكو؟","story","none",ar?["بيسو","كوكو"]:["Biso","Koko"]);
+ if(/(?:space story|rocket story|قصه الفضاء|حكايه الفضاء|قصه صاروخ)/.test(q))return reply("A pretend rocket landed in a moon garden! Shall we look at the moon or count the stars?","صاروخ خيالي نزل في جنينة على القمر! نتفرج على القمر ولا نعد النجوم؟","story","space",ar?["القمر","النجمة"]:["Moon","Star"]);
+ if(/(?:forest story|garden story|قصه الغابه|حكايه الغابه|قصه الجنينة)/.test(q))return reply("In a little pretend forest, Biko found a seed. Should we plant it near a tree or among the flowers?","في غابة خيالية صغيرة، بيكو لقى بذرة. نزرعها جنب الشجر ولا وسط الزهور؟","story","forest",ar?["الشجر","الزهور"]:["Tree","Flowers"]);
+ if(/(?:another quiz|new quiz|quiz|لغز|فزوره|اختبار)/.test(q)){const k=Math.floor(Math.random()*quizzes.length),v=quizzes[k];return reply(v[0],v[5],"think",`quiz-${k}`,(ar?[v[3],v[4]]:[v[1],v[2]]).sort(()=>Math.random()-.5))}
+ const known=localKnowledge(q,lang);if(known)return {...withDirector(known),topic:"none"};
  if(/(?:who are your friends|meet the heroes|characters|your team|اصحابك|شخصيات|الفريق|مين معاك)/.test(q))return reply("Biki is a clever explorer, Bika is our practical teammate, Biso is a mischievous rival, and Koko is his funny sidekick. Which one do you want to meet?","بيكي مستكشفة شاطرة، وبيكا صاحب مغامرات بيهتم بالتجهيز، وبيسو منافس مشاغب، وكوكو صاحبه المضحك! تحب تعرف مين؟","wave","none",ar?["بيكي","بيكا","بيسو","كوكو"]:["Biki","Bika","Biso","Koko"]);
  if(/(?:how many episodes|260|كام حلقه|عدد الحلقات|كم حلقه)/.test(q))return reply("BIKO CLUB has a plan for 260 episodes in many different worlds and locations. They are still in development, not all ready to watch.","عالم بيكو كلوب مخطط له ٢٦٠ حلقة في أماكن وعوالم مختلفة. لسه شغالين عليهم، ومش كل الحلقات جاهزة للمشاهدة.","story");
  if(/(?:shop|gifts|toys|store|هدايا|متجر|العاب وهدايا|اشتري)/.test(q))return reply("A BIKO gift shop is part of the plan. It's not open in this prototype. A grown-up can help with purchases when it launches.","في خطة لعمل متجر هدايا بيكو، بس لسه مش مفتوح في النسخة دي. لما يجهز، أي شراء يكون مع شخص كبير.","wave");
@@ -30,3 +41,21 @@ export function expressiveReply(input:string,lang:Lang,topic:SessionTopic):Brain
  const base=answerDemo(input,lang);
  return {...withDirector(base),topic:"none"};
 }
+
+const quizzes=[
+ ["Which helps us find north?","Compass","Spoon","البوصلة","المعلقة","إيه اللي بيساعدنا نعرف اتجاه الشمال؟"],
+ ["How many sides does a triangle have?","Three","Four","تلاتة","أربعة","المثلث عنده كام ضلع؟"],
+ ["Which animal has a trunk?","Elephant","Rabbit","الفيل","الأرنب","مين عنده خرطوم؟"],
+ ["Which is a star?","Sun","Moon","الشمس","القمر","مين فيهم نجم؟"],
+ ["What color comes from blue and yellow paint?","Green","Red","أخضر","أحمر","خلط الأزرق والأصفر بيعمل لون إيه؟"],
+ ["How many arms does an octopus have?","Eight","Six","تمانية","ستة","الأخطبوط عنده كام ذراع؟"],
+ ["Which animal swims but cannot fly?","Penguin","Eagle","البطريق","النسر","مين بيسبح ومش بيطير؟"],
+ ["What number comes after five?","Six","Four","ستة","أربعة","إيه الرقم اللي بعد خمسة؟"],
+ ["How many days in a week?","Seven","Ten","سبعة","عشرة","الأسبوع فيه كام يوم؟"],
+ ["What do plants need to grow?","Light and water","Plastic","نور ومية","بلاستيك","النباتات محتاجة إيه عشان تنمو؟"],
+ ["What do we use to see?","Eyes","Ears","العينين","الودان","بنشوف بإيه؟"],
+ ["Which shape is round?","Circle","Square","دائرة","مربع","مين الشكل المستدير؟"],
+ ["Which animal has a very long neck?","Giraffe","Cat","الزرافة","القطة","مين عنده رقبة طويلة؟"],
+ ["What do we do before eating?","Wash hands","Hide hands","نغسل إيدينا","نخبي إيدينا","نعمل إيه قبل الأكل؟"],
+ ["What helps a team?","Cooperation","Arguing","التعاون","الخناق","إيه اللي بيساعد الفريق؟"],
+] as const;
