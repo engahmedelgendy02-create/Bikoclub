@@ -6,7 +6,7 @@ import {clone} from "three/addons/utils/SkeletonUtils.js";
 import type {Mood} from "./companion-data";
 type Props={face?:string;mood?:Mood;talk?:boolean;large?:boolean;energy?:number|null};
 let rigPromise:Promise<T.Group>|null=null;
-const load=()=>rigPromise??=(new GLTFLoader().loadAsync("/biko/living-rig.glb").then(g=>g.scene).catch(e=>{rigPromise=null;throw e}));
+const load=()=>rigPromise??=(new GLTFLoader().loadAsync("/biko/protected-face-v7.glb").then(g=>g.scene).catch(e=>{rigPromise=null;throw e}));
 const clamp=(n:number,min=0,max=1)=>Math.max(min,Math.min(max,n));
 const ease=(v:number)=>v*v*(3-2*v);
 export default function Biko3D({face="front",mood="happy",talk=false,large=false,energy=null}:Props){
@@ -20,12 +20,12 @@ export default function Biko3D({face="front",mood="happy",talk=false,large=false
   const key=new T.DirectionalLight(0xfff1d5,2.1);key.position.set(-3,5,4);scene.add(key);
   const fill=new T.DirectionalLight(0xe8e8ff,1.25);fill.position.set(3,1,3);scene.add(fill);
   const edge=new T.DirectionalLight(0xffe8bf,1.1);edge.position.set(0,3,-4);scene.add(edge);
-  render.setClearColor(0,0);render.setPixelRatio(Math.min(devicePixelRatio,large?1.6:1.0));render.outputColorSpace=T.SRGBColorSpace;render.toneMapping=T.ACESFilmicToneMapping;render.toneMappingExposure=1.04;el.appendChild(render.domElement);
+  render.setClearColor(0,0);render.setPixelRatio(Math.min(devicePixelRatio,large?1.6:1.0));render.outputColorSpace=T.SRGBColorSpace;render.toneMapping=T.ACESFilmicToneMapping;render.toneMappingExposure=1.33;el.appendChild(render.domElement);
   const resize=()=>{const w=Math.max(1,el.clientWidth),h=Math.max(1,el.clientHeight);render.setSize(w,h);camera.aspect=w/h;camera.fov=camera.aspect<.78?39:32;camera.updateProjectionMatrix()};const ro=new ResizeObserver(resize);ro.observe(el);resize();
-  let disposed=false,frame=0,drag=false,lastX=0,desired=0,previous:Mood="happy",from=performance.now(),yaw=0,turnBase=0,flight=0,sit=0,sleep=0,blinkAt=performance.now()+2500,blinkStart=0;
+  let disposed=false,frame=0,drag=false,lastX=0,startX=0,startY=0,captured=false,desired=0,previous:Mood="happy",from=performance.now(),yaw=0,turnBase=0,flight=0,sit=0,sleep=0,blinkAt=performance.now()+2500,blinkStart=0;
   const bones:Record<string,T.Bone>={},rests:Record<string,T.Vector3>={},morphs:T.Mesh[]=[];
   load().then(source=>{if(disposed)return;const model=clone(source);pivot.add(model);model.traverse(o=>{if((o as T.Bone).isBone){bones[o.name]=o as T.Bone;rests[o.name]=o.position.clone()}if((o as T.Mesh).isMesh){const m=o as T.Mesh;if(m.morphTargetInfluences)morphs.push(m);m.frustumCulled=false}});setLoaded(true)}).catch(()=>{if(!disposed)setFailed(true)});
-  const down=(e:PointerEvent)=>{if(!large)return;drag=true;lastX=e.clientX;render.domElement.setPointerCapture(e.pointerId)},move=(e:PointerEvent)=>{if(drag){desired+=(e.clientX-lastX)*.014;lastX=e.clientX}},up=()=>{drag=false};
+  const down=(e:PointerEvent)=>{if(!large)return;drag=true;captured=e.pointerType==="mouse";lastX=startX=e.clientX;startY=e.clientY;if(captured)render.domElement.setPointerCapture(e.pointerId)},move=(e:PointerEvent)=>{if(drag){if(!captured){const dx=Math.abs(e.clientX-startX),dy=Math.abs(e.clientY-startY);if(dy>8&&dy>dx){drag=false;return}if(dx<8||dx<dy)return;captured=true;render.domElement.setPointerCapture(e.pointerId)}desired+=(e.clientX-lastX)*.014;lastX=e.clientX}},up=()=>{drag=false;captured=false};
   render.domElement.addEventListener("pointerdown",down);render.domElement.addEventListener("pointermove",move);render.domElement.addEventListener("pointerup",up);render.domElement.addEventListener("pointercancel",up);
   const rot=(n:string,x=0,y=0,z=0,s=.12)=>{const b=bones[n];if(!b)return;const q=new T.Quaternion().setFromEuler(new T.Euler(x,y,z,"YXZ"));b.quaternion.slerp(q,s)};
   const pos=(n:string,x:number,y:number,z:number)=>{const b=bones[n],r=rests[n];if(b&&r)b.position.lerp(new T.Vector3(r.x+x,r.y+y,r.z+z),.1)};
