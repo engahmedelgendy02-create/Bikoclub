@@ -11,11 +11,14 @@
     "build": "node scripts/run-framework.mjs build",
     "start": "node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js dev --config dist/server/wrangler.json --local --persist-to .wrangler/state --ip 127.0.0.1 --inspector-port 0",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
-    "db:generate": "drizzle-kit generate"
+    "db:generate": "drizzle-kit generate",
+    "prebuild": "node scripts/build-biko-cpu.mjs",
+    "predev": "node scripts/build-biko-cpu.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
     "@hookform/resolvers": "^5.7.1",
+    "@huggingface/transformers": "4.3.2",
     "@mlc-ai/web-llm": "^0.2.89",
     "@shadcn/react": "^0.3.0",
     "@types/three": "^0.187.0",

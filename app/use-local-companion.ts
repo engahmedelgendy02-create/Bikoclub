@@ -1,27 +1,29 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
-import type {MLCEngine} from "@mlc-ai/web-llm";
-import {makeBrain,generate,safeRedirect,expression,type ModelSize,type Log} from "./local-brain";
+import {makeBrain,generate,safeRedirect,expression,type ModelSize,type LocalBrain,type Log} from "./local-brain";
 import type {Lang,Mood} from "./companion-data";
 type Phase="off"|"listening"|"thinking"|"speaking";
 export function useLocalCompanion(lang:Lang,onMood:(m:Mood)=>void,onMessage:(m:Log)=>void){
  const [ready,setReady]=useState(false),[loading,setLoading]=useState(false),[progress,setProgress]=useState(0),[error,setError]=useState(""),[phase,setPhase]=useState<Phase>("off"),[active,setActive]=useState(false),[voices,setVoices]=useState<SpeechSynthesisVoice[]>([]),[voiceURI,setVoiceURI]=useState(""),[allowBrowserSpeech,setAllowBrowserSpeech]=useState(false),[listenInfo,setListenInfo]=useState("");
- const engine=useRef<MLCEngine|null>(null),loadingRef=useRef(false),session=useRef(false),recognizer=useRef<any>(null),job=useRef(0),thinking=useRef(false),history=useRef<Log[]>([]),restart=useRef<ReturnType<typeof setTimeout>|null>(null),alive=useRef(true), callbacks=useRef({onMood,onMessage});callbacks.current={onMood,onMessage};
+ const engine=useRef<LocalBrain|null>(null),loadingRef=useRef(false),loadController=useRef<AbortController|null>(null),session=useRef(false),recognizer=useRef<any>(null),job=useRef(0),thinking=useRef(false),history=useRef<Log[]>([]),restart=useRef<ReturnType<typeof setTimeout>|null>(null),alive=useRef(true), callbacks=useRef({onMood,onMessage});callbacks.current={onMood,onMessage};
  const locale=lang==="ar"?"ar-EG":"en-US";
  useEffect(()=>{alive.current=true;setReady(false);setProgress(0);history.current=[];const update=()=>{if(typeof speechSynthesis!=="undefined"){const all=speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith(lang)&&v.localService);setVoices(all);setVoiceURI(v=>all.some(x=>x.voiceURI===v)?v:(all.find(a=>/female|zira|samantha|naayf|aisha|amina|ليلى|أنثى/i.test(a.name))||all[0])?.voiceURI||"")}};update();window.speechSynthesis?.addEventListener("voiceschanged",update);
  const hide=()=>{if(document.hidden)stop()};document.addEventListener("visibilitychange",hide);window.addEventListener("pagehide",hide);
- return()=>{alive.current=false;stop();void engine.current?.unload().catch(()=>{});engine.current=null;document.removeEventListener("visibilitychange",hide);window.removeEventListener("pagehide",hide);window.speechSynthesis?.removeEventListener("voiceschanged",update)}},[lang]);
+ return()=>{alive.current=false;loadController.current?.abort();stop();void engine.current?.unload().catch(()=>{});engine.current=null;document.removeEventListener("visibilitychange",hide);window.removeEventListener("pagehide",hide);window.speechSynthesis?.removeEventListener("voiceschanged",update)}},[lang]);
  function stop(){session.current=false;job.current++;thinking.current=false;if(restart.current)clearTimeout(restart.current);try{recognizer.current?.abort()}catch{}recognizer.current=null;if(typeof speechSynthesis!=="undefined")speechSynthesis.cancel();setActive(false);setPhase("off");callbacks.current.onMood("happy");engine.current?.interruptGenerate()}
  async function unload(){
   stop();const previous=engine.current;engine.current=null;history.current=[];
   setReady(false);setProgress(0);
   if(previous)await previous.unload().catch(()=>{});
  }
- async function load(size:ModelSize){
-  if(loadingRef.current)return;stop();setError("");setLoading(true);loadingRef.current=true;setProgress(0);setReady(false);
+ function cancelLoad(){loadController.current?.abort();}
+ async function load(size:ModelSize,cacheOnly=false){
+  if(loadingRef.current)return false;stop();setError("");setLoading(true);loadingRef.current=true;setProgress(0);setReady(false);
+  const controller=new AbortController();loadController.current=controller;
   try{if(engine.current){await engine.current.unload();engine.current=null}
-   const e=await makeBrain(size,n=>{if(alive.current)setProgress(Math.round(Math.max(0,Math.min(1,n))*100))});if(!alive.current){await e.unload();return}engine.current=e;setReady(true);setProgress(100);
-  }catch(e){if(alive.current)setError(e instanceof Error?e.message:"Could not load local model")}finally{loadingRef.current=false;if(alive.current)setLoading(false)}
+   const e=await makeBrain(size,n=>{if(alive.current&&!controller.signal.aborted)setProgress(Math.round(Math.max(0,Math.min(1,n))*100))},controller.signal,cacheOnly);if(!alive.current||controller.signal.aborted){await e.unload();return false}engine.current=e;setReady(true);setProgress(100);return true;
+  }catch(e){if(alive.current&&!controller.signal.aborted)setError(cacheOnly?(lang==="ar"?"الملفات المحفوظة غير مكتملة أو تعذّر فتحها. يمكنك تنزيل الملفات الناقصة يدويًا.":"Saved files were incomplete or unreadable. You can manually download missing files."):(lang==="ar"?"تعذّر تجهيز العقل المحلي. جرّب شبكة Wi-Fi مستقرة. ":"Local setup failed. Try a stable Wi-Fi connection. ")+(e instanceof Error?e.message:""));return false}
+  finally{loadController.current=null;loadingRef.current=false;if(alive.current)setLoading(false)}
  }
  function speak(text:string,done:()=>void){
   if(!session.current){done();return}
@@ -45,7 +47,11 @@ export function useLocalCompanion(lang:Lang,onMood:(m:Mood)=>void,onMessage:(m:L
    if(session.current){speak(guarded,()=>{if(id===job.current&&session.current){setPhase("listening");restart.current=setTimeout(()=>listen(),350)}else if(id===job.current)setPhase("off")})}
    else setPhase("off");
    return true;
-  }catch(e){if(id===job.current){setError(e instanceof Error?e.message:"Local generation failed");setPhase("off");thinking.current=false;if(session.current)stop()}return false}
+  }catch(e){if(id===job.current){const current=engine.current;
+ if(current&&"backend" in current&&current.backend==="cpu"&&!current.alive()){engine.current=null;setReady(false);setProgress(0);}
+ const message=e instanceof Error?e.message:"Local generation failed";
+ setError(lang==="ar"&&message==="Local reply timed out."?"الرد المحلي اتأخر ووقف. النسخة دي لسه تجريبية.":message);
+ setPhase("off");thinking.current=false;if(session.current)stop()}return false}
  }
  function listen(){
   if(!session.current||thinking.current)return;const Speech=(window as any).SpeechRecognition||(window as any).webkitSpeechRecognition;
@@ -67,5 +73,5 @@ export function useLocalCompanion(lang:Lang,onMood:(m:Mood)=>void,onMessage:(m:L
   if(!voices.some(v=>v.voiceURI===voiceURI)){setError(lang==="ar"?"اختار أو نزّل صوت عربي محلي على الموبايل الأول.":"Install or select a local voice first.");return}
   session.current=true;setActive(true);setPhase("listening");listen()
  }
- return {ready,loading,progress,error,phase,active,voices,voiceURI,setVoiceURI,allowBrowserSpeech,setAllowBrowserSpeech,listenInfo,load,unload,ask,start,stop};
+ return {ready,loading,progress,error,phase,active,voices,voiceURI,setVoiceURI,allowBrowserSpeech,setAllowBrowserSpeech,listenInfo,load,cancelLoad,unload,ask,start,stop};
 }
