@@ -1,4 +1,4 @@
-export type Mood = "happy"|"laugh"|"think"|"story"|"wave";
+export type Mood = "happy"|"laugh"|"think"|"story"|"wave"|"dance"|"turn";
 export type Answer = {text:string,mood:Mood};
 export type Lang = "ar"|"en";
 export const knowledge = `BIKO CLUB is an original planned children's entertainment universe, currently a private prototype. Biko is a brave, cheerful yellow chick hero with a blue mask and red cape. Biki discovers the treasure legend in a book and plans the route; Bika is a practical teammate who packs compass and snacks. Biso is a mischievous rival who steals the treasure map; Koko is his funny sidekick who thinks treasure might be food. In Episode 1, the heroes investigate the legend of an island with golden eggs and rubies, pack supplies and set sail. A planned future website includes episodes, games, stories/books, learning, character introductions, parents' area, shop and Magic Portal hologram mode. Immersive rooms and 260 episodes are in development, not currently live. Never claim they are already available. The private demo can introduce these concepts, tell short original fiction, offer a simple quiz and animate Biko. Do not ask for personal data, secrets, addresses, names or pictures. No commercial pressure, emotional dependence, daily engagement pressure or unsupervised advice. Encourage involving a trusted adult for personal or safety matters.`;
@@ -8,7 +8,8 @@ export function answerDemo(input:string,lang:Lang):Answer{
  const a=(en:string,arabic:string,mood:Mood="happy"):Answer=>({text:ar?arabic:en,mood});
  if(/(address|password|phone number|عنوان|باسورد|رقم.?تليفون|سر بيننا|secret)/i.test(q))return a("Let's keep personal information private. Ask a grown-up if you need help. Want to explore the island?","خلينا نحافظ على معلوماتنا الخاصة. ولو محتاج مساعدة، اسأل شخص كبير بتثق فيه. تحب نستكشف الجزيرة؟","think");
  if(/(laugh|joke|ضحك|نكت|هزر)/.test(q))return a("Ha ha! Why did the little chick bring a ladder? To reach the high notes! Hahaha!","هاهاها! مرة كتكوت لبس نظارة شمس بالليل. قال: أنا نجم، لازم أستعد للشهرة! هاهاها!","laugh");
- if(/(dance|رقص|لف|spin)/.test(q))return a("One, two, three! Super Biko dance!","واحد، اتنين، تلاتة! رقصة سوبر بيكو!","wave");
+ if(/(spin|turn around|rotate|لف|دور)/.test(q))return a("Look! I can turn all the way around. Ta-da!","بُص! هلف لفة كاملة، وهاكون قدامك تاني! تادا!","turn");
+ if(/(dance|رقص)/.test(q))return a("One, two, three! Super Biko dance!","واحد، اتنين، تلاتة! رقصة سوبر بيكو!","dance");
  if(/(biki|بيكي)/.test(q))return a("Biki is our clever explorer! She found the treasure legend in a book and planned the way to the island.","بيكي مستكشفة شاطرة! هي اللي لقت حكاية الكنز في كتاب وخططت للطريق للجزيرة.");
  if(/(bika|بيكا)/.test(q))return a("Bika is a great teammate. Bika brought the compass and snacks for our adventure!","بيكا صاحب مغامرات رائع! جهز البوصلة والوجبات الخفيفة لرحلتنا.");
  if(/(biso|بيسو)/.test(q))return a("Biso is our mischievous rival. He secretly took the treasure map. Let's see what happens!","بيسو منافس مشاغب! أخد خريطة الكنز من غير ما نعرف. يا ترى إيه اللي هيحصل؟","think");
