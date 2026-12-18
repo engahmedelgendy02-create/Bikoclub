@@ -4,9 +4,10 @@ import * as T from "three";
 import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
 import {clone} from "three/addons/utils/SkeletonUtils.js";
 import type {Mood} from "./companion-data";
-type Props={face?:string;mood?:Mood;talk?:boolean;large?:boolean;energy?:number|null};
+import BikoFallback from "./biko-fallback";
+type Props={face?:string;mood?:Mood;talk?:boolean;large?:boolean;energy?:number|null;onRender?:(status:"loading"|"webgl"|"fallback")=>void};
 let rigPromise:Promise<T.Group>|null=null;
-const load=()=>rigPromise??=(new GLTFLoader().loadAsync("/biko/protected-face-v7.glb").then(g=>g.scene).catch(e=>{rigPromise=null;throw e}));
+const load=()=>rigPromise??=(new GLTFLoader().loadAsync("/biko/protected-face-mobile-v13.glb").then(g=>g.scene).catch(e=>{rigPromise=null;throw e}));
 const clamp=(n:number,min=0,max=1)=>Math.max(min,Math.min(max,n));
 const ease=(v:number)=>v*v*(3-2*v);
 const fade=(v:number,a:number,b:number)=>ease(clamp((v-a)/(b-a)));
@@ -42,8 +43,9 @@ function protectFace(mesh:T.SkinnedMesh){
  }
  idx.needsUpdate=true;w.needsUpdate=true;mesh.geometry=g;
 }
-export default function Biko3D({face="front",mood="happy",talk=false,large=false,energy=null}:Props){
+export default function Biko3D({face="front",mood="happy",talk=false,large=false,energy=null,onRender}:Props){
  const host=useRef<HTMLDivElement>(null),state=useRef({mood,talk,energy}),[failed,setFailed]=useState(false),[loaded,setLoaded]=useState(false);state.current={mood,talk,energy};
+ useEffect(()=>{onRender?.(failed?"fallback":loaded?"webgl":"loading")},[failed,loaded,onRender]);
  useEffect(()=>{
   if(!host.current)return;let render:T.WebGLRenderer;try{render=new T.WebGLRenderer({alpha:true,antialias:!window.matchMedia("(pointer: coarse)").matches,powerPreference:"default",premultipliedAlpha:false})}catch{setFailed(true);return}
   const el=host.current,scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.1,50),pivot=new T.Group();scene.add(pivot);
@@ -53,9 +55,9 @@ export default function Biko3D({face="front",mood="happy",talk=false,large=false
   const key=new T.DirectionalLight(0xfff1d5,2.1);key.position.set(-3,5,4);scene.add(key);
   const fill=new T.DirectionalLight(0xe8e8ff,1.25);fill.position.set(3,1,3);scene.add(fill);
   const edge=new T.DirectionalLight(0xffe8bf,1.1);edge.position.set(0,3,-4);scene.add(edge);
-  render.setClearColor(0,0);render.setPixelRatio(Math.min(devicePixelRatio,large?1.6:1.0));render.outputColorSpace=T.SRGBColorSpace;render.toneMapping=T.ACESFilmicToneMapping;render.toneMappingExposure=1.33;el.appendChild(render.domElement);
+  render.setClearColor(0,0);render.setPixelRatio(Math.min(devicePixelRatio,window.matchMedia("(pointer: coarse)").matches?1.0:large?1.35:1.0));render.outputColorSpace=T.SRGBColorSpace;render.toneMapping=T.ACESFilmicToneMapping;render.toneMappingExposure=1.33;el.appendChild(render.domElement);
   const resize=()=>{const w=Math.max(1,el.clientWidth),h=Math.max(1,el.clientHeight);render.setSize(w,h);camera.aspect=w/h;camera.fov=camera.aspect<.78?39:32;camera.updateProjectionMatrix()};const ro=new ResizeObserver(resize);ro.observe(el);resize();
-  let disposed=false,frame=0,drag=false,lastX=0,startX=0,startY=0,captured=false,desired=0,previous:Mood="happy",from=performance.now(),yaw=0,turnBase=0,flight=0,sit=0,sleep=0,blinkAt=performance.now()+2500,blinkStart=0;
+  let disposed=false,frame=0,lastFrame=0,contextLost=false,drag=false,lastX=0,startX=0,startY=0,captured=false,desired=0,previous:Mood="happy",from=performance.now(),yaw=0,turnBase=0,flight=0,sit=0,sleep=0,blinkAt=performance.now()+2500,blinkStart=0;
   const bones:Record<string,T.Bone>={},rests:Record<string,T.Vector3>={},binds:Record<string,T.Quaternion>={},morphs:T.Mesh[]=[],rigGeometries:T.BufferGeometry[]=[];
   let renderedRig=false;
   load().then(source=>{if(disposed)return;const model=clone(source);pivot.add(model);model.traverse(o=>{if((o as T.Bone).isBone){bones[o.name]=o as T.Bone;rests[o.name]=o.position.clone();binds[o.name]=o.quaternion.clone()}if((o as T.Mesh).isMesh){const m=o as T.Mesh;if((m as T.SkinnedMesh).isSkinnedMesh){const original=m.geometry;protectFace(m as T.SkinnedMesh);if(m.geometry!==original)rigGeometries.push(m.geometry)}if(m.morphTargetInfluences)morphs.push(m);m.frustumCulled=false}});renderedRig=true}).catch(()=>{if(!disposed)setFailed(true)});
@@ -64,7 +66,7 @@ export default function Biko3D({face="front",mood="happy",talk=false,large=false
   const rot=(n:string,x=0,y=0,z=0,s=.12)=>{const b=bones[n];if(!b)return;const q=new T.Quaternion().setFromEuler(new T.Euler(x,y,z,"YXZ"));q.premultiply(binds[n]);b.quaternion.slerp(q,s)};
   const pos=(n:string,x:number,y:number,z:number)=>{const b=bones[n],r=rests[n];if(b&&r)b.position.lerp(new T.Vector3(r.x+x,r.y+y,r.z+z),.1)};
   const morph=(name:string,value:number)=>{for(const m of morphs){const idx=m.morphTargetDictionary?.[name];if(idx!==undefined&&m.morphTargetInfluences)m.morphTargetInfluences[idx]+=(value-m.morphTargetInfluences[idx])*.37}};
-  const tick=(now:number)=>{if(disposed)return;frame=requestAnimationFrame(tick);const {mood:m,talk,energy}=state.current,t=now/1000;
+  const tick=(now:number)=>{if(disposed||contextLost)return;frame=requestAnimationFrame(tick);if(document.hidden||now-lastFrame<32)return;lastFrame=now;const {mood:m,talk,energy}=state.current,t=now/1000;
    if(m!==previous){if(previous==="turn")turnBase+=Math.PI*2;previous=m;from=now}const q=(now-from)/1000;
    let l=-.34,r=.34,ly=0,ry=0,lx=0,rx=0,lh=0,rh=0,tipL=0,tipR=0,hx=.022*Math.sin(t*1.5),hy=.04*Math.sin(t*.8),hz=.026*Math.sin(t*1.05),bodyX=0,bodyZ=.018*Math.sin(t*1.1),cape=.025*Math.sin(t*2.1),wingRate=0,flightTarget=0,sitTarget=0,sleepTarget=0;
    if(talk){const phrase=.5+.5*Math.sin(t*1.2);l=-.27+.15*phrase;r=.28-.09*Math.sin(t*.95);ly=.10*Math.sin(t*.9);ry=-.06*Math.sin(t*1.05);hx+=.025*Math.sin(t*1.4);hz+=.015*Math.sin(t*.8)}
@@ -105,8 +107,9 @@ export default function Biko3D({face="front",mood="happy",talk=false,large=false
    morph("BeakClose",0);morph("BeakOpen",talk?clamp((open-.47)*.65)*.12:0);
    render.render(scene,camera);
    if(renderedRig){renderedRig=false;setLoaded(true)}
-  };frame=requestAnimationFrame(tick);
-  return()=>{disposed=true;cancelAnimationFrame(frame);ro.disconnect();render.domElement.removeEventListener("pointerdown",down);render.domElement.removeEventListener("pointermove",move);render.domElement.removeEventListener("pointerup",up);render.domElement.removeEventListener("pointercancel",up);for(const g of rigGeometries)g.dispose();render.dispose();render.forceContextLoss();render.domElement.remove()};
+  };
+  const lose=(e:Event)=>{e.preventDefault();contextLost=true;cancelAnimationFrame(frame);setFailed(true)};render.domElement.addEventListener("webglcontextlost",lose);frame=requestAnimationFrame(tick);
+  return()=>{disposed=true;cancelAnimationFrame(frame);ro.disconnect();render.domElement.removeEventListener("webglcontextlost",lose);render.domElement.removeEventListener("pointerdown",down);render.domElement.removeEventListener("pointermove",move);render.domElement.removeEventListener("pointerup",up);render.domElement.removeEventListener("pointercancel",up);for(const g of rigGeometries)g.dispose();render.dispose();render.forceContextLoss();render.domElement.remove()};
  },[face,large]);
- return <div ref={host} className={"biko-webgl "+(large?"large-model":"")} data-render={loaded&&!failed?"webgl":failed?"fallback":"loading"} role="img" aria-label="BIKO original sculpted 3D character with articulated body">{(!loaded||failed)&&<div className="rig-preview"><img src="/biko/rig-preview.png" alt="Biko"/>{failed&&<small>3D WebGL غير متاح على هذا المتصفح</small>}</div>}</div>
+ return <div ref={host} className={"biko-webgl "+(large?"large-model":"")} data-render={loaded&&!failed?"webgl":failed?"fallback":"loading"} role="img" aria-label="BIKO original sculpted 3D character with articulated body">{(!loaded||failed)&&<div className="rig-preview"><BikoFallback face={face} mood={mood} talk={talk} energy={energy}/>{failed&&<small>3D WebGL غير متاح على هذا المتصفح</small>}</div>}</div>
 }
