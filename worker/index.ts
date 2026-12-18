@@ -1,3 +1,4 @@
+import {realtime} from "./realtime";
 import {puck} from "./puck";
 import {companion} from "./companion";
 import handler from "vinext/server/fetch-handler";
@@ -6,6 +7,7 @@ import type { ConnectorBinding } from "../lib/connector-contract.mjs";
 
 const worker = {
   fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext<{ CONNECTORS?: ConnectorBinding }>) {
+    if(new URL(request.url).pathname==="/api/realtime") return realtime(request,env as Cloudflare.Env & {OPENAI_API_KEY?:string;OPENAI_REALTIME_MODEL?:string;OPENAI_REALTIME_VOICE?:string});
     if(new URL(request.url).pathname==="/api/puck") return puck(request,env as Cloudflare.Env & {GEMINI_API_KEY?:string;GEMINI_TTS_MODEL?:string});
     if(new URL(request.url).pathname==="/api/companion") return companion(request,env as Cloudflare.Env & {OPENAI_API_KEY?:string;OPENAI_MODEL?:string});
     let binding = ctx.props?.CONNECTORS;

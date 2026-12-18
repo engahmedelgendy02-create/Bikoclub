@@ -33,7 +33,7 @@ export default function Biko3D({face="front",mood="happy",talk=false,large=false
   const tick=(now:number)=>{if(disposed)return;frame=requestAnimationFrame(tick);const {mood:m,talk,energy}=state.current,t=now/1000;
    if(m!==previous){if(previous==="turn")turnBase+=Math.PI*2;previous=m;from=now}const q=(now-from)/1000;
    let l=-.34,r=.34,ly=0,ry=0,lx=0,rx=0,lh=0,rh=0,tipL=0,tipR=0,hx=.022*Math.sin(t*1.5),hy=.04*Math.sin(t*.8),hz=.026*Math.sin(t*1.05),bodyX=0,bodyZ=.018*Math.sin(t*1.1),cape=.025*Math.sin(t*2.1),wingRate=0,flightTarget=0,sitTarget=0,sleepTarget=0;
-   if(talk){const phrase=.5+.5*Math.sin(t*2.6);l=-.23+.28*phrase;r=.27-.15*Math.sin(t*2.1);ly=.22*Math.sin(t*2);ry=-.14*Math.sin(t*2.45);hx+=.07*Math.sin(t*2.6);hz+=.045*Math.sin(t*1.55)}
+   if(talk){const phrase=.5+.5*Math.sin(t*1.2);l=-.27+.15*phrase;r=.28-.09*Math.sin(t*.95);ly=.10*Math.sin(t*.9);ry=-.06*Math.sin(t*1.05);hx+=.025*Math.sin(t*1.4);hz+=.015*Math.sin(t*.8)}
    switch(m){
     case "listen":hy=.10;hz=.11;hx=-.06;l=-.48;r=.48;break;
     case "think":r=.18;ry=.65;rx=-.28;hx=.12;hy=-.18;hz=-.12;break;
@@ -58,9 +58,11 @@ export default function Biko3D({face="front",mood="happy",talk=false,large=false
    rot("Head",hx,hy,hz);rot("Wing_L",lx,ly,l);rot("Wing_R",rx,ry,r);rot("WingTip_L",0,0,tipL);rot("WingTip_R",0,0,tipR);rot("Thigh_L",lh+.63*sit,0,.12*sit);rot("Thigh_R",rh+.63*sit,0,-.12*sit);
    rot("Foot_L",-.62*sit-.12*lh);rot("Foot_R",-.62*sit-.12*rh);rot("Cape",cape,0,.035*Math.sin(t*1.3));rot("CapeTip",cape*.4,0,.025*Math.sin(t*2.5));
    if(now>=blinkAt){blinkStart=now;blinkAt=now+3200+1400*Math.random()}const blink=blinkStart&&now-blinkStart<230?Math.sin(Math.PI*clamp((now-blinkStart)/230)):0;
-   morph("Blink",Math.max(sleep*.97,m==="blink"?.99:blink,m==="laugh"?.35+.30*Math.abs(Math.sin(q*5)):0));
+   // Fused eye/mask topology: disable collapse morph rather than distorting the original face.
+   morph("Blink",0);
    const open=talk?(energy!==null?clamp(.12+energy*2.9):.19+.55*Math.abs(Math.sin(t*11)*Math.sin(t*6.7))):m==="laugh"?.77+.20*Math.sin(q*12):m==="surprise"?.89:m==="sleep"?.07:.20;
-   morph("BeakClose",clamp(1-open)*.82);morph("BeakOpen",clamp((open-.47)*1.65));
+   // Only small jaw movement until independent eyelids and mandible are sculpted.
+   morph("BeakClose",clamp(1-open)*.20);morph("BeakOpen",clamp((open-.47)*.65)*.30);
    render.render(scene,camera);
   };frame=requestAnimationFrame(tick);
   return()=>{disposed=true;cancelAnimationFrame(frame);ro.disconnect();render.domElement.removeEventListener("pointerdown",down);render.domElement.removeEventListener("pointermove",move);render.domElement.removeEventListener("pointerup",up);render.domElement.removeEventListener("pointercancel",up);render.dispose();render.domElement.remove()};
