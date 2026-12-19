@@ -1,26 +1,129 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>سينما بيكو</title><link rel="stylesheet" href="/club-media/club.css"><script src="/club-media/club-content-ui.js" defer></script><link rel="stylesheet" href="/club-media/club-commerce.css"><link rel="stylesheet" href="/club-media/club-brand.css">
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171640">
+<title>سينما بيكو | BIKO CLUB</title>
 <link rel="icon" href="/club-scene/club-logo-official.webp">
-<link rel="stylesheet" href="/club-media/club-mobile.css"><script src="/club-media/club-mobile.js" defer></script>
+<link rel="stylesheet" href="/club-media/club.css">
+<link rel="stylesheet" href="/club-media/club-commerce.css">
+<link rel="stylesheet" href="/club-media/club-brand.css">
+<link rel="stylesheet" href="/club-media/club-mobile.css">
 <link rel="stylesheet" href="/club-scene/scene.css">
+<link rel="stylesheet" href="/club-media/club-cinema.css">
+<script src="/club-media/club-content-ui.js" defer></script>
+<script src="/club-media/club-mobile.js" defer></script>
 </head>
 <body data-page="watch">
-<header class="top"><nav class="nav" aria-label="BIKO CLUB"><a class="brand biko-shared-emblem" href="/club.html" aria-label="BIKO CLUB"><img src="/club-scene/club-logo-official.webp" width="274" height="141" alt="BIKO CLUB"></a><div class="nav-links"><a href="/club.html" data-ar="خريطة النادي" data-en="Club map">خريطة النادي</a><a href="/club-biko.html" data-ar="غرفة بيكو" data-en="Biko’s room">غرفة بيكو</a></div><button type="button" class="small" id="watch-lang">English</button></nav></header>
-<main class="main">
-<div class="section-title"><div><p class="overline" data-ar="اختَر ما تشاهده" data-en="CHOOSE WHAT TO WATCH">اختَر ما تشاهده</p><h1 data-ar="سينما بيكو" data-en="Biko Cinema">سينما بيكو</h1><p data-ar="ابدأ بفيديو التعريف. الحلقات الكاملة تُضاف هنا عندما تصبح جاهزة للمشاهدة." data-en="Start with the introduction. Full episodes appear here when they’re ready to watch.">ابدأ بفيديو التعريف. الحلقات الكاملة تُضاف هنا عندما تصبح جاهزة للمشاهدة.</p></div></div>
-<section id="club-video-list" aria-label="فيديوهات بيكو"></section>
-<div class="watch-screen"><h2 id="club-screen-title" aria-live="polite"></h2><video playsinline controls preload="none" id="club-screen" hidden></video></div>
-<section class="club-merch" id="watch-next" hidden aria-labelledby="watch-next-title">
-<h2 id="watch-next-title" data-ar="اختَر طريقك" data-en="Choose what happens next">اختَر طريقك</h2>
-<div class="club-merch-links"><a class="small" href="/club-stories.html?book=oasis" data-ar="اتبع خريطة الواحة" data-en="Follow the oasis map">اتبع خريطة الواحة</a><a class="small" href="/club-arcade.html" data-ar="افتح بطاقات المغامرة" data-en="Open the adventure cards">افتح بطاقات المغامرة</a></div>
-</section>
-<aside class="club-merch" data-club-placement="watch" hidden></aside>
+<a class="cinema-skip" href="#cinema-main" data-ar="انتقل إلى السينما" data-en="Skip to the cinema">انتقل إلى السينما</a>
+<header class="top"><nav class="nav" aria-label="BIKO CLUB">
+ <a class="brand biko-shared-emblem" href="/club.html" aria-label="BIKO CLUB"><img src="/club-scene/club-logo-official.webp" width="274" height="141" alt="BIKO CLUB"></a>
+ <div class="nav-links"><a href="/club.html" data-ar="خريطة النادي" data-en="Club map">خريطة النادي</a><a href="/club-biko.html" data-ar="غرفة بيكو" data-en="Biko’s room">غرفة بيكو</a></div>
+ <button type="button" class="small cinema-language" id="watch-lang" aria-label="Change language">English</button>
+</nav></header>
+<main class="main cinema-main" id="cinema-main">
+ <section class="cinema-hero" aria-labelledby="cinema-title">
+  <div class="cinema-hero-copy">
+   <p class="cinema-kicker" data-ar="قاعة العرض" data-en="THE SCREENING ROOM">قاعة العرض</p>
+   <h1 id="cinema-title" data-ar="سينما بيكو" data-en="Biko Cinema">سينما بيكو</h1>
+   <p class="cinema-lead" data-ar="قابل بيكو وأصدقاءه. ستجد هنا كل فيديو وحلقة جاهزة للمشاهدة." data-en="Meet Biko and his friends. Videos and episodes appear here when they’re ready to watch.">قابل بيكو وأصدقاءه. ستجد هنا كل فيديو وحلقة جاهزة للمشاهدة.</p>
+   <button type="button" class="cinema-cta" id="cinema-start"><span aria-hidden="true">▶</span><span data-ar="شاهد فيديو التعريف" data-en="Watch the introduction">شاهد فيديو التعريف</span></button>
+  </div>
+  <picture class="cinema-hero-art">
+   <source media="(max-width: 620px)" srcset="/club-scene/hero-phone.webp">
+   <img src="/club-scene/hero-wide.webp" width="958" height="529" fetchpriority="high" alt="">
+  </picture>
+ </section>
+ <div class="cinema-grid">
+  <section class="cinema-screening" aria-labelledby="club-screen-title">
+   <div class="cinema-stage-heading">
+    <div><p class="cinema-kicker" data-ar="شاشة بيكو" data-en="BIKO’S SCREEN">شاشة بيكو</p><h2 id="club-screen-title" aria-live="polite" tabindex="-1">اختر فيديو للمشاهدة</h2></div>
+   </div>
+   <div class="watch-screen cinema-player">
+    <div id="cinema-placeholder" class="cinema-idle" aria-hidden="true">
+     <img src="/club-scene/gate-cinema.webp" width="336" height="161" loading="lazy" alt="">
+    </div>
+    <video playsinline controls preload="none" id="club-screen" hidden></video>
+   </div>
+   <p id="cinema-player-status" class="cinema-status" role="status" hidden></p>
+   <section class="club-merch cinema-next" id="watch-next" hidden aria-labelledby="watch-next-title">
+    <h2 id="watch-next-title" data-ar="اختَر طريقك" data-en="Choose what happens next">اختَر طريقك</h2>
+    <div class="club-merch-links"><a class="small" href="/club-stories.html?book=oasis" data-ar="اتبع خريطة الواحة" data-en="Follow the oasis map">اتبع خريطة الواحة</a><a class="small" href="/club-arcade.html" data-ar="افتح بطاقات المغامرة" data-en="Open the adventure cards">افتح بطاقات المغامرة</a></div>
+   </section>
+  </section>
+  <section class="cinema-shelf" aria-labelledby="cinema-shelf-title">
+   <div class="cinema-shelf-heading"><p class="cinema-kicker" data-ar="من مكتبة النادي" data-en="FROM THE CLUB LIBRARY">من مكتبة النادي</p><h2 id="cinema-shelf-title" data-ar="متاح للمشاهدة" data-en="Available to watch">متاح للمشاهدة</h2></div>
+   <p id="cinema-list-status" class="cinema-status" role="status" data-ar="جارٍ تجهيز قائمة الفيديوهات…" data-en="Getting the video list ready…">جارٍ تجهيز قائمة الفيديوهات…</p>
+   <div id="club-video-list"></div>
+  </section>
+ </div>
+ <aside class="club-merch" data-club-placement="watch" hidden></aside>
+ <noscript><p class="cinema-status">فعّل JavaScript لاختيار الفيديوهات. · Enable JavaScript to choose a video.</p></noscript>
 </main>
 <footer class="footer"><span>BIKO CLUB</span><a href="/club-shop.html" class="small" data-ar="للأهل: المتجر" data-en="Grown-ups: shop">للأهل: المتجر</a></footer>
 <script>
- const b=document.getElementById('watch-lang');let lang='ar';try{lang=localStorage.getItem('biko-club-language')==='en'?'en':'ar'}catch{}
- function adapt(){document.documentElement.lang=lang;document.documentElement.dir=lang==='en'?'ltr':'rtl';document.querySelectorAll('[data-ar]').forEach(x=>x.textContent=x.dataset[lang]);b.textContent=lang==='en'?'عربي':'English';}
- document.getElementById('club-screen').addEventListener('ended',()=>{document.getElementById('watch-next').hidden=false;});
- document.getElementById('club-screen').addEventListener('play',()=>{document.getElementById('watch-next').hidden=true;});
- b.addEventListener('click',()=>{lang=lang==='en'?'ar':'en';try{localStorage.setItem('biko-club-language',lang)}catch{}adapt();});adapt();
-</script><nav id="club-pocket-nav" class="pocket-nav" aria-label="تنقّل سريع في النادي"><a href="/club.html"><span class="pocket-icon" aria-hidden="true">⌂</span><span class="pocket-label">النادي</span></a><a href="/club-biko.html"><span class="pocket-icon" aria-hidden="true">◉</span><span class="pocket-label">بيكو</span></a><a href="/club-stories.html"><span class="pocket-icon" aria-hidden="true">▤</span><span class="pocket-label">حكايات</span></a><a href="/club-arcade.html"><span class="pocket-icon" aria-hidden="true">◇</span><span class="pocket-label">العب</span></a></nav>
-</body></html>
+(() => {
+ const get=id=>document.getElementById(id);
+ const language=get('watch-lang'),list=get('club-video-list'),cta=get('cinema-start');
+ const player=get('club-screen'),title=get('club-screen-title'),status=get('cinema-player-status'),playerShell=player.parentElement;
+ const branches=get('watch-next'),placeholder=get('cinema-placeholder'),listStatus=get('cinema-list-status');
+ let lang='ar',selected=-1,failed=false;
+ try{lang=localStorage.getItem('biko-club-language')==='en'?'en':'ar';}catch{}
+ const word=(ar,en)=>lang==='en'?en:ar;
+ function failureText(){return word('تعذّر تشغيل هذا الفيديو. جرّب اختياره مرة أخرى.','This video could not play. Try choosing it again.');}
+ function adapt(){
+  document.documentElement.lang=lang;document.documentElement.dir=lang==='en'?'ltr':'rtl';
+  document.querySelectorAll('[data-ar]').forEach(el=>el.textContent=el.dataset[lang]);
+  language.textContent=word('English','العربية');language.lang=word('en','ar');
+  language.setAttribute('aria-label',word('Switch to English','التبديل إلى العربية'));
+  if(selected<0)title.textContent=word('اختر فيديو للمشاهدة','Choose a video to watch');
+  if(failed)status.textContent=failureText();
+ }
+ const choices=()=>Array.from(list.querySelectorAll('.watch-choice'));
+ function updateChoices(){
+  const row=choices();listStatus.hidden=row.length!==0;
+  for(const [i,b] of row.entries())b.setAttribute('aria-pressed',String(i===selected));
+ }
+ new MutationObserver(updateChoices).observe(list,{childList:true});
+ list.addEventListener('click',e=>{
+  const choice=e.target.closest('.watch-choice');
+  if(!choice||!list.contains(choice))return;
+  selected=choices().indexOf(choice);
+  showScreen();
+ });
+ function showScreen(){
+  failed=false;status.hidden=true;branches.hidden=true;placeholder.hidden=true;
+  playerShell.classList.toggle('cinema-portrait',selected===0);
+  updateChoices();title.focus({preventScroll:true});
+  title.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+ }
+ cta.addEventListener('click',()=>{
+  const first=choices()[0];
+  if(first){first.click();return;}
+  // The bundled intro should play even before the admin catalog has loaded.
+  selected=0;player.pause();player.removeAttribute('poster');
+  title.textContent=word('قابل بيكو','Meet Biko');
+  player.src='/club-media/room-story-intro-'+lang+'.mp4';player.hidden=false;
+  showScreen();player.play().catch(()=>{});
+ });
+ player.addEventListener('loadedmetadata',()=>{
+  if(player.videoWidth&&player.videoHeight)playerShell.classList.toggle('cinema-portrait',player.videoHeight>player.videoWidth);
+ });
+ player.addEventListener('ended',()=>{branches.hidden=false;});
+ player.addEventListener('play',()=>{failed=false;status.hidden=true;branches.hidden=true;});
+ player.addEventListener('error',()=>{
+  if(player.hidden)return;
+  failed=true;status.textContent=failureText();status.hidden=false;
+ });
+ language.addEventListener('click',()=>{
+  lang=lang==='en'?'ar':'en';
+  try{localStorage.setItem('biko-club-language',lang);}catch{}
+  adapt();
+ });
+ adapt();updateChoices();
+})();
+</script>
+<nav id="club-pocket-nav" class="pocket-nav" aria-label="تنقّل سريع في النادي"><a href="/club.html"><span class="pocket-icon" aria-hidden="true">⌂</span><span class="pocket-label">النادي</span></a><a href="/club-biko.html"><span class="pocket-icon" aria-hidden="true">◉</span><span class="pocket-label">بيكو</span></a><a href="/club-stories.html"><span class="pocket-icon" aria-hidden="true">▤</span><span class="pocket-label">حكايات</span></a><a href="/club-arcade.html"><span class="pocket-icon" aria-hidden="true">◇</span><span class="pocket-label">العب</span></a></nav>
+</body>
+</html>
