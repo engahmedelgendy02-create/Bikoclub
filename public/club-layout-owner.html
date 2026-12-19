@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ترتيب بوابات بيكو | لوحة المالك</title>
+<link rel="icon" href="/club-scene/club-logo-official.webp">
+<style>
+:root{color-scheme:dark;font:17px/1.55 system-ui;background:#11173d;color:#fff}
+*{box-sizing:border-box}body{margin:0;padding:16px;overflow-wrap:anywhere}main{width:min(100%,900px);margin:auto}[hidden]{display:none!important}
+a{color:#ffe095}button,select,input{font:inherit;max-width:100%;min-height:44px}button,select,input{border:1px solid #9798bd;border-radius:10px;padding:8px;background:#252b59;color:#fff}
+button{cursor:pointer}button:disabled{cursor:default;opacity:.58}button.primary{background:#ffd052;color:#14173b;font-weight:bold}fieldset,section{min-inline-size:0}
+fieldset{border:1px solid #7e86b1;border-radius:14px;margin:0 0 12px;padding:12px}legend{font-weight:700}
+label{display:grid;gap:3px}.fields,.preview{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));gap:10px}
+.countrol{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.check{display:flex;align-items:center;gap:8px}.check input{width:22px;min-height:22px}
+.preview div{background:#222957;border-radius:12px;overflow:hidden;padding:8px;text-align:center}
+.preview img{display:block;width:100%;height:auto;max-width:100%;border-radius:8px}h1,h2,p{margin:.5em 0}#note{min-height:1.5em}
+</style>
+<main>
+<a href="/club-admin" id="back">رجوع للوحة الإدارة</a>
+<div class="countrol"><button type="button" id="language" lang="en">English</button></div>
+<h1 id="heading">بوابات الصفحة الرئيسية</h1>
+<p id="note" role="status" aria-live="polite">جارٍ التحقق من دخول المالك…</p>
+<a id="signin" href="/signin-with-chatgpt?return_to=%2Fclub-layout-owner.html" hidden>تسجيل الدخول بحساب المالك</a>
+<section id="editor" hidden>
+<p id="explain">اضبط ترتيب البوابات وأغلفتها وعناوينها. المعاينة هنا خاصة، وحفظ المسودة لا يغيّر صفحة الزوار.</p>
+<div id="rows"></div>
+<div class="countrol">
+<button type="button" id="save">احفظ مسودة</button>
+<button type="button" id="publish" class="primary">انشر التعديلات…</button>
+<button type="button" id="restore">استرجع النسخة السابقة كمسودة</button>
+<button type="button" id="refresh">أعد تحميل المسودة…</button>
+</div>
+<section aria-labelledby="preview-heading">
+<h2 id="preview-heading">معاينة المسودة</h2>
+<div class="countrol" aria-label="لغة المعاينة"><button type="button" id="ar">عربي</button><button type="button" id="en" lang="en">English</button></div>
+<div class="preview" id="preview"></div>
+</section>
+</section>
+</main>
+<script type="module" src="/club-media/layout-owner.js"></script>
+</html>

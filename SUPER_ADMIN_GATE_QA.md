@@ -1,0 +1,13 @@
+# Super Admin — homepage gates, first review slice
+
+Base: owner-mobile changes (local 714082a, GitHub equivalent 2d02e9f). No production deployment, migration, or live writes.
+
+- Owner UI is a separate /club-layout-owner.html link within the existing owner console. Sign-in and owner permissions are enforced by the existing verified site identity policy on the layout API. Save private draft, preview locally in either language, publish separately, or restore the previous publication as a new draft. Revision checks reject stale writes; a rejected write cannot overwrite another tab. Restore never publishes.
+- The four core gates have allowlisted routes and cannot be hidden, removed, or replaced with arbitrary destinations. Only their order can be changed. Quest may be hidden and stays below the core gates. Labels are bilingual and rendered as text; artwork uses the existing fixed art manifest. There is no arbitrary image upload, custom code, or page builder here.
+- The existing ChatGPT homepage is not edited. Its review-branch owner should opt in by importing and calling applyPublishedLayout from /club-media/layout-home-adapter.js. It preserves anchors, the three existing tour IDs, URLs and classes, and updates existing art/labels in place. Keeps Home fallback when the endpoint is unavailable. The compatibility fixture inserts this module only in a local test copy. Agree on the four default card labels and optional-quest positioning during integration; retain original identity. No claims about public Home behavior until then.
+- Routes: public GET /api/club-layout/v1, owner GET/PUT /api/club-admin/layout/v1. Migration drizzle/0002_club_layout.sql; execute only on a deliberate and approved environment. No media/player/account/checkout changes. Include migration, data backup and ownership reconfiguration in company transfer.
+
+## Verified in isolation
+Real Chromium, touch/phone emulation at 320/375/430, Arabic RTL and English LTR all passed. Tested anonymous 401, non-owner 403, owner changing label/approved cover, reorder, hiding Quest, preview, save and reload, draft invisible publicly, publish to the local API, real show/hide and route ordering in the homepage adapter fixture, and restore as draft then local re-publication. Additional independent worker fixture covered stale revision, method/origin, rejecting malicious-looking markup, unapproved artwork, missing/duplicate/or invalid gates. No actual Samsung/iPhone or Ahmed owner account test.
+
+Reproduce the UI fixture locally with dependencies installed (including esbuild, Chromium and Python Playwright), `CHROME=/path/to/chromium bash fixtures/layout/run.sh`. It uses in-memory SQLite, only loopback, and substituted synthetic identity in its compiled artifact.
