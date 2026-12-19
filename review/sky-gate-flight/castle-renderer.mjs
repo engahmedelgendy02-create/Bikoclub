@@ -47,10 +47,11 @@ export function draw(g,W,H,s,img,time=s.t,lang="ar"){
  for(const a of objects){if(a.done||!visible(a.z)||a.kind==='barrier'&&s.broken)continue;let [x,y,k]=P(a.z,a.l);const u=W*k;
   ellipse(x,y,u*.075,u*.02,'#13303366');
   if(a.kind==='key'){g.save();g.translate(x,y-u*.14+Math.sin(t*4+a.z)*u*.022);g.rotate(Math.sin(t*2)*.35);g.strokeStyle='#ffde66';g.lineWidth=Math.max(1,u*.016);g.shadowColor='#ffb500';g.shadowBlur=12*k;g.beginPath();g.arc(0,-u*.035,u*.028,0,TAU);g.stroke();line([[0,-u*.006],[0,u*.07],[u*.027,u*.07]],'#ffd65c',Math.max(1,u*.018));g.restore()}
+  else if(a.kind==='guard'){sprite(img.biso,x,y,W*k*.33,Math.sin(t*7)*.08);ellipse(x,y,W*k*.08,W*k*.025,'#ffd54b63')}
   else if(a.kind==='log'){poly([[x-u*.105,y],[x+u*.105,y],[x+u*.095,y-u*.05],[x-u*.095,y-u*.05]],'#764629');line([[x-u*.082,y-u*.027],[x+u*.082,y-u*.027]],'#d2a16b',Math.max(1,3*k))}
   else {const h=u*.14;for(let j=-1;j<=1;j++){g.fillStyle='#7b492d';g.fillRect(x+j*u*.07-u*.035,y-h,u*.068,h);line([[x+j*u*.07-u*.025,y-h*.7],[x+j*u*.07+u*.025,y-h*.7]],'#d9aa65',2*k)}sprite(img.biso,x,y-h*.75,u*.30,Math.sin(t*3)*.04)}
  }
- if(s.z<c.trap+25&&s.z>c.trap-150){let z=Math.min(c.trap,s.z+65),l=s.lock??s.x,[x,y,k]=P(z,l);sprite(img.koko,x+Math.sin(t*5)*6,y-W*k*.42-Math.sin(t*6)*7,W*k*.28,Math.sin(t*5)*.16,1+.07*Math.sin(t*8),1)}
+ if(s.z<c.trap+25&&s.z>c.trap-150){let z=Math.min(c.trap,s.z+65),l=s.lock??s.x,[x,y,k]=P(z,l);sprite(img.koko,x+Math.sin(t*5)*6,y-W*k*.42-Math.sin(t*6)*7,W*k*.36,Math.sin(t*5)*.20,1+.07*Math.sin(t*8),1)}
  function rock(z,l,start){if(l===null||s.z<start||s.z>z+8)return;const f=clamp((s.z-start)/(z-start),0,1),p=P(z,l),[x,y,k]=p;ellipse(x,y,W*k*.09,W*k*.025,'#161e35a6');g.strokeStyle='#ff9d44';g.lineWidth=2;g.beginPath();g.ellipse(x,y,W*k*.10,W*k*.035,0,0,TAU);g.stroke();let yy=y-(1-f)*H*.34;ellipse(x,yy,W*k*.055,W*k*.043,'#575658');ellipse(x-3*k,yy-3*k,W*k*.025,W*k*.017,'#a3a29e')}
  rock(c.trap,s.lock,c.trap-48);if(s.merge&&s.stage===2)rock(s.merge+65,s.extraLock,s.merge+13);
  if(s.broken&&Math.abs(s.z-c.trap)<34){let [x,y,k]=P(c.trap+25,0);for(let i=0;i<9;i++)line([[x+(i-4)*7*k,y-12*k-Math.abs(Math.sin(t*4+i))*20*k],[x+(i-4)*7*k+7*k,y-5*k]],'#e1a265',3*k)}

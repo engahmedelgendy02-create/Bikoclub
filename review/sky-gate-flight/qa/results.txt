@@ -4,17 +4,24 @@
 1 normal long 3 3 21.75 lure,key,warning,missed,detour,long,key,checkpoint,key,won
 1 challenge short 3 3 15.05 lure,key,warning,broken,choose,short,key,jumped,checkpoint,key,jumped,won
 1 challenge long 3 3 18.13 lure,key,warning,missed,detour,long,key,checkpoint,key,jumped,won
-2 explore short 3 3 25.55 key,lure,warning,broken,choose,short,key,jumped,checkpoint,key,won
-2 explore long 3 3 31.00 key,lure,warning,missed,detour,long,key,checkpoint,key,won
-2 normal short 3 3 20.45 key,lure,warning,broken,choose,short,key,jumped,checkpoint,key,won
-2 normal long 3 3 24.80 key,lure,warning,missed,detour,long,key,checkpoint,key,won
-2 challenge short 3 3 17.05 key,lure,warning,broken,choose,short,key,jumped,checkpoint,key,jumped,won
-2 challenge long 3 3 20.67 key,lure,warning,missed,detour,long,key,checkpoint,key,jumped,won
-3 explore short 3 3 28.00 key,lure,warning,broken,choose,short,key,jumped,checkpoint,warning2,key,rescued
-3 explore long 3 3 34.52 key,lure,warning,missed,detour,long,key,checkpoint,warning2,key,rescued
-3 normal short 3 3 22.40 key,lure,warning,broken,choose,short,key,jumped,checkpoint,warning2,key,rescued
-3 normal long 3 3 27.62 key,lure,warning,missed,detour,long,key,checkpoint,warning2,key,rescued
-3 challenge short 3 3 18.68 key,lure,warning,broken,choose,short,key,jumped,checkpoint,warning2,key,jumped,rescued
-3 challenge long 3 3 23.02 key,lure,warning,missed,detour,long,key,checkpoint,warning2,key,jumped,rescued
+2 explore short 3 3 25.55 key,lure,warning,broken,choose,short,key,guardSafe,jumped,checkpoint,key,won
+2 explore long 3 3 31.00 key,lure,warning,missed,detour,long,key,guardSafe,checkpoint,key,won
+2 normal short 2 3 20.45 key,lure,warning,broken,choose,short,key,stolen,jumped,checkpoint,key,won
+2 normal long 2 3 24.80 key,lure,warning,missed,detour,long,key,stolen,checkpoint,key,won
+2 challenge short 2 3 17.05 key,lure,warning,broken,choose,short,key,stolen,jumped,checkpoint,key,jumped,won
+2 challenge long 2 3 20.67 key,lure,warning,missed,detour,long,key,stolen,checkpoint,key,jumped,won
+3 explore short 3 3 28.00 key,lure,warning,broken,choose,short,key,jumped,checkpoint,warning2,key,rescuePuzzle,leverFirst,leverHeld,rescued
+3 explore long 3 3 34.52 key,lure,warning,missed,detour,long,key,checkpoint,warning2,key,rescuePuzzle,leverFirst,leverHeld,rescued
+3 normal short 3 3 22.40 key,lure,warning,broken,choose,short,key,jumped,checkpoint,warning2,key,rescuePuzzle,leverFirst,leverHeld,rescued
+3 normal long 3 3 27.62 key,lure,warning,missed,detour,long,key,checkpoint,warning2,key,rescuePuzzle,leverFirst,leverHeld,rescued
+3 challenge short 3 3 18.68 key,lure,warning,broken,choose,short,key,jumped,checkpoint,warning2,key,jumped,rescuePuzzle,leverFirst,leverHeld,rescued
+3 challenge long 3 3 23.02 key,lure,warning,missed,detour,long,key,checkpoint,warning2,key,jumped,rescuePuzzle,leverFirst,leverHeld,rescued
 Explore penalty check: PASS
 Impact penalty: PASS
+Drawn route 1 short PASS; actual lanes, keys and route
+Drawn route 1 long PASS; actual lanes, keys and route
+Drawn route 2 short PASS; actual lanes, keys and route
+Drawn route 2 long PASS; actual lanes, keys and route
+Drawn route 3 short PASS; actual lanes, keys and route
+Drawn route 3 long PASS; actual lanes, keys and route
+Manual override changes key outcome PASS

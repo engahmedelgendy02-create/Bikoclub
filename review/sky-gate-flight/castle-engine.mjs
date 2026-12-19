@@ -17,18 +17,19 @@ function route(s){
  s.route=s.broken&&s.x<-.43?'short':'long';s.merge=s.c.fork+s.c[s.route];s.end=s.merge+115;
  s.objects.push({z:s.c.fork+45,l:s.c.keys[1],kind:'key'},{z:s.merge-32,l:s.route==='short'?1:-1,kind:'log'},{z:s.merge+44,l:s.c.keys[2],kind:'key'});
  if(s.stage>=1)s.objects.push({z:s.c.fork+76,l:0,kind:'log'});
+ if(s.stage>=1)s.objects.push({z:s.c.fork+64,l:s.c.keys[1]===1?-1:1,kind:'guard'});
  if(s.mode==='challenge')s.objects.push({z:s.merge+75,l:0,kind:'log'});
  say(s,s.route);
 }
 export function retry(s){
- if(!s.checkpoint||s.checkpoint.keys<1)return create(s.stage,s.mode);
+ if(!s.checkpoint||s.checkpoint.keys<1){const n=create(s.stage,s.mode);if(s.plan)setPlan(n,s.plan);return n;}
  const p=s.checkpoint;s.z=p.z;s.x=s.target=0;s.keys=p.keys;s.score=p.score;s.hp=3;s.status='playing';s.hit=0;s.jump=0;s.extraLock=null;
  for(const a of s.objects)if(a.z>p.z)a.done=false;
  say(s,'checkpoint');return s;
 }
 export function tick(s,dt){
  if(s.status!=='playing')return;
- dt=Math.max(0,Math.min(.05,dt));const old=s.z,c=s.c,v=23*SPEEDS[s.mode];s.t+=dt;s.runTime+=dt;s.z+=v*dt;s.x+=(s.target-s.x)*Math.min(1,dt*10);s.jump=Math.max(0,s.jump-dt);s.hit=Math.max(0,s.hit-dt);
+ dt=Math.max(0,Math.min(.05,dt));const old=s.z,c=s.c,v=23*SPEEDS[s.mode];s.t+=dt;s.runTime+=dt;s.z+=v*dt;followPlan(s,old);s.x+=(s.target-s.x)*Math.min(1,dt*10);s.jump=Math.max(0,s.jump-dt);s.hit=Math.max(0,s.hit-dt);
  const cross=z=>old<z&&s.z>=z;
  if(cross(c.trap-88))say(s,'lure');
  if(cross(c.trap-48)){s.lock=Math.round(s.x);say(s,'warning')}
@@ -37,11 +38,31 @@ export function tick(s,dt){
  if(cross(c.fork-38))say(s,s.broken?'choose':'detour');
  if(cross(c.fork))route(s);
  for(const a of s.objects){if(a.done||!cross(a.z))continue;a.done=true;if(a.kind==='barrier'&&s.broken)continue;if(Math.abs(s.x-a.l)>.48)continue;
- if(a.kind==='key'){s.keys++;s.score+=250;say(s,'key')}else if(a.kind==='barrier'){hurt(s)}else if(s.jump<.12||s.jump>.8){hurt(s)}else {s.score+=40;say(s,'jumped')}
+ if(a.kind==='key'){s.keys++;s.score+=250;say(s,'key')}else if(a.kind==='barrier'){hurt(s)}else if(a.kind==='guard'){if(s.mode!=='explore'&&s.keys>0){s.keys--;say(s,'stolen')}else say(s,'guardSafe')}else if(s.jump<.12||s.jump>.8){hurt(s)}else {s.score+=40;say(s,'jumped')}
  if(s.status!=='playing')return;
  }
  if(s.merge&&cross(s.merge)){s.checkpoint={z:s.merge,keys:s.keys,score:s.score};say(s,'checkpoint')}
  if(s.stage===2&&s.merge){if(cross(s.merge+13)){s.extraLock=Math.round(s.x);say(s,'warning2')}if(cross(s.merge+65)&&Math.abs(s.x-s.extraLock)<.48)hurt(s)}
- if(s.end&&s.z>=s.end&&s.status==='playing'){s.status=s.keys>=2?'won':'retry';say(s,s.status==='won'?(s.stage===2?'rescued':'won'):'needKeys')}
+ if(s.end&&s.z>=s.end&&s.status==='playing'){s.status=s.keys>=2?(s.stage===2?'rescue':'won'):'retry';say(s,s.status==='rescue'?'rescuePuzzle':s.status==='won'?'won':'needKeys')}
 }
 export const length=s=>s.end??s.c.fork+s.c.long+115;
+
+// Map waypoints are actual controls, not a cosmetic preview. All points are
+// optional; untouched rows leave the player in manual control.
+export function setPlan(s,choices){
+ if(!Array.isArray(choices)||choices.length!==6||choices.some(x=>x!==null&&(!Number.isInteger(x)||x< -1||x>1)))throw new Error('Invalid plan');
+ s.plan=choices.slice();s.planned=new Set();return s;
+}
+function followPlan(s,old){
+ if(!s.plan)return;
+ const c=s.c,points=[45,c.trap-69,c.trap-34,c.fork-28,c.fork+15,s.merge===null?Infinity:s.merge+21];
+ for(let i=0;i<points.length;i++)if(!s.planned.has(i)&&old<points[i]&&s.z>=points[i]){
+  s.planned.add(i);if(s.plan[i]!==null)lane(s,s.plan[i]);
+ }
+}
+export function rescueAction(s,actor){
+ if(s.status!=='rescue')return false;
+ if(actor==='biki'){s.leverHeld=true;say(s,'leverHeld');return true}
+ if(actor==='biko'&&s.leverHeld&&s.keys>=2){s.status='won';say(s,'rescued');return true}
+ say(s,'leverFirst');return false;
+}
