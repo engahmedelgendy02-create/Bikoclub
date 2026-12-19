@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بوصلة بيكو | BIKO CLUB</title>
+<style>
+:root{color-scheme:dark;font:16px/1.65 system-ui;--glow:#ffdd8c;--night:#101332}*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 0%,#2d4279,var(--night) 65%);color:#fff;padding:0 14px 30px}main{width:min(100%,660px);margin:auto}nav{display:flex;justify-content:space-between;padding:12px 0}
+nav a{color:var(--glow)}button,summary{font:inherit;min-height:46px}button{border:1px solid #9299bb;background:#293661;color:white;border-radius:13px;padding:8px 12px;cursor:pointer}button[aria-pressed=true]{border:2px solid var(--glow);box-shadow:0 0 10px #f8da6b70}
+button.primary{background:var(--glow);color:#172046;font-weight:bold}.hero,.card,details{border:1px solid #7384af;border-radius:19px;background:#1b264e;overflow:hidden;margin:12px 0}
+.hero{min-height:139px;position:relative;padding:15px 15px 15px 118px}.hero[dir=ltr]{padding:15px 118px 15px 15px}
+.hero img{position:absolute;bottom:5px;left:8px;width:101px;max-height:136px;object-fit:contain}.hero[dir=ltr] img{left:auto;right:8px}
+h1,h2,h3,p{margin:.25em 0 .5em}.card,details{padding:14px}a{color:#ffdd8c;overflow-wrap:anywhere}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,121px),1fr));gap:8px;margin:12px 0}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.toolbar button{flex:1 1 100px}
+small{color:#d8e2ff}li{margin-bottom:10px}[hidden]{display:none!important}
+</style>
+<main>
+<nav><a href="/club.html" data-t="home"></a><button type="button" id="lang" lang="en">English</button></nav>
+<header class="hero" id="hero" dir="rtl"><img src="/biko/front.webp" alt="" width="101" height="126"><strong data-t="badge"></strong><h1 data-t="title"></h1><p data-t="tag"></p></header>
+<p data-t="notice"></p>
+<section class="card" id="flow" aria-live="polite">
+<p id="step"></p><h2 id="question"></h2><p id="hint"></p><div class="choices" id="choices"></div>
+<div class="toolbar"><button type="button" id="back"></button><button type="button" id="skip"></button><button type="button" id="next" class="primary"></button></div>
+</section>
+<section class="card" id="report" aria-labelledby="report-title" hidden>
+<h2 id="report-title" data-t="report"></h2><p data-t="reportNote"></p><dl id="summary"></dl><p id="tip"></p><a id="activity"></a>
+<div class="toolbar"><button type="button" id="reset" data-t="reset"></button></div>
+</section>
+<details><summary data-t="tools"></summary><p data-t="toolsNote"></p><ul id="references"></ul></details>
+</main>
+<script type="module">
+import {catalogue,summarize} from './biko-compass.mjs';
+const $=id=>document.getElementById(id);
+const dict={
+ar:{home:'النادي',badge:'نموذج مراجعة · مع وليّ الأمر',title:'بوصلة بيكو',tag:'إيه المغامرة اللي تحب تجرّبها النهارده؟',notice:'نشاط اختياري. مفيش اسم أو تسجيل دخول. الاختيارات تفضل في الصفحة دي وبتختفي لما تقفلها أو تبدأ من جديد.',report:'ملخص اليوم لوليّ الأمر',reportNote:'ده وصف لاختيارات النهارده، مش قياس شخصية أو نمو، ولا تشخيص. شغّله مع طفلك على نفس الجهاز. لا يُرسل تلقائيًا.',reset:'امسح الاختيارات وابدأ من جديد',tools:'دليل الأدوات العالمية للأهل والمختصين',toolsNote:'روابط للجهات الأصلية فقط. الأدوات ليست جزءًا من اللعبة. اختيار أداة أو تفسير نتيجة يكون حسب العمر ومع المختص عند الحاجة.',back:'رجوع',skip:'تخطّي السؤال',next:'التالي',done:'شوف الملخص سوا',answer1:'النشاط اللي قال إنه بيحبه اليوم',answer2:'النشاط اللي اختاره بعد كده',empty:'ما اختارش في الخطوة دي',activity:'افتح النشاط في النادي',nothing:'مفيش اختيارات كفاية لاقتراح نشاط. اسأله إيه يحب يجرب معاك، من غير ضغط.',questions:['اختار لون البوابة اللي يعجبك','إيه اللي بتحب تعمله النهارده؟','لو عندنا عشر دقايق سوا، نعمل إيه؟'],hints:['اللون يغيّر شكل البوابة بس. مش بيدخل في التقرير.','اختار اللي يعجبك، مفيش إجابة صح وغلط.','اختار حاجة تحب تجرّبها. ممكن تختار نفس النشاط أو حاجة تانية.']},
+en:{home:'Club',badge:'Review prototype · with a grown-up',title:'Biko Compass',tag:'What would you like to try today?',notice:'Optional activity. No name or sign-in. Choices stay on this page and disappear when you close it or start over.',report:'Today’s grown-up summary',reportNote:'A description of today’s choices, not a personality or developmental test, and not a diagnosis. View together on this device. Nothing is sent.',reset:'Clear choices and start over',tools:'International tools for families and professionals',toolsNote:'Links go to the original publishers. These tools are not embedded in the game. Choose tools by age and consult a qualified professional when needed.',back:'Back',skip:'Skip question',next:'Next',done:'See our summary',answer1:'What they said they liked today',answer2:'What they chose to try next',empty:'No choice in this step',activity:'Open the club activity',nothing:'There isn’t enough to suggest an activity. Ask what they’d like to try together, without pressure.',questions:['Pick a color for your portal','What do you like doing today?','What could we do together for ten minutes?'],hints:['Color changes the look of your portal only. It never goes into the report.','Choose what sounds fun. There’s no right or wrong answer.','Pick something to try. You can choose the same thing or something different.']}
+};
+const references=[
+['SDQ','https://youthinmind.com/products-and-services/sdq/',['السلوك والمشاعر، متاح بالعربية. يحتاج إذنًا للدمج الإلكتروني.','Behavior and emotions; Arabic available. Electronic integration requires permission.']],
+['ASQ‑3','https://agesandstages.com/products-pricing/asq3/',['فرز النمو من شهر إلى ٦٦ شهرًا، مش شخصية.','Developmental screening for 1–66 months, not personality.']],
+['BFQ‑C','https://www.sciencedirect.com/science/article/pii/S019188690200051X',['مقياس بحثي لسمات أواخر الطفولة. ملاءمة نسخة عربية والترخيص غير متحققين لمشروعنا.','Late-childhood personality research measure. An appropriate Arabic version and rights have not been verified for BIKO.']],
+['CBCL/6–18','https://store.aseba.org/CHILD-BEHAVIOR-CHECKLIST_6-18/productinfo/201/',['استبيان ولي الأمر عن السلوك لسن المدرسة؛ أداة مهنية.','Parent report of school-age behavior; a professional tool.']]
+];
+const colors=[['#ffe085','ذهبي','Gold'],['#a7e6ff','سماوي','Sky'],['#ffc6ee','وردي','Rose']];
+let locale='ar',step=0,answers=[null,null,null];
+const lang=()=>locale==='ar'?0:1;
+const tr=k=>dict[locale][k];
+function render(){
+ document.documentElement.lang=locale;document.documentElement.dir=locale==='ar'?'rtl':'ltr';$('hero').dir=document.documentElement.dir;
+ document.querySelectorAll('[data-t]').forEach(el=>el.textContent=tr(el.dataset.t));
+ $('lang').textContent=locale==='ar'?'English':'العربية';$('lang').lang=locale==='ar'?'en':'ar';
+ document.documentElement.style.setProperty('--glow',colors.find(x=>x[0]===answers[0])?.[0]??colors[0][0]);
+ $('flow').hidden=step===3;$('report').hidden=step!==3;
+ $('references').replaceChildren();
+ for(const [n,url,txt] of references){const li=document.createElement('li'),a=document.createElement('a');a.href=url;a.textContent=n;a.target='_blank';a.rel='noopener noreferrer';li.append(a,document.createTextNode(' · '+txt[lang()]));$('references').append(li);}
+ if(step===3){
+  const s=summarize(answers[1],answers[2]);$('summary').replaceChildren();
+  for(const [key,k] of [['answer1',s.today],['answer2',s.next]]){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=tr(key);dd.textContent=k?catalogue[k].label[lang()]:tr('empty');$('summary').append(dt,dd);}
+  $('tip').textContent=s.suggestion?s.suggestion.tip[lang()]:tr('nothing');$('activity').hidden=!s.suggestion;
+  $('activity').textContent=tr('activity');s.suggestion?$('activity').setAttribute('href',s.suggestion.url):$('activity').removeAttribute('href');return;
+ }
+ $('step').textContent=new Intl.NumberFormat(locale).format(step+1)+' / '+new Intl.NumberFormat(locale).format(3);
+ $('question').textContent=tr('questions')[step];$('hint').textContent=tr('hints')[step];$('choices').replaceChildren();
+ const opts=step===0?colors.map(x=>[x[0],x[1+lang()]]):Object.entries(catalogue).map(([k,v])=>[k,v.label[lang()]]);
+ for(const [key,value] of opts){
+  const button=document.createElement('button');button.type='button';button.textContent=value;
+  button.setAttribute('aria-pressed',String(answers[step]===key));button.onclick=()=>{answers[step]=key;if(step===0)document.documentElement.style.setProperty('--glow',key);$('choices').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===button)));$('next').disabled=false;};
+  $('choices').append(button);
+ }
+ $('back').textContent=tr('back');$('back').disabled=step===0;
+ $('skip').textContent=tr('skip');$('next').textContent=tr(step===2?'done':'next');$('next').disabled=answers[step]===null;
+}
+$('back').onclick=()=>{if(step>0)step--;render();};
+$('skip').onclick=()=>{answers[step]=null;step++;render();};
+$('next').onclick=()=>{if(answers[step]!==null)step++;render();};
+$('reset').onclick=()=>{answers=[null,null,null];step=0;render();};
+$('lang').onclick=()=>{locale=locale==='ar'?'en':'ar';render();};
+render();
+</script>
+</html>
