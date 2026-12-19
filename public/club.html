@@ -5,7 +5,8 @@
 <link rel="stylesheet" href="/club-media/club-brand.css">
 <link rel="stylesheet" href="/club-media/club-mobile.css"><script src="/club-media/club-mobile.js" defer></script>
 <link rel="stylesheet" href="/club-scene/scene.css">
-</head><body data-page="club">
+<link rel="stylesheet" href="/club-design/mobile-home.css">
+</head><body data-page="club" class="mobile-home">
 <a class="skip" href="#main" data-ar="انتقل للمحتوى" data-en="Skip to content">انتقل للمحتوى</a>
 <header class="top"><nav class="nav" aria-label="BIKO CLUB">
 <a class="brand biko-shared-emblem" href="/club.html" aria-label="BIKO CLUB"><img src="/club-scene/club-logo-official.webp" width="274" height="141" alt="BIKO CLUB"></a>
@@ -19,30 +20,36 @@
  <img src="/club-scene/hero-wide.webp" width="1500" height="840" alt="قلعة نادي بيكو فوق الجزر السحرية، وبيكو وأصدقاؤه أمامها" fetchpriority="high">
 </picture>
 <div class="land-caption world-caption">
- <div class="world-welcome"><p class="overline" data-ar="أهلًا بك في" data-en="WELCOME TO">أهلًا بك في</p><h1 id="club-title"><b dir="ltr">BIKO CLUB</b></h1><p data-ar="احكِ، العب، واكتشف مع بيكو وأصحابه" data-en="Read, play and explore with Biko and friends">احكِ، العب، واكتشف مع بيكو وأصحابه</p></div>
- <a class="cta gold desktop-start" href="/club-biko.html"><span class="cta-icon" aria-hidden="true">✦</span><span data-ar="افتح باب بيكو" data-en="Open Biko’s door">افتح باب بيكو</span></a>
- <div class="pocket-actions"><a class="cta gold" href="/club-biko.html" data-ar="قابل بيكو" data-en="Meet Biko">قابل بيكو</a><a class="cta" href="/club-quests.html" id="pocket-resume">ابدأ المغامرة</a></div><p id="pocket-progress" hidden></p><a class="club-pocket-link" href="/club-stories.html" id="desktop-resume" hidden></a><button id="biko-tour-start" class="cta tour-start" type="button" aria-controls="biko-tour" aria-expanded="false"><span class="cta-icon" aria-hidden="true">◉</span><span data-ar="جولة مع بيكو" data-en="Take Biko’s tour">جولة مع بيكو</span></button>
+ <div class="world-welcome"><h1 id="club-title" class="sr-only" dir="ltr">BIKO CLUB</h1><p data-ar="احكِ، العب، واكتشف مع بيكو وأصحابه" data-en="Read, play and explore with Biko and friends">احكِ، العب، واكتشف مع بيكو وأصحابه</p></div>
 </div>
 </section>
 <section class="world-ports" aria-labelledby="dest-title">
- <div class="world-section-heading"><p class="overline" data-ar="أبواب النادي" data-en="THE CLUB GATES">أبواب النادي</p><h2 id="dest-title" data-ar="فين مغامرتك النهارده؟" data-en="Where will you go today?">فين مغامرتك النهارده؟</h2></div>
- <div class="world-gates">
+ <div class="world-section-heading"><h2 id="dest-title" data-ar="فين مغامرتك النهارده؟" data-en="Where will you go today?">فين مغامرتك النهارده؟</h2></div>
+ <div class="world-gates home-gates">
   <a class="world-gate gate-room" id="tour-room" href="/club-biko.html">
-   <span class="gate-art"><img src="/club-scene/gate-room.webp" alt="" loading="lazy" width="480" height="320"></span><span class="gate-copy"><strong data-ar="بيت شجرة بيكو" data-en="Biko’s Treehouse">بيت شجرة بيكو</strong><small data-ar="قابل بيكو واسمعه" data-en="Meet Biko and hear him speak">قابل بيكو واسمعه</small></span>
+   <span class="gate-art"><img src="/club-scene/gate-room.webp" alt="" width="480" height="320"></span><span class="gate-copy"><strong data-ar="قابل بيكو" data-en="Meet Biko">قابل بيكو</strong><small data-ar="بيت شجرة بيكو" data-en="Biko’s Treehouse">بيت شجرة بيكو</small><span class="home-gate-arrow" aria-hidden="true">›</span></span>
   </a>
   <a class="world-gate gate-cinema" href="/club-watch.html">
-   <span class="gate-art"><img src="/club-scene/gate-cinema.webp" alt="" loading="lazy" width="480" height="320"></span><span class="gate-copy"><strong data-ar="سينما بيكو" data-en="Biko Cinema">سينما بيكو</strong><small data-ar="شاهد واختر المغامرة" data-en="Watch and choose an adventure">شاهد واختر المغامرة</small></span>
+   <span class="gate-art"><img src="/club-scene/gate-cinema.webp" alt="" width="480" height="320"></span><span class="gate-copy"><strong data-ar="اتفرّج" data-en="Watch">اتفرّج</strong><small data-ar="سينما بيكو" data-en="Biko Cinema">سينما بيكو</small><span class="home-gate-arrow" aria-hidden="true">›</span></span>
   </a>
   <a class="world-gate gate-play" id="tour-play" href="/club-arcade.html">
-   <span class="gate-art"><img src="/club-scene/gate-play.webp" alt="" loading="lazy" width="480" height="320"></span><span class="gate-copy"><strong data-ar="جزيرة اللعب" data-en="Game Island">جزيرة اللعب</strong><small data-ar="العب ولوّن أصحابك" data-en="Play and color your friends">العب ولوّن أصحابك</small></span>
+   <span class="gate-art"><img src="/club-scene/gate-play.webp" alt="" width="480" height="320"></span><span class="gate-copy"><strong data-ar="العب" data-en="Play">العب</strong><small data-ar="جزيرة اللعب" data-en="Game Island">جزيرة اللعب</small><span class="home-gate-arrow" aria-hidden="true">›</span></span>
   </a>
   <a class="world-gate gate-books" id="tour-stories" href="/club-stories.html">
-   <span class="gate-art"><img src="/club-scene/gate-books.webp" alt="" loading="lazy" width="480" height="320"></span><span class="gate-copy"><strong data-ar="أرض الحكايات" data-en="Story Land">أرض الحكايات</strong><small data-ar="افتح كتابًا مصوّرًا" data-en="Open an illustrated book">افتح كتابًا مصوّرًا</small></span>
-  </a>
-  <a class="world-gate gate-quest" href="/club-quests.html">
-   <span class="gate-art"><img src="/club-scene/gate-quest.webp" alt="" loading="lazy" width="480" height="320"></span><span class="gate-copy"><strong data-ar="مسار المغامرة" data-en="Adventure Trail">مسار المغامرة</strong><small data-ar="اكتشف واجمع شارات" data-en="Explore and collect badges">اكتشف واجمع شارات</small></span>
+   <span class="gate-art"><img src="/club-scene/gate-books.webp" alt="" width="480" height="320"></span><span class="gate-copy"><strong data-ar="اقرأ" data-en="Read">اقرأ</strong><small data-ar="أرض الحكايات" data-en="Story Land">أرض الحكايات</small><span class="home-gate-arrow" aria-hidden="true">›</span></span>
   </a>
  </div>
+ </section>
+ <section class="home-extras" aria-label="BIKO CLUB">
+ <div class="home-extra-actions">
+  <button id="biko-tour-start" class="cta tour-start" type="button" aria-controls="biko-tour" aria-expanded="false"><span class="cta-icon" aria-hidden="true">◉</span><span data-ar="جولة مع بيكو" data-en="Take Biko’s tour">جولة مع بيكو</span></button>
+  <a class="cta" href="/club-quests.html" id="pocket-resume">ابدأ المغامرة</a>
+ </div>
+ <p id="pocket-progress" hidden></p>
+ <a class="club-pocket-link" href="/club-stories.html" id="desktop-resume" hidden></a>
+ <a class="world-gate gate-quest home-quest" href="/club-quests.html">
+   <span class="gate-art"><img src="/club-scene/gate-quest.webp" alt="" loading="lazy" width="480" height="320"></span><span class="gate-copy"><strong data-ar="مسار المغامرة" data-en="Adventure Trail">مسار المغامرة</strong><small data-ar="اكتشف واجمع شارات" data-en="Explore and collect badges">اكتشف واجمع شارات</small><span class="home-gate-arrow" aria-hidden="true">›</span></span>
+  </a>
 </section>
 <section class="world-parent" aria-label="مساحة الأهل"><a href="/club-shop.html" class="small" data-ar="للأهل: متجر بيكو" data-en="For grown-ups: Biko Shop">للأهل: متجر بيكو</a></section>
 </main>
@@ -67,5 +74,10 @@
  <div class="opening-visual"><video id="club-opening-video" playsinline muted preload="none" poster="/club-scene/club-logo-official.webp"></video></div>
  <div class="opening-controls"><button class="small" type="button" id="club-opening-sound">تشغيل الصوت</button><button class="small" type="button" id="club-opening-skip" data-ar="تخطّي المقدّمة" data-en="Skip opening">تخطّي المقدّمة</button></div>
 </dialog>
-<nav id="club-pocket-nav" class="pocket-nav" aria-label="تنقّل سريع في النادي"><a href="/club.html"><span class="pocket-icon" aria-hidden="true">⌂</span><span class="pocket-label">النادي</span></a><a href="/club-biko.html"><span class="pocket-icon" aria-hidden="true">◉</span><span class="pocket-label">بيكو</span></a><a href="/club-stories.html"><span class="pocket-icon" aria-hidden="true">▤</span><span class="pocket-label">حكايات</span></a><a href="/club-arcade.html"><span class="pocket-icon" aria-hidden="true">◇</span><span class="pocket-label">العب</span></a></nav>
+<nav id="home-pocket-nav" class="pocket-nav" aria-label="BIKO CLUB">
+ <a href="/club-biko.html"><span class="pocket-icon" aria-hidden="true">◉</span><span class="pocket-label" data-ar="بيكو" data-en="Biko">بيكو</span></a>
+ <a href="/club-watch.html"><span class="pocket-icon" aria-hidden="true">▶</span><span class="pocket-label" data-ar="اتفرّج" data-en="Watch">اتفرّج</span></a>
+ <a href="/club-arcade.html"><span class="pocket-icon" aria-hidden="true">✦</span><span class="pocket-label" data-ar="العب" data-en="Play">العب</span></a>
+ <a href="/club-stories.html"><span class="pocket-icon" aria-hidden="true">▤</span><span class="pocket-label" data-ar="اقرأ" data-en="Read">اقرأ</span></a>
+</nav>
 </body></html>
