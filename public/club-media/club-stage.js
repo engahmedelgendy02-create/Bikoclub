@@ -4,7 +4,7 @@ const room=id('room-webgl'),roomBtn=id('show-3d'),portBtn=id('open-portal'),dial
 const portal=id('portal-webgl'),fallback=id('portal-still'),roomFeedback=id('room-3d-status'),portalFeedback=id('portal-feedback');
 const portDisplay=id('portal-display'),portalVoice=id('portal-speak'),portalSize=id('portal-size'),video=id('move-video'),audio=id('voice-player');
 const left=id('turn-left'),right=id('turn-right'),portalVideo=id('portal-video'),roomIntro=id('room-intro-fallback');
-let engine=null,inflight=null,wantedRoom=false,mode='off',draw=0,last=0,orbit=0,ticket=0,cleanup=null,drag=null,gesture=null,roomFailed=false;
+let engine=null,inflight=null,wantedRoom=false,mode='off',draw=0,last=0,orbit=0,pitch=0,ticket=0,cleanup=null,drag=null,gesture=null,roomFailed=false;
 const zoomInput=id('biko-zoom'),zoomOutput=id('zoom-value'),zo=id('zoom-out'),zi=id('zoom-in');
 const stageArea=id('room-stage-column');
 const ZOOM_KEY='biko-room-display-size-v1';
@@ -52,7 +52,7 @@ function frame(t){
  if(mode==='off'||document.hidden||!engine){draw=0;return;}
  draw=requestAnimationFrame(frame);
  if(t-last<(mode==='portal'?60:39))return;last=t;
- try {engine.render({mode,host:mode==='portal'?portal:room,time:t/1000,audio,orbit,gesture:gesture&&{name:gesture.name,elapsed:(performance.now()-gesture.start)/1000},reduced:reduced.matches,size:Number(portalSize.value)/100,zoom:roomZoom});}
+ try {engine.render({mode,host:mode==='portal'?portal:room,time:t/1000,audio,orbit,pitch,gesture:gesture&&{name:gesture.name,elapsed:(performance.now()-gesture.start)/1000},reduced:reduced.matches,size:Number(portalSize.value)/100,zoom:roomZoom});}
  catch{lost();}
 }
 function lost(){
@@ -83,11 +83,11 @@ async function allow(target){
   if(req!==ticket||(target==='portal'&&!dialog.open)||(target==='room'&&!wantedRoom))return;
   try {
    const host=target==='portal'?portal:room;host.hidden=false;host.dataset.renderer=engine.kind||'webgl';
-   engine.render({mode:target,host,time:performance.now()/1000,audio,orbit,gesture:gesture&&{name:gesture.name,elapsed:(performance.now()-gesture.start)/1000},reduced:reduced.matches,size:Number(portalSize.value)/100,zoom:roomZoom});
+   engine.render({mode:target,host,time:performance.now()/1000,audio,orbit,pitch,gesture:gesture&&{name:gesture.name,elapsed:(performance.now()-gesture.start)/1000},reduced:reduced.matches,size:Number(portalSize.value)/100,zoom:roomZoom});
   }catch(e){throw e}
   modeSet(target);
   if(target==='room'){roomFailed=false;if(gesture)gesture.start=performance.now();}
-  if(target==='room')msg(roomFeedback,'اسحب بيكو لتدويره.','Drag Biko to turn him.');
+  if(target==='room')msg(roomFeedback,'اسحب بيكو يمينًا ويسارًا أو أعلى وأسفل.','Drag Biko left, right, up, or down.');
   else msg(portalFeedback,'٤ زوايا للمجسّم نفسه. جرّبها على هرمك الفعلي.','Four views of the same model. Test on your physical pyramid.');
  }catch(e){
   if(req!==ticket)return;modeSet('off');
@@ -154,13 +154,28 @@ portalSize.addEventListener('input',()=>{
 });
 left.addEventListener('click',()=>orbit-=Math.PI/5);
 right.addEventListener('click',()=>orbit+=Math.PI/5);
-room.addEventListener('pointerdown',e=>{drag={id:e.pointerId,x:e.clientX,y:e.clientY,active:e.pointerType==='mouse'};if(drag.active)room.setPointerCapture?.(e.pointerId);});
+room.style.touchAction='none';
+const limitPitch=value=>Math.max(-.55,Math.min(.55,value));
+room.addEventListener('pointerdown',e=>{
+ if(mode!=='room'||!e.isPrimary||e.button!==0)return;
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY};room.setPointerCapture?.(e.pointerId);
+});
 room.addEventListener('pointermove',e=>{
  if(!drag||drag.id!==e.pointerId)return;
- if(!drag.active){if(Math.abs(e.clientY-drag.y)>8&&Math.abs(e.clientY-drag.y)>Math.abs(e.clientX-drag.x)){drag=null;return;}if(Math.abs(e.clientX-drag.x)<7)return;drag.active=true;room.setPointerCapture?.(e.pointerId);}
- orbit+=(e.clientX-drag.x)*.017;drag.x=e.clientX;
+ orbit+=(e.clientX-drag.x)*.017;pitch=limitPitch(pitch+(e.clientY-drag.y)*.012);
+ drag.x=e.clientX;drag.y=e.clientY;
 });
-for(const ev of ['pointerup','pointercancel','lostpointercapture'])room.addEventListener(ev,()=>drag=null);
+for(const ev of ['pointerup','pointercancel','lostpointercapture'])room.addEventListener(ev,e=>{if(drag?.id===e.pointerId)drag=null;});
+room.addEventListener('keydown',e=>{
+ if(mode!=='room')return;
+ if(e.key==='ArrowLeft')orbit-=Math.PI/12;
+ else if(e.key==='ArrowRight')orbit+=Math.PI/12;
+ else if(e.key==='ArrowUp')pitch=limitPitch(pitch-.18);
+ else if(e.key==='ArrowDown')pitch=limitPitch(pitch+.18);
+ else if(e.key==='Home'){orbit=0;pitch=0;}
+ else return;
+ e.preventDefault();
+});
 video.addEventListener('play',()=>{if(mode==='room'){++ticket;modeSet('off');roomFeedback.textContent='';}});
 video.addEventListener('ended',()=>{if(wantedRoom&&!dialog.open&&!roomFailed)allow('room');});
 id('close-move').addEventListener('click',()=>{if(wantedRoom&&!dialog.open&&!roomFailed)allow('room');});

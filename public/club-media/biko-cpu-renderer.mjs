@@ -115,16 +115,16 @@ export function createBikoCpuCore(model,texture){
   }
   verts=n;
  }
- function raster({width,height,rgba,depth,theta=0,spin=0,dist=4.55,center=.99,x0=0,y0=0,tileW=width,tileH=height}){
-  const co=Math.cos(theta),si=Math.sin(theta),vcos=Math.cos(spin),vsin=Math.sin(spin);
+ function raster({width,height,rgba,depth,theta=0,pitch=0,spin=0,dist=4.55,center=.99,x0=0,y0=0,tileW=width,tileH=height}){
+  const co=Math.cos(theta),si=Math.sin(theta),vcos=Math.cos(spin),vsin=Math.sin(spin),pc=Math.cos(pitch),ps=Math.sin(pitch);
   const f=Math.min(tileW,tileH)*1.76,cx=x0+tileW*.5,cy=y0+tileH*.5;
   const minX=Math.max(0,x0),maxX=Math.min(width-1,x0+tileW-1),minY=Math.max(0,y0),maxY=Math.min(height-1,y0+tileH-1);
   for(let i=0;i<verts;i++){
-   const x=X[i]*co-Z[i]*si,y=Y[i]-center,z=Z[i]*co+X[i]*si,inv=1/(dist-z);
+   const x=X[i]*co-Z[i]*si,dy=Y[i]-center,dz=Z[i]*co+X[i]*si,y=dy*pc-dz*ps,z=dz*pc+dy*ps,inv=1/(dist-z);
    px[i]=cx+(x*vcos-y*vsin)*f*inv;py[i]=cy-(y*vcos+x*vsin)*f*inv;zi[i]=inv;
    uiz[i]=uv[i*2]*(tw-1)/65535*inv;viz[i]=uv[i*2+1]*(th-1)/65535*inv;
-   const nx=NX[i]*co-NZ[i]*si,nz=NZ[i]*co+NX[i]*si;
-   lit[i]=.70+.44*Math.max(0,-.35*nx+.63*NY[i]+.69*nz)+.09*Math.max(0,.75*nx+.45*NY[i]-.47*nz);
+   const nx=NX[i]*co-NZ[i]*si,nnz=NZ[i]*co+NX[i]*si,ny=NY[i]*pc-nnz*ps,nz=nnz*pc+NY[i]*ps;
+   lit[i]=.70+.44*Math.max(0,-.35*nx+.63*ny+.69*nz)+.09*Math.max(0,.75*nx+.45*ny-.47*nz);
   }
   for(let j=0;j<tris.length;j+=3){
    const a=tris[j],b=tris[j+1],d=tris[j+2],ax=px[a],ay=py[a],bx=px[b],by=py[b],dx=px[d],dy=py[d];
@@ -222,9 +222,9 @@ export async function createBikoCpuRenderer({onLost}={}){
  if(!ctx)throw Error('Canvas2D unavailable');
  const contextLost=()=>onLost?.();canvas.addEventListener('contextlost',contextLost);
  canvas.className='stage-gl stage-cpu';canvas.dataset.bikoRenderer='cpu';canvas.style.cssText='height:100%;width:100%;display:block;object-fit:contain;';
- let image,depth,changes,disposed=false,last=-Infinity,yaw=0,lastMode;
+ let image,depth,changes,disposed=false,last=-Infinity,yaw=0,elevation=0,lastMode;
  let quality={cap:560,raised:false,fast:0,slow:0};
- function render({mode,host,time=0,audio,orbit=0,gesture,reduced=false,size=.91,compact=false,zoom=1}){
+ function render({mode,host,time=0,audio,orbit=0,pitch=0,gesture,reduced=false,size=.91,compact=false,zoom=1}){
   if(disposed||!host||mode==='off'||document.hidden)return;
   const newHost=canvas.parentElement!==host;
   if(newHost)host.replaceChildren(canvas);
@@ -240,7 +240,9 @@ export async function createBikoCpuRenderer({onLost}={}){
   last=time;lastMode=mode;
   // Always react to keyboard/pointer orbit before painting; eased yaw persists across requests.
   const aim=mode==='room'&&Number.isFinite(orbit)?orbit:0;
-  yaw=changed?aim:yaw+Math.atan2(Math.sin(aim-yaw),Math.cos(aim-yaw))*.57;
+  const tilt=mode==='room'&&Number.isFinite(pitch)?Math.max(-.55,Math.min(.55,pitch)):0;
+  elevation=changed||reduced?tilt:elevation+(tilt-elevation)*.57;
+  yaw=changed||reduced?aim:yaw+Math.atan2(Math.sin(aim-yaw),Math.cos(aim-yaw))*.57;
   image.data.fill(0);depth.fill(0);
   core.skin(bikoCpuPose(time,audio,gesture,reduced,levels,visemes));
   const base={width:w,height:h,rgba:image.data,depth};
@@ -258,7 +260,7 @@ export async function createBikoCpuRenderer({onLost}={}){
    const rect=bar&&bar.getBoundingClientRect();
    const overlap=rect?.height?c((box.bottom-rect.top)/box.height-.04,0,.45):0;
    const tileH=Math.round(h*(1-overlap));
-   core.raster({...base,tileH,theta:yaw,dist:(compact?4.95:4.38)/z,center:.99/z});
+   core.raster({...base,tileH,theta:yaw,pitch:elevation,dist:(compact?4.95:4.38)/z,center:.99/z});
   }
   // Patch isolated one-pixel pinholes between nearby rig-split triangles, not the silhouette.
  const p=image.data;
