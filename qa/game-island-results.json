@@ -1,0 +1,380 @@
+[
+  {
+    "w": 320,
+    "h": 568,
+    "lang": "ar",
+    "actualLang": "ar",
+    "dir": "rtl",
+    "client": 305,
+    "scroll": 305,
+    "featured": "متاهة الكنز",
+    "cards": [
+      {
+        "id": "maze",
+        "href": "#maze",
+        "label": "متاهة الكنز",
+        "target": 44
+      },
+      {
+        "id": "space",
+        "href": "#space",
+        "label": "رحلة بين النجوم",
+        "target": 44
+      },
+      {
+        "id": "slide",
+        "href": "#slide",
+        "label": "رتّب القطع",
+        "target": 44
+      },
+      {
+        "id": "sequence",
+        "href": "#sequence",
+        "label": "تسلسل الألوان",
+        "target": 44
+      },
+      {
+        "id": "tic",
+        "href": "#tic",
+        "label": "ثلاث نجوم",
+        "target": 44
+      },
+      {
+        "id": "paint",
+        "href": "/club-play.html#paint-title",
+        "label": "مرسم بيكو",
+        "target": 44
+      },
+      {
+        "id": "memory",
+        "href": "/club-play.html#match-title",
+        "label": "بطاقات المغامرة",
+        "target": 44
+      }
+    ],
+    "art": true,
+    "filters": [
+      "الكل",
+      "سرعة",
+      "ألغاز",
+      "تلوين"
+    ],
+    "targets": true,
+    "pass": true
+  },
+  {
+    "w": 375,
+    "h": 667,
+    "lang": "ar",
+    "actualLang": "ar",
+    "dir": "rtl",
+    "client": 360,
+    "scroll": 360,
+    "featured": "متاهة الكنز",
+    "cards": [
+      {
+        "id": "maze",
+        "href": "#maze",
+        "label": "متاهة الكنز",
+        "target": 44
+      },
+      {
+        "id": "space",
+        "href": "#space",
+        "label": "رحلة بين النجوم",
+        "target": 44
+      },
+      {
+        "id": "slide",
+        "href": "#slide",
+        "label": "رتّب القطع",
+        "target": 44
+      },
+      {
+        "id": "sequence",
+        "href": "#sequence",
+        "label": "تسلسل الألوان",
+        "target": 44
+      },
+      {
+        "id": "tic",
+        "href": "#tic",
+        "label": "ثلاث نجوم",
+        "target": 44
+      },
+      {
+        "id": "paint",
+        "href": "/club-play.html#paint-title",
+        "label": "مرسم بيكو",
+        "target": 44
+      },
+      {
+        "id": "memory",
+        "href": "/club-play.html#match-title",
+        "label": "بطاقات المغامرة",
+        "target": 44
+      }
+    ],
+    "art": true,
+    "filters": [
+      "الكل",
+      "سرعة",
+      "ألغاز",
+      "تلوين"
+    ],
+    "targets": true,
+    "pass": true
+  },
+  {
+    "w": 430,
+    "h": 932,
+    "lang": "ar",
+    "actualLang": "ar",
+    "dir": "rtl",
+    "client": 415,
+    "scroll": 415,
+    "featured": "متاهة الكنز",
+    "cards": [
+      {
+        "id": "maze",
+        "href": "#maze",
+        "label": "متاهة الكنز",
+        "target": 44
+      },
+      {
+        "id": "space",
+        "href": "#space",
+        "label": "رحلة بين النجوم",
+        "target": 44
+      },
+      {
+        "id": "slide",
+        "href": "#slide",
+        "label": "رتّب القطع",
+        "target": 44
+      },
+      {
+        "id": "sequence",
+        "href": "#sequence",
+        "label": "تسلسل الألوان",
+        "target": 44
+      },
+      {
+        "id": "tic",
+        "href": "#tic",
+        "label": "ثلاث نجوم",
+        "target": 44
+      },
+      {
+        "id": "paint",
+        "href": "/club-play.html#paint-title",
+        "label": "مرسم بيكو",
+        "target": 44
+      },
+      {
+        "id": "memory",
+        "href": "/club-play.html#match-title",
+        "label": "بطاقات المغامرة",
+        "target": 44
+      }
+    ],
+    "art": true,
+    "filters": [
+      "الكل",
+      "سرعة",
+      "ألغاز",
+      "تلوين"
+    ],
+    "targets": true,
+    "pass": true
+  },
+  {
+    "w": 320,
+    "h": 568,
+    "lang": "en",
+    "actualLang": "en",
+    "dir": "ltr",
+    "client": 305,
+    "scroll": 305,
+    "featured": "Treasure Maze",
+    "cards": [
+      {
+        "id": "maze",
+        "href": "#maze",
+        "label": "Treasure Maze",
+        "target": 44
+      },
+      {
+        "id": "space",
+        "href": "#space",
+        "label": "Star Flight",
+        "target": 44
+      },
+      {
+        "id": "slide",
+        "href": "#slide",
+        "label": "Tile Shuffle",
+        "target": 44
+      },
+      {
+        "id": "sequence",
+        "href": "#sequence",
+        "label": "Color Echo",
+        "target": 44
+      },
+      {
+        "id": "tic",
+        "href": "#tic",
+        "label": "Three in a Row",
+        "target": 44
+      },
+      {
+        "id": "paint",
+        "href": "/club-play.html?lang=en#paint-title",
+        "label": "Biko’s Studio",
+        "target": 44
+      },
+      {
+        "id": "memory",
+        "href": "/club-play.html?lang=en#match-title",
+        "label": "Adventure Cards",
+        "target": 44
+      }
+    ],
+    "art": true,
+    "filters": [
+      "All",
+      "Speed",
+      "Puzzles",
+      "Coloring"
+    ],
+    "targets": true,
+    "pass": true
+  },
+  {
+    "w": 375,
+    "h": 667,
+    "lang": "en",
+    "actualLang": "en",
+    "dir": "ltr",
+    "client": 360,
+    "scroll": 360,
+    "featured": "Treasure Maze",
+    "cards": [
+      {
+        "id": "maze",
+        "href": "#maze",
+        "label": "Treasure Maze",
+        "target": 44
+      },
+      {
+        "id": "space",
+        "href": "#space",
+        "label": "Star Flight",
+        "target": 44
+      },
+      {
+        "id": "slide",
+        "href": "#slide",
+        "label": "Tile Shuffle",
+        "target": 44
+      },
+      {
+        "id": "sequence",
+        "href": "#sequence",
+        "label": "Color Echo",
+        "target": 44
+      },
+      {
+        "id": "tic",
+        "href": "#tic",
+        "label": "Three in a Row",
+        "target": 44
+      },
+      {
+        "id": "paint",
+        "href": "/club-play.html?lang=en#paint-title",
+        "label": "Biko’s Studio",
+        "target": 44
+      },
+      {
+        "id": "memory",
+        "href": "/club-play.html?lang=en#match-title",
+        "label": "Adventure Cards",
+        "target": 44
+      }
+    ],
+    "art": true,
+    "filters": [
+      "All",
+      "Speed",
+      "Puzzles",
+      "Coloring"
+    ],
+    "targets": true,
+    "pass": true
+  },
+  {
+    "w": 430,
+    "h": 932,
+    "lang": "en",
+    "actualLang": "en",
+    "dir": "ltr",
+    "client": 415,
+    "scroll": 415,
+    "featured": "Treasure Maze",
+    "cards": [
+      {
+        "id": "maze",
+        "href": "#maze",
+        "label": "Treasure Maze",
+        "target": 44
+      },
+      {
+        "id": "space",
+        "href": "#space",
+        "label": "Star Flight",
+        "target": 44
+      },
+      {
+        "id": "slide",
+        "href": "#slide",
+        "label": "Tile Shuffle",
+        "target": 44
+      },
+      {
+        "id": "sequence",
+        "href": "#sequence",
+        "label": "Color Echo",
+        "target": 44
+      },
+      {
+        "id": "tic",
+        "href": "#tic",
+        "label": "Three in a Row",
+        "target": 44
+      },
+      {
+        "id": "paint",
+        "href": "/club-play.html?lang=en#paint-title",
+        "label": "Biko’s Studio",
+        "target": 44
+      },
+      {
+        "id": "memory",
+        "href": "/club-play.html?lang=en#match-title",
+        "label": "Adventure Cards",
+        "target": 44
+      }
+    ],
+    "art": true,
+    "filters": [
+      "All",
+      "Speed",
+      "Puzzles",
+      "Coloring"
+    ],
+    "targets": true,
+    "pass": true
+  }
+]

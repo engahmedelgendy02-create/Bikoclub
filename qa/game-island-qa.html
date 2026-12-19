@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Arcade QA</title><style>body{font:16px system-ui;background:#e9eef9;color:#152344;margin:16px}#frames{display:flex;flex-wrap:wrap;align-items:start;gap:14px}iframe{border:none;display:block;border-radius:14px}th,td{padding:5px 9px;border:1px solid #aab7cc}table{border-collapse:collapse;margin:10px 0}h3{font-size:14px}pre{white-space:pre-wrap}</style></head><body><h1>Game Island browser QA</h1><p id="status">Running…</p><table><thead><tr><th>Viewport</th><th>Lang</th><th>Cards</th><th>Overflow</th><th>Art</th><th>Categories</th><th>Result</th></tr></thead><tbody id="rows"></tbody></table><details><summary>JSON results</summary><pre id="json"></pre></details><div id="frames"></div>
+<script>
+const cases=[[320,568],[375,667],[430,932]],results=[];
+(async()=>{for(const lang of ['ar','en'])for(const [w,h] of cases){
+ const s=document.createElement('section');s.innerHTML='<h3>'+w+' × '+h+' · '+lang+'</h3>';
+ const f=document.createElement('iframe');f.id='arc-'+w+'-'+lang;f.width=w;f.height=h;f.src='/club-arcade.html?lang='+lang;
+ s.append(f);document.querySelector('#frames').append(s);await new Promise(r=>f.onload=r);
+ const d=f.contentDocument,v=f.contentWindow;await d.fonts.ready;
+ // Wait for the live catalog request to settle without modifying data.
+ await new Promise(r=>setTimeout(r,700));
+ const imgs=[...d.querySelectorAll('.game-cover,#feature-art')];imgs.forEach(i=>i.loading='eager');await Promise.all(imgs.map(i=>i.decode().catch(()=>{})));
+ const cards=[...d.querySelectorAll('.card')];const featured=d.querySelector('#feature-title').textContent.trim();
+ const row={w,h,lang,actualLang:d.documentElement.lang,dir:d.documentElement.dir,client:d.documentElement.clientWidth,scroll:d.documentElement.scrollWidth,featured,cards:cards.map(a=>({id:a.dataset.game,href:a.getAttribute('href'),label:a.querySelector('h3').textContent,target:a.querySelector('.call').getBoundingClientRect().height})),art:imgs.every(i=>i.naturalWidth>0),filters:[...d.querySelectorAll('.chip')].map(x=>x.textContent),targets:[...d.querySelectorAll('.chip,#feature,#lang')].every(e=>e.getBoundingClientRect().height>=44)};
+ row.pass=row.actualLang===lang&&row.dir===(lang==='ar'?'rtl':'ltr')&&row.client===row.scroll&&row.art&&row.targets&&row.cards.length===7&&row.cards.every(c=>c.target>=44)&&row.filters.length===4;results.push(row);
+ const tr=document.createElement('tr');for(const value of [w+'×'+h,lang,row.cards.length,row.scroll+'/'+row.client,row.art?'PASS':'FAIL',row.filters.join(' · '),row.pass?'PASS':'FAIL']){const td=document.createElement('td');td.textContent=value;tr.append(td)}document.querySelector('#rows').append(tr);
+}document.querySelector('#json').textContent=JSON.stringify(results,null,2);document.querySelector('#status').textContent=results.filter(r=>r.pass).length+' / '+results.length+' PASS';})().catch(e=>document.querySelector('#status').textContent=String(e))
+</script></body></html>
