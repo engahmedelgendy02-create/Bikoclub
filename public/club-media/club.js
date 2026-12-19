@@ -94,6 +94,19 @@ function act(k){
  }
 }
 $$("[data-act]").forEach(b=>b.addEventListener("click",()=>act(b.dataset.act)));
+const gestureLines={
+ wave:["أهلًا بك في نادي بيكو!","Welcome to Biko Club!"],
+ bow:["شكرًا على زيارتك!","Thank you for visiting!"],
+ look:["لننظر حولنا!","Let’s look around!"],
+ cheer:["رائع! لنحتفل معًا!","Wonderful! Let’s celebrate!"],
+ ready:["أنا بيكو! هيّا إلى المغامرة!","I’m Biko! It’s adventure time!"]
+};
+$$("[data-gesture]").forEach(b=>b.addEventListener("click",()=>{
+ const key=b.dataset.gesture, line=gestureLines[key];if(!line)return;
+ stopAudio();closeMove();say(...line);speak(key);
+ document.dispatchEvent(new CustomEvent('biko-gesture',{detail:key}));
+}));
+
 $$("[data-lang]").forEach(b=>b.addEventListener("click",()=>{
  stopAudio();closeMove();ar=!ar;try{localStorage.setItem("biko-club-language",ar?"ar":"en")}catch{}
  language();ready();if(active==="story")storyPanel();if(active==="game"){solved=false;gamePanel();}

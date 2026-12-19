@@ -2,3 +2,6 @@ Visual references: supplied BIKO CLUB brand art, displayed as scenery behind rea
 Biko motion: adapted to Ahmed's Meshy-generated character from an animation the owner supplied; rendered as a video, not raw library files.
 Arabic speech: ClArTTS https://www.clartts.com/ (CC BY 4.0), using Piper ar_JO-clartts-medium. Synthetic speech and audio normalization.
 English speech: LJ Speech https://keithito.com/LJ-Speech-Dataset/ (public domain), using Piper en_US-ljspeech-medium. Synthetic speech and audio normalization.
+2026-12-19: Character source from Ahmed Elgendy's Meshy model; one refined local 3D variant with a mobile-sized GLB, no Meshy credit use. Live geometry uses local audio envelopes and actual synthesized phoneme timing for the guide and five new scripted gestures.
+Guide and new gestures: ClArTTS (CC BY 4.0) and LJSpeech (public domain) synthesized via Piper and normalized locally. Intro recording is provided separately for browsers without 3D.
+Illustrated books use selected images provided by Ahmed from the two episode boards. The site does not host the raw boards.

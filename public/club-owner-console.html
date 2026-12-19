@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>BIKO CLUB | لوحة إدارة النادي</title>
+<style>
+:root{color-scheme:dark;--ink:#fff6e9;--muted:#c4b7d8;--bg:#131128;--panel:#211b3a;--panel2:#2b2348;--line:#655283;--gold:#ffdc8c;--accent:#8cf1d9;--warn:#ffc2bc;--edge:clamp(.85rem,3vw,2rem);font-family:system-ui,Tahoma,sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top right,#3b2455 0,transparent 47%),var(--bg);color:var(--ink);font-size:1rem;line-height:1.55;min-height:100dvh;padding-block-end:env(safe-area-inset-bottom)}
+[hidden]{display:none!important}a{color:var(--gold);text-underline-offset:.22em}button,input,textarea,select{font:inherit} button{cursor:pointer}
+button:disabled{cursor:default;opacity:.5}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+header,main,footer{max-width:1220px;margin:auto;padding-inline:var(--edge)}
+header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;padding-block:1rem;border-bottom:1px solid #66538077}
+.brand{direction:ltr;display:flex;gap:.55rem;align-items:center;color:var(--ink);text-decoration:none;font-weight:900;letter-spacing:.08em}.brand i{background:var(--gold);color:#24172b;display:grid;place-items:center;width:2rem;height:2rem;border-radius:.75rem;font-style:normal}
+.hero{padding-block:clamp(1rem,4vw,2.4rem) 1.2rem}.eyebrow{font-size:.82rem;color:var(--gold);font-weight:800;letter-spacing:.08em;margin:0 0 .45rem}.hero h1{font-size:clamp(1.9rem,6vw,3.25rem);line-height:1.15;margin:.15rem 0 .8rem}.lede{margin:0;color:var(--muted);max-width:68ch}
+.gate,.editor,.sidebar,.card,.notice,.modal-card{border:1px solid var(--line);border-radius:1rem;background:var(--panel);box-shadow:0 13px 31px #08051455}
+.gate{padding:clamp(1.15rem,4vw,2rem);max-width:680px}.gate h2{margin:0 0 .5rem}.gate p{margin:.5rem 0 1rem}.layout{display:grid;grid-template-columns:minmax(210px,260px) minmax(0,1fr);align-items:start;gap:1rem}
+.sidebar{padding:.65rem}.sidebar p{margin:.2rem .6rem .7rem;color:var(--muted);font-size:.9rem}.nav-buttons{display:grid;gap:.4rem}.tab{background:none;text-align:start;border:1px solid transparent;color:var(--ink);padding:.65rem .8rem;border-radius:.7rem;display:flex;justify-content:space-between;gap:.4rem;align-items:center}.tab[aria-current="true"]{background:#473463;border-color:#9b75b3;font-weight:800}.tab-count,.pill{font-size:.79rem;border-radius:99px;background:#3e3156;color:#efe2f7;padding:.18rem .55rem;white-space:nowrap}.pill[data-dirty="true"]{background:#674921;color:#fff1c8}
+.editor{padding:clamp(.85rem,3vw,1.25rem);min-width:0}.editor-head{display:flex;flex-wrap:wrap;align-items:start;justify-content:space-between;gap:.5rem;margin-bottom:.7rem}.editor h2{margin:0;line-height:1.25}.hint{color:var(--muted);margin:.4rem 0 .75rem}.action,.button-link{border:1px solid #8270a2;border-radius:.66rem;background:#30244b;color:var(--ink);padding:.45rem .8rem;min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;text-decoration:none;font-weight:700}.action:hover,.button-link:hover{background:#493463}.action.primary,.button-link.primary{background:var(--gold);color:#25172d;border-color:#ffe7aa}.action.primary:hover,.button-link.primary:hover{background:#ffecba}.action.subtle{background:transparent}.action.remove{color:var(--warn);background:#4e2737;border-color:#865667}.action.tiny{min-height:38px;padding:.35rem .6rem;font-size:.88rem}
+.cards{display:grid;gap:.65rem}.card{overflow:hidden;background:#2a2244;box-shadow:none}.card summary{cursor:pointer;padding:.75rem 1rem;color:var(--ink);font-weight:800}.card summary:hover{background:#352651}.card-body{padding:.2rem .9rem .9rem}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}.field{display:grid;gap:.28rem;min-width:0;color:#f3e9f8;font-weight:650}.field.full{grid-column:1/-1}.field small{font-weight:400;color:var(--muted)}input:not([type=checkbox]),textarea,select{background:#19142e;border:1px solid #7b659c;color:#fff;border-radius:.58rem;padding:.56rem .67rem;width:100%;min-width:0}textarea{resize:vertical;min-height:5.25rem}input[type=checkbox]{accent-color:#ddbdff;inline-size:1.05rem;block-size:1.05rem}.check-label{display:flex;align-items:center;gap:.45rem}.placement{padding:.65rem .7rem;border-radius:.65rem;border:1px solid #715f92}.placement legend{padding:0 .3rem}.check-row,.row-actions,.toolbar,.modal-actions{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}.row-actions{margin-top:.8rem}.empty{padding:1rem;border:1px dashed #7b659c;border-radius:.8rem;color:var(--muted)}
+.toolbar{position:sticky;bottom:.5rem;z-index:2;padding:.65rem;border:1px solid #8b73aa;border-radius:.85rem;background:#211938f8;box-shadow:0 6px 23px #0d081b99;margin:1rem 0 0}.toolbar .primary{margin-inline-start:auto}.notice{margin-top:.65rem;padding:.55rem .8rem;box-shadow:none}.notice[data-kind="error"]{border-color:#c77b83;color:#ffd9d6}.notice[data-kind="ok"]{color:var(--accent);border-color:#70bbaa}
+dialog{max-width:min(675px,calc(100% - 1.3rem));width:100%;max-height:85dvh;border:1px solid #9172a9;border-radius:1.1rem;padding:1.12rem;background:#271f43;color:var(--ink);box-shadow:0 20px 70px #090512c0}dialog::backdrop{background:#100923c9}dialog h2{margin-top:0}.preview-list{display:grid;gap:.6rem;max-height:49dvh;overflow:auto}.preview-list article{min-width:0;padding:.65rem .8rem;border:1px solid var(--line);border-radius:.65rem;background:#352952}.preview-list p,.preview-list h3{margin:.12rem 0 .42rem;overflow-wrap:anywhere}.preview-list h3{font-size:1rem;color:var(--gold)}.modal-actions{margin-top:1rem}
+footer{color:var(--muted);font-size:.87rem;padding-block:1.5rem}
+@media(max-width:790px){.layout{grid-template-columns:1fr}.nav-buttons{display:flex;overflow:auto;scrollbar-width:thin;padding-bottom:.25rem}.tab{flex:none;white-space:nowrap}.toolbar .primary{margin-inline-start:0}}
+@media(max-width:510px){.fields{grid-template-columns:1fr}.toolbar .action{font-size:.85rem;padding-inline:.54rem}.card summary{padding-inline:.72rem}.card-body{padding-inline:.6rem}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="/club.html"><i aria-hidden="true">✦</i>BIKO <b>CLUB</b></a><a href="/club-feedback-inbox.html">صندوق الملاحظات</a><a href="/club.html">العودة إلى النادي</a></header>
+<main>
+<section class="hero" aria-labelledby="title"><p class="eyebrow">مساحة مالك النادي</p><h1 id="title">لوحة إدارة النادي</h1><p class="lede">عدّل ما يراه الزوار من غير كود. احفظ مسودة للرجوع إليها، وانشر فقط عندما تكون جاهزًا.</p></section>
+<section id="gate" class="gate" aria-live="polite"><h2 id="gate-title">جارٍ التحقق من الدخول…</h2><p id="gate-copy">هذه المساحة متاحة لمالك الموقع فقط.</p><a hidden id="signin" class="button-link primary" href="/signin-with-chatgpt?return_to=%2Fclub-admin" target="_top">تسجيل الدخول بحساب ChatGPT</a><button hidden id="retry" type="button" class="action">حاول من جديد</button></section>
+<div hidden id="console" class="layout">
+<aside class="sidebar"><p>أقسام الإدارة</p><nav class="nav-buttons" id="sections" aria-label="أقسام الإدارة"></nav></aside>
+<section class="editor" aria-labelledby="editor-title">
+<div class="editor-head"><div><h2 id="editor-title"></h2><p id="hint" class="hint"></p></div><span id="status-dirty" class="pill"></span></div>
+<div id="cards" class="cards"></div>
+<p><button id="add" type="button" class="action">إضافة عنصر</button></p>
+<div class="toolbar" aria-label="حفظ وإدارة المسودة">
+<button id="preview" type="button" class="action">معاينة المسودة</button>
+<button id="export" type="button" class="action subtle">تنزيل نسخة احتياطية</button>
+<button id="import" type="button" class="action subtle">استيراد نسخة</button>
+<button id="reload" type="button" class="action subtle">تحديث</button>
+<button id="draft" type="button" class="action">حفظ مسودة</button>
+<button id="publish" type="button" class="action primary">نشر التغييرات</button>
+<input id="import-file" type="file" accept=".json,application/json" hidden>
+</div>
+<p hidden id="notice" class="notice" role="status" aria-live="polite"></p>
+</section>
+</div>
+</main>
+<footer>BIKO CLUB · إدارة محتوى النادي</footer>
+<dialog id="preview-dialog" aria-labelledby="preview-title">
+<h2 id="preview-title">معاينة المسودة</h2><p class="hint" id="preview-help">هذه مراجعة نصيّة للمحتوى الذي اخترته، وليست نسخة منشورة.</p>
+<div id="preview-list" class="preview-list"></div>
+<form method="dialog" class="modal-actions"><button class="action">إغلاق</button></form>
+</dialog>
+<dialog id="verify-dialog" aria-labelledby="verify-title">
+<h2 id="verify-title">نشر التغييرات للزوار؟</h2><p>سيحل محتوى هذه المسودة محل النسخة المنشورة. راجع النصوص والروابط قبل التأكيد.</p>
+<div class="modal-actions"><button class="action" id="cancel-publish">إلغاء</button><button class="action primary" id="confirm-publish">تأكيد النشر</button></div>
+</dialog>
+<script type="module">
+const $=id=>document.getElementById(id);
+const placementNames={room:'غرفة بيكو',stories:'القصص المصوّرة',play:'الألعاب والتلوين',watch:'المشاهدة'};
+const storyNames={oasis:'الواحة السرية',goldy:'عائلة جولدي والبيض الذهبي'};
+const specs={
+ replies:{label:'كلام بيكو',one:'سؤال ورد',help:'اكتب أسئلة جاهزة وإجاباتها. النص الجديد يظل مسودة حتى النشر. تغيير النص لا يصنع تسجيلًا صوتيًا جديدًا.',fields:[['qAr','السؤال بالعربية'],['qEn','السؤال بالإنجليزية'],['aAr','الرد بالعربية','long'],['aEn','الرد بالإنجليزية','long'],['audioAr','رابط التسجيل العربي (اختياري)','url'],['audioEn','رابط التسجيل الإنجليزي (اختياري)','url']]},
+ products:{label:'المنتجات',one:'منتج',help:'اربط منتجًا من متجرك بموضع مناسب. ضع رابط صفحة المنتج الآمن وحدّد أين يظهر الرابط للأهل.',fields:[['nameAr','اسم المنتج بالعربية'],['nameEn','اسم المنتج بالإنجليزية'],['descriptionAr','الوصف بالعربية','long'],['descriptionEn','الوصف بالإنجليزية','long'],['url','رابط المنتج الآمن','url'],['imageUrl','رابط صورة المنتج (اختياري)','url'],['contextId','السياق المرتبط: oasis أو goldy أو coloring أو memory (اختياري)'],['placements','أماكن ظهور رابط المنتج','placements']]},
+ videos:{label:'الفيديوهات',one:'فيديو',help:'ألصق رابط HTTPS لملف فيديو جاهز للتشغيل ورابط غلافه اختياريًا. هذه الصفحة لا ترفع ملفات الفيديو إلى الاستضافة.',fields:[['titleAr','عنوان الفيديو بالعربية'],['titleEn','عنوان الفيديو بالإنجليزية'],['url','رابط الفيديو (HTTPS، مثل ملف MP4 مباشر)','url'],['posterUrl','رابط صورة الغلاف (اختياري)','url'],['productId','المنتج المرتبط (اختياري)','product']]},
+ plans:{label:'الاشتراكات',one:'خطة اشتراك',help:'أضف الخطة ورابطها المخصص للأهل. هذه اللوحة لا تنشئ مدفوعات أو حسابات اشتراك من تلقاء نفسها.',fields:[['titleAr','اسم الخطة بالعربية'],['titleEn','اسم الخطة بالإنجليزية'],['descriptionAr','التفاصيل بالعربية','long'],['descriptionEn','التفاصيل بالإنجليزية','long'],['url','رابط خطة الاشتراك (اختياري)','url']]},
+ promos:{label:'العروض',one:'عرض',help:'أضف عرضًا واضحًا وروابطه، ولا تذكر خصمًا أو سعرًا غير ساري. العروض هنا للأهل.',fields:[['titleAr','اسم العرض بالعربية'],['titleEn','اسم العرض بالإنجليزية'],['descriptionAr','التفاصيل بالعربية','long'],['descriptionEn','التفاصيل بالإنجليزية','long'],['url','رابط العرض (اختياري)','url']]},
+ stories:{label:'الحكايات المصوّرة',one:'بطاقة حكاية',help:'تحكّم في عنوان بطاقة كل حكاية وملخصها وظهورها. عدّل الصور والصفحات الداخلية في قسم «صفحات الحكايات».',fields:[['titleAr','العنوان بالعربية'],['titleEn','العنوان بالإنجليزية'],['summaryAr','الملخص بالعربية','long'],['summaryEn','الملخص بالإنجليزية','long'],['visible','إظهار البطاقة للزوار','check']]},
+ storyOverrides:{label:'صفحات الحكايات',one:'تعديل صفحة',help:'اختر من الحكايات المتاحة أو أدخل معرّف حكاية، ثم حدّد رقم الصفحة من ١ إلى ٢٠. الحقول الاختيارية الفارغة لا تغيّر صورة أو نصًا موجودًا.',fields:[['storyId','اختر الحكاية','story'],['page','رقم الصفحة','page'],['textAr','النص بالعربية (اختياري)','long'],['textEn','النص بالإنجليزية (اختياري)','long'],['imageUrl','رابط صورة جديدة (اختياري)','url']]}
+};
+const keys=Object.keys(specs);
+const blank=()=>Object.fromEntries(keys.map(k=>[k,[]]));
+const copy=x=>JSON.parse(JSON.stringify(x));
+let section='replies', state=blank(), stored=blank(), published=blank(), revision=null, dirty=false, pending=false, unlocked=false, online=true;
+function make(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
+function button(text,fn,cls='action tiny'){const b=make('button',text,cls);b.type='button';b.addEventListener('click',fn);return b}
+function makeId(){return (typeof globalThis.crypto?.randomUUID==='function'?crypto.randomUUID():('item-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2))).replace(/[^a-zA-Z0-9_-]/g,'');}
+function defaultValue(t){return t==='check'?true:t==='placements'?[]:t==='story'?'oasis':t==='page'?1:''}
+function validId(id){return /^[a-zA-Z0-9_-]{1,100}$/.test(id)}
+function clean(raw={}){const out=blank();if(!raw||typeof raw!=='object'||Array.isArray(raw))return out;
+ for(const k of keys){const used=new Set();for(const obj of (Array.isArray(raw[k])?raw[k]:[]).slice(0,150)){
+  if(!obj||typeof obj!=='object'||Array.isArray(obj))continue;
+  let id=typeof obj.id==='string'&&validId(obj.id)&&!used.has(obj.id)?obj.id:makeId();used.add(id);
+  const row={id};
+  for(const [key,,type] of specs[k].fields){
+   const v=obj[key];row[key]=type==='check'?v!==false:type==='story'?(typeof v==='string'&&validId(v)?v:'oasis'):type==='page'?(Number.isInteger(Number(v))&&Number(v)>=1&&Number(v)<=20?Number(v):1):type==='placements'?(Array.isArray(v)?Object.keys(placementNames).filter(x=>v.includes(x)):[]):typeof v==='string'?v.slice(0,type==='url'?2048:type==='long'?3200:400):defaultValue(type);
+  }out[k].push(row);
+ }}return out;
+}
+function dirtyLook(){
+ dirty=JSON.stringify(state)!==JSON.stringify(stored);
+ $('status-dirty').dataset.dirty=String(dirty);
+ $('status-dirty').textContent=dirty?'تعديلات غير محفوظة':'لا تعديلات غير محفوظة';
+}
+function note(text,kind='ok'){const el=$('notice');el.hidden=!text;el.textContent=text;el.dataset.kind=kind;}
+function warnNavigation(e){if(dirty){e.preventDefault();e.returnValue='';}}
+window.addEventListener('beforeunload',warnNavigation);
+function busy(on){pending=on;for(const id of ['draft','publish','reload','import','add','confirm-publish'])$(id).disabled=on;$('console').setAttribute('aria-busy',String(on));}
+function gate(title,copyText,{sign=false,retry=false}={}){unlocked=false;$('gate').hidden=false;$('console').hidden=true;$('gate-title').textContent=title;$('gate-copy').textContent=copyText;$('signin').hidden=!sign;$('retry').hidden=!retry;}
+function setSession(data){
+ if(!data||typeof data!=='object'||(!('draft' in data)&&!('published' in data)))throw new Error('Malformed editor response');
+ published=clean(data.published??{});
+ stored=clean(data.draft??data.published??{});
+ state=copy(stored);revision=data.revision??null;unlocked=true;online=true;
+ $('gate').hidden=true;$('console').hidden=false;render();
+}
+async function open(){
+ if(pending)return;
+ if(dirty&&!window.confirm('لديك تعديلات لم تُحفظ. هل تريد إعادة تحميل المسودة؟'))return;
+ busy(true);
+ try{
+  const r=await fetch('/api/club-admin',{credentials:'same-origin',cache:'no-store'});
+  if(r.status===401)return gate('لوحة خاصة بمالك النادي','سجّل الدخول بحساب ChatGPT الذي يملك الموقع.',{sign:true});
+  if(r.status===403)return gate('هذا الحساب لا يملك صلاحية الإدارة','جرّب الدخول بالحساب المالك للموقع.',{sign:true});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  setSession(await r.json());note('');
+ }catch{
+  online=false;
+  if(unlocked)note('تعذّر الاتصال. بقيت تعديلاتك هنا؛ يمكنك تنزيل نسخة احتياطية.', 'error');
+  else gate('لوحة الإدارة غير متاحة الآن','لم نتمكّن من الاتصال بخدمة الحفظ. جرّب مرة أخرى.',{retry:true});
+ }finally{busy(false);}
+}
+function storyTitle(id){const row=state.stories.find(x=>x.id===id);return row?.titleAr||row?.titleEn||storyNames[id]||id;}
+function titleOf(k,row,pos=0){if(k==='storyOverrides')return storyTitle(row.storyId)+' · صفحة '+row.page;const a=({replies:'q',products:'name'})[k]||'title';return row[a+'Ar']?.trim()||row[a+'En']?.trim()||specs[k].one+' '+(pos+1);}
+function renderNav(){
+ const nav=$('sections');nav.replaceChildren();for(const k of keys){
+  const b=button(specs[k].label,()=>{section=k;render();},'tab');b.setAttribute('aria-current',String(section===k));b.append(make('span',String(state[k].length),'tab-count'));nav.append(b);
+ }}
+function setValue(row,key,value){row[key]=value;dirtyLook();}
+function field(row,key,label,type){
+ if(type==='placements'){
+  const f=make('fieldset',undefined,'field full placement');f.append(make('legend',label));const tray=make('div',undefined,'check-row');f.append(tray);
+  for(const [id,name] of Object.entries(placementNames)){const l=make('label',undefined,'check-label');const box=make('input');box.type='checkbox';box.checked=row[key].includes(id);box.addEventListener('change',()=>{const n=new Set(row[key]);if(box.checked)n.add(id);else n.delete(id);setValue(row,key,[...n]);});l.append(box,make('span',name));tray.append(l);}return f;
+ }
+ const wrap=make('label',undefined,'field'+(['product','url','check'].includes(type)?' full':''));
+ const t=make('span',label);wrap.append(t);
+ if(type==='check'){const c=make('input');c.type='checkbox';c.checked=row[key];c.addEventListener('change',()=>setValue(row,key,c.checked));wrap.classList.add('check-label');wrap.prepend(c);return wrap;}
+ if(type==='story'){
+  const text=make('input');text.type='text';text.dir='ltr';text.maxLength=100;text.value=row[key];text.id=section+'-'+row.id+'-'+key;
+  const list=make('datalist');list.id='books-'+row.id;text.setAttribute('list',list.id);
+  const ids=new Set([...Object.keys(storyNames),...state.stories.map(x=>x.id)]);
+  for(const id of ids){const opt=make('option');opt.value=id;opt.label=storyTitle(id);list.append(opt);}
+  text.addEventListener('input',()=>{setValue(row,key,text.value.trim());text.closest('details').querySelector('summary').textContent=titleOf(section,row);});wrap.append(text,list);return wrap;
+ }
+ if(type==='page'){
+  const sel=make('select');sel.id=section+'-'+row.id+'-'+key;
+  for(let i=1;i<=20;i++){const opt=make('option',String(i));opt.value=i;sel.append(opt);}
+  sel.value=row[key];sel.addEventListener('change',()=>{setValue(row,key,Number(sel.value));sel.closest('details').querySelector('summary').textContent=titleOf(section,row);});wrap.append(sel);return wrap;
+ }
+ if(type==='product'){
+  const sel=make('select');const o=make('option','بدون منتج مرتبط');o.value='';sel.append(o);
+  if(row[key]&&!state.products.some(p=>p.id===row[key])){const old=make('option','منتج محذوف – اختر منتجًا آخر');old.value=row[key];sel.append(old);}
+  state.products.forEach((p,i)=>{const el=make('option',titleOf('products',p,i));el.value=p.id;sel.append(el);});sel.value=row[key];sel.addEventListener('change',()=>setValue(row,key,sel.value));wrap.append(sel);return wrap;
+ }
+ const el=make(type==='long'?'textarea':'input');if(el.tagName==='INPUT')el.type=type==='url'?'url':'text';
+ const en=key.endsWith('En');el.id=section+'-'+row.id+'-'+key;el.dir=en||type==='url'?'ltr':'auto';if(en)el.lang='en';el.maxLength=type==='long'?3200:type==='url'?2048:400;el.value=row[key];if(type==='url')el.placeholder='https://…';
+ el.addEventListener('input',()=>{setValue(row,key,el.value);const card=el.closest('details');if(card)card.querySelector('summary').textContent=titleOf(section,row,state[section].indexOf(row));});
+ wrap.append(el);return wrap;
+}
+function render(focusId){
+ renderNav();dirtyLook();const spec=specs[section];$('editor-title').textContent=spec.label;$('hint').textContent=spec.help;$('add').textContent='إضافة '+spec.one;
+ const cards=$('cards');cards.replaceChildren();const col=state[section];
+ if(!col.length){cards.append(make('p','لا توجد عناصر بعد. اضغط «إضافة» للبدء.','empty'));return;}
+ col.forEach((row,i)=>{
+  const item=make('details',undefined,'card');item.open=(i===0||focusId===row.id);item.append(make('summary',titleOf(section,row,i)));const body=make('div',undefined,'card-body');const box=make('div',undefined,'fields');
+  for(const spec of specs[section].fields)box.append(field(row,...spec));body.append(box);if(section==='stories'){const code=make('p','معرّف الحكاية: '+row.id,'hint');code.dir='auto';body.append(code);}
+  const actions=make('div',undefined,'row-actions');const remove=button('حذف',()=>{
+   if(!window.confirm('حذف هذا العنصر من المسودة؟ لن يتغيّر الموقع قبل النشر.'))return;
+   if(section==='products')for(const v of state.videos)if(v.productId===row.id)v.productId='';
+   col.splice(i,1);render();
+  },'action tiny remove');
+  const move=(d)=>{[col[i],col[i+d]]=[col[i+d],col[i]];render(row.id)};
+  const up=button('تحريك لأعلى',()=>move(-1));up.disabled=i===0;const down=button('تحريك لأسفل',()=>move(1));down.disabled=i===col.length-1;actions.append(up,down,remove);body.append(actions);item.append(body);cards.append(item);
+  if(focusId===row.id)requestAnimationFrame(()=>item.querySelector('summary')?.focus({preventScroll:false}));
+ });
+}
+function urlValid(v){
+ if(!v.trim())return true;
+ try{const x=new URL(v.trim());return x.protocol==='https:'&&!x.username&&!x.password&&x.hostname.includes('.')&&!x.hostname.endsWith('.local')&&!x.hostname.endsWith('.localhost');}
+ catch{return false;}
+}
+function validate(){
+ const pages=new Set();
+ for(const row of state.storyOverrides){if(!validId(row.storyId)||!Object.hasOwn(storyNames,row.storyId)&&!state.stories.some(s=>s.id===row.storyId))return {k:'storyOverrides',id:row.id,key:'storyId',message:'اختر معرّف حكاية موجودًا في قسم الحكايات المصوّرة.'};const k=row.storyId+':'+row.page;if(pages.has(k))return {k:'storyOverrides',id:row.id,key:'page',message:'هناك تعديلان لنفس صفحة '+storyTitle(row.storyId)+'. احتفظ بتعديل واحد فقط.'};pages.add(k);}
+ for(const k of keys){for(const [i,r] of state[k].entries()){
+  for(const [key,label,type] of specs[k].fields)if(type==='url'&&!urlValid(r[key]))return {k,id:r.id,key,message:'راجع «'+label+'» في '+titleOf(k,r,i)+'. استخدم رابط HTTPS صالحًا.'};
+ }}
+ return null;
+}
+function checkForm(){
+ const error=validate();if(!error)return true;
+ section=error.k;render(error.id);note(error.message,'error');
+ requestAnimationFrame(()=>$(section+'-'+error.id+'-'+error.key)?.focus());return false;
+}
+async function save(mode){
+ if(pending||!unlocked||!checkForm())return;
+ const sent=copy(state);
+ busy(true);note(mode==='publish'?'جارٍ النشر…':'جارٍ حفظ المسودة…');
+ try{
+  const r=await fetch('/api/club-admin',{method:'PUT',headers:{'Content-Type':'application/json'},credentials:'same-origin',cache:'no-store',body:JSON.stringify({state:sent,mode,baseRevision:revision})});
+  if(r.status===409){note('تغيّرت النسخة على الخادم منذ فتحها. نزّل نسخة احتياطية من شغلك أولًا، ثم اضغط «تحديث».','error');return;}
+  if(r.status===401||r.status===403){note('انتهت صلاحية الكتابة. نزّل نسخة احتياطية قبل تسجيل الدخول من جديد.','error');return;}
+  if(r.status===400||r.status===422){note('المحتوى فيه بيانات غير صالحة للحفظ. راجع الحقول والروابط.','error');return;}
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const result=await r.json();const newer=JSON.stringify(state)!==JSON.stringify(sent)?copy(state):null;
+  setSession(result);
+  if(newer){state=newer;render();}
+  note(mode==='publish'?'اتنشرت التغييرات للزوار.':'اتحفظت المسودة. الموقع المنشور لم يتغيّر.');
+ }catch{note('الحفظ لم يتأكد. لم نعد المحاولة تلقائيًا. احتفظ بنسخة من شغلك ثم حدّث الصفحة للتحقق.','error');}
+ finally{busy(false);}
+}
+function showPreview(){
+ const p=$('preview-list');p.replaceChildren();
+ const rows=state[section];$('preview-title').textContent='معاينة مسودة: '+specs[section].label;
+ if(!rows.length)p.append(make('p','لا يوجد محتوى لمعاينته في هذا القسم.'));
+ rows.forEach((r,i)=>{
+  const article=make('article',undefined);article.append(make('h3',titleOf(section,r,i)));
+  for(const [key,label,t] of specs[section].fields){if(t==='url'||(!r[key]&&t!=='check'))continue;
+   const value=t==='check'?(r[key]?'ظاهر':'مخفي'):t==='story'?storyTitle(r[key]):t==='placements'?r[key].map(x=>placementNames[x]).join('، '):t==='product'?(state.products.find(p=>p.id===r[key])?.nameAr||'غير محدد'):r[key];
+   if(value){const line=make('p',label+': '+value);line.dir='auto';article.append(line);}
+  }
+  const urls=specs[section].fields.filter(([k,,t])=>t==='url'&&r[k]);
+  for(const [k,label] of urls)article.append(make('p',label+(urlValid(r[k])?' — مضاف':' — يحتاج تصحيحًا')));
+  p.append(article);
+ });$('preview-dialog').showModal();
+}
+function exportBackup(){
+ const data=JSON.stringify({format:'biko-club-backup',version:1,state},null,2);
+ const u=URL.createObjectURL(new Blob([data],{type:'application/json'}));
+ const a=make('a');a.href=u;a.download='biko-club-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);
+ note('تم تجهيز نسخة احتياطية على جهازك.');
+}
+async function importBackup(file){
+ if(!file)return;
+ if(file.size>350000){note('ملف النسخة الاحتياطية أكبر من الحد المسموح.','error');return;}
+ try{
+  const item=JSON.parse(await file.text());
+  const source=item?.format==='biko-club-backup'&&item.version===1?item.state:item;
+  if(!source||typeof source!=='object'||Array.isArray(source)||!keys.filter(k=>k!=='storyOverrides').every(k=>Array.isArray(source[k]))||(source.storyOverrides!==undefined&&!Array.isArray(source.storyOverrides)))throw new Error('Invalid backup');
+  if(!window.confirm('استبدال المسودة المفتوحة بالنسخة المستوردة؟ لن يتغيّر الموقع المنشور.'))return;
+  state=clean(source);render();note('استوردت النسخة إلى المسودة المفتوحة فقط.');
+ }catch{note('تعذّر قراءة النسخة الاحتياطية. اختر ملفًا صدّرته لوحة النادي.','error');}
+}
+$('add').addEventListener('click',()=>{
+ if(state[section].length>=150){note('وصلت للحد الأقصى في هذا القسم.','error');return;}
+ const row={id:makeId()};for(const [key,,type] of specs[section].fields)row[key]=defaultValue(type);state[section].push(row);render(row.id);note('');
+});
+$('preview').addEventListener('click',showPreview);$('export').addEventListener('click',exportBackup);
+$('import').addEventListener('click',()=> $('import-file').click());$('import-file').addEventListener('change',e=>{importBackup(e.target.files?.[0]);e.target.value='';});
+$('reload').addEventListener('click',open);$('retry').addEventListener('click',open);$('draft').addEventListener('click',()=>save('draft'));
+$('publish').addEventListener('click',()=>{if(checkForm())$('verify-dialog').showModal();});
+$('cancel-publish').addEventListener('click',()=> $('verify-dialog').close());
+$('confirm-publish').addEventListener('click',()=>{$('verify-dialog').close();save('publish');});
+open();
+</script>
+</body>
+</html>

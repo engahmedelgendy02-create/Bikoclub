@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>BIKO CLUB | تواصل الأهل</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,Tahoma,sans-serif;--ink:#fff6e8;--mute:#d9ccea;--gold:#ffdd90;--teal:#8ef4d6;--bg:#15112b;--panel:#271f44;--rule:#786597}*,*::before,*::after{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(ellipse at top right,#483063 0,transparent 50%),var(--bg);min-height:100dvh;color:var(--ink);font-size:1rem;line-height:1.6}
+header,main,footer{max-width:920px;margin-inline:auto;padding-inline:clamp(1rem,4vw,2rem)}header{display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;padding-block:1rem;border-bottom:1px solid #76608c99}header nav{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem}a{color:var(--gold);text-underline-offset:.22em}.brand{direction:ltr;font-weight:900;letter-spacing:.08em;text-decoration:none;color:var(--ink);display:flex;gap:.5rem;align-items:center}.brand i{display:grid;place-items:center;width:2rem;height:2rem;background:var(--gold);color:#231731;border-radius:.7rem;font-style:normal}
+main{padding-block:clamp(1.4rem,5vw,2.75rem)}h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.2;margin:.1rem 0 .6rem}.eyebrow{color:var(--gold);font-weight:800;font-size:.87rem;letter-spacing:.05em;margin:0 0 .45rem}.lead{max-width:63ch;color:var(--mute);margin:0 0 1.2rem}.panel{border:1px solid var(--rule);border-radius:1rem;background:linear-gradient(155deg,#2e244d,var(--panel));padding:clamp(1rem,4vw,1.5rem);box-shadow:0 12px 33px #0c061b65}.panel h2{margin:0 0 .55rem;font-size:1.34rem}.panel p{margin:.15rem 0 .8rem}
+label{font-weight:700;display:block;margin:.6rem 0 .25rem}select,textarea{width:100%;font:inherit;color:var(--ink);background:#1a142f;border:1px solid #8f79b2;border-radius:.65rem;padding:.6rem .7rem}textarea{min-height:9rem;resize:vertical}small,.fine{color:var(--mute);font-size:.89rem}.counter{display:flex;justify-content:flex-end;color:var(--mute);font-size:.89rem}.check{display:flex;gap:.6rem;align-items:flex-start;font-weight:600;margin:1rem 0}.check input{accent-color:var(--gold);width:1.1rem;height:1.1rem;flex:none;margin-block-start:.26rem}.check span{line-height:1.5}
+.btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:1px solid #9d88bb;border-radius:.7rem;background:#382955;color:var(--ink);padding:.45rem .82rem;font:inherit;font-weight:750;cursor:pointer}.btn:hover{background:#4e396e}.btn.primary{background:var(--gold);color:#25172e;border-color:#ffe9bb}.btn.primary:hover{background:#fff0c9}.btn:disabled{opacity:.56;cursor:default}.status{background:#21183c;border:1px solid #81709a;border-radius:.7rem;padding:.6rem .75rem;margin:.8rem 0 0!important}.status[data-error=true]{color:#ffd3cd;border-color:#b6788c}.status[data-error=false]{color:var(--teal);border-color:#639b8d}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+footer{color:var(--mute);font-size:.88rem;padding-block:0 1.4rem}
+</style>
+</head>
+<body>
+<header><a class="brand" href="/club.html"><i aria-hidden="true">✦</i>BIKO <b>CLUB</b></a><nav id="nav" aria-label="نادي بيكو"><a href="/club.html" data-msg="map">خريطة النادي</a><a href="/club-stories.html" data-msg="stories">الحكايات المصوّرة</a><button id="language" type="button" class="btn">English</button></nav></header>
+<main>
+<p class="eyebrow" data-msg="eyebrow">للأهل والبالغين فقط</p>
+<h1 data-msg="title">تواصل مع نادي بيكو</h1>
+<p class="lead" data-msg="lead">عندك اقتراح، شكوى، أو رأي في حكاية؟ رسالتك تذهب إلى إدارة النادي للمراجعة، ولا تظهر للزوار أو في تعليقات عامة.</p>
+<section id="gate" class="panel" aria-live="polite"><h2 id="gate-title">جارٍ التحقق من تسجيل الدخول…</h2><p id="gate-note">نموذج الرسائل للبالغين بعد تسجيل الدخول.</p><a hidden id="signin" class="btn primary" href="/signin-with-chatgpt?return_to=%2Fclub-feedback.html" target="_top" data-msg="signin">تسجيل الدخول بحساب ChatGPT</a><button hidden id="retry" class="btn" type="button" data-msg="retry">حاول من جديد</button></section>
+<section id="message-panel" class="panel" hidden aria-labelledby="message-title">
+<h2 id="message-title" data-msg="form">اكتب رسالتك</h2>
+<form id="feedback" autocomplete="off" novalidate>
+<label for="kind" data-msg="type">نوع الرسالة</label>
+<select id="kind" name="kind">
+<option value="suggestion" data-msg="suggestion">اقتراح</option>
+<option value="complaint" data-msg="complaint">شكوى</option>
+<option value="story" data-msg="story">رأي في حكاية</option>
+</select>
+<div id="storybook-field" hidden><label for="story" data-msg="book">اختر الحكاية</label>
+<select id="story" name="storyId">
+<option value="" data-msg="choose">اختر حكاية</option>
+<option value="oasis" data-msg="oasis">الواحة السرية</option>
+<option value="goldy" data-msg="goldy">عائلة جولدي والبيض الذهبي</option>
+</select></div>
+<label for="message" data-msg="message">الرسالة</label>
+<textarea id="message" name="text" maxlength="1000" dir="auto" aria-describedby="safety counter"></textarea>
+<div class="counter" id="counter" dir="ltr">0 / 1000</div>
+<p id="safety" class="fine" data-msg="safety">لا تكتب اسم طفل أو عمره أو عنوانه، ولا ترسل أرقام هواتف أو أي بيانات حساسة.</p>
+<label class="check"><input id="adult" type="checkbox"><span data-msg="adult">أنا بالغ، ورسالة المتابعة لا تتضمن معلومات شخصية لطفل.</span></label>
+<button id="submit" type="submit" class="btn primary" data-msg="submit">إرسال إلى إدارة النادي</button>
+</form>
+<p hidden id="result" class="status" role="status" aria-live="polite"></p>
+<a hidden id="signin-again" class="btn" href="/signin-with-chatgpt?return_to=%2Fclub-feedback.html" target="_top" data-msg="signin">تسجيل الدخول بحساب ChatGPT</a>
+</section>
+<noscript><p>فعّل JavaScript لاستخدام نموذج التواصل. · Enable JavaScript to use the feedback form.</p></noscript>
+</main>
+<footer data-msg="footer">BIKO CLUB · مساحة تواصل خاصة للأهل</footer>
+<script type="module">
+const $=id=>document.getElementById(id);
+const words={
+ map:['خريطة النادي','Club map'], stories:['الحكايات المصوّرة','Illustrated stories'], eyebrow:['للأهل والبالغين فقط','For parents and adults only'],
+ title:['تواصل مع نادي بيكو','Contact Biko Club'],
+ lead:['عندك اقتراح، شكوى، أو رأي في حكاية؟ رسالتك تذهب إلى إدارة النادي للمراجعة، ولا تظهر للزوار أو في تعليقات عامة.','Have a suggestion, complaint, or story comment? Your message goes to the Club owner for private review and never appears as a public comment.'],
+ signin:['تسجيل الدخول بحساب ChatGPT','Sign in with ChatGPT'], retry:['حاول من جديد','Try again'],
+ form:['اكتب رسالتك','Write your message'],type:['نوع الرسالة','Message type'],
+ suggestion:['اقتراح','Suggestion'],complaint:['شكوى','Complaint'],story:['رأي في حكاية','Story feedback'],
+ book:['اختر الحكاية','Choose a story'],choose:['اختر حكاية','Choose a story'],oasis:['الواحة السرية','The Secret Oasis'],goldy:['عائلة جولدي والبيض الذهبي','Goldy’s Family and the Golden Eggs'],
+ message:['الرسالة','Message'],safety:['لا تكتب اسم طفل أو عمره أو عنوانه، ولا ترسل أرقام هواتف أو أي بيانات حساسة.','Do not include a child’s name, age, or address, phone numbers, or other sensitive details.'],
+ adult:['أنا بالغ، ورسالة المتابعة لا تتضمن معلومات شخصية لطفل.','I am an adult and my message contains no child’s personal information.'],
+ submit:['إرسال إلى إدارة النادي','Send to the Club owner'],footer:['BIKO CLUB · مساحة تواصل خاصة للأهل','BIKO CLUB · Private parent feedback'],
+ checking:['جارٍ التحقق من تسجيل الدخول…','Checking sign-in…'], adults:['نموذج الرسائل للبالغين بعد تسجيل الدخول.','Adults must sign in before submitting a message.'],
+ signTitle:['سجّل الدخول أولًا','Sign in first'],signNote:['تسجيل الدخول مطلوب حتى تصل الرسائل الخاصة من البالغين فقط.','Sign-in is required so adult feedback can be handled privately.'],
+ offlineTitle:['تعذّر التحقق الآن','Could not check sign-in'],offlineNote:['لم نفتح النموذج. حاول مرة أخرى بعد قليل.','The form is not open. Please try again in a moment.'],
+ needStory:['اختر الحكاية أولًا.','Choose the story first.'],needText:['اكتب رسالة من ١ إلى ١٠٠٠ حرف.','Enter a message from 1 to 1,000 characters.'],
+ needAdult:['أكّد أنك بالغ وأن الرسالة لا تتضمن معلومات شخصية لطفل.','Confirm that you are an adult and the message includes no child’s personal information.'],
+ sent:['وصلت رسالتك لإدارة النادي، ولم تُنشر للزوار.','The Club owner received your message. It was not published to visitors.'],
+ expired:['انتهت جلسة تسجيل الدخول. ما زالت رسالتك هنا للنسخ قبل الدخول مرة أخرى.','Your sign-in expired. Your message is still here so you can copy it before signing in again.'],
+ limited:['وصلت للحد المسموح بالرسائل الآن. حاول في وقت لاحق.','You reached the message limit for now. Try again later.'],
+ unknown:['تعذّر تأكيد الاستلام. لم نعد إرسال الرسالة تلقائيًا.','We couldn’t confirm delivery. Your message was not automatically resent.'],
+ sending:['جارٍ الإرسال…','Sending…']
+};
+const qp=new URLSearchParams(location.search);const pick=qp.get('story');const storyIds=['oasis','goldy'];const deep=storyIds.includes(pick)?pick:'';
+let lang=qp.get('lang')==='en'?'en':'ar';try{if(!qp.has('lang')&&localStorage.getItem('biko-club-language')==='en')lang='en';}catch{}
+let access='checking',notice='',noticeErr=false,pending=false,success=false,expired=false;
+const txt=k=>words[k]?.[lang==='en'?1:0]??'';
+function loginLink(){const params=new URLSearchParams();if(deep)params.set('story',deep);if(lang==='en')params.set('lang','en');return '/signin-with-chatgpt?return_to='+encodeURIComponent('/club-feedback.html'+(params.size?'?'+params:''));}
+function draw(){
+ document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.title='BIKO CLUB | '+txt('title');
+ document.querySelectorAll('[data-msg]').forEach(e=>e.textContent=txt(e.dataset.msg));$('language').textContent=lang==='ar'?'English':'العربية';
+ const signed=access==='ok';
+ $('gate').hidden=signed;$('message-panel').hidden=!signed;
+ $('gate-title').textContent=txt(access==='checking'?'checking':access==='signin'?'signTitle':'offlineTitle');
+ $('gate-note').textContent=txt(access==='checking'?'adults':access==='signin'?'signNote':'offlineNote');
+ $('signin').hidden=access!=='signin';$('retry').hidden=access!=='error';
+ $('signin').href=$('signin-again').href=loginLink();
+ $('signin-again').hidden=!expired;
+ $('submit').disabled=pending||success||expired;
+ $('submit').textContent=txt(pending?'sending':'submit');
+ $('result').hidden=!notice;$('result').textContent=txt(notice);$('result').dataset.error=String(noticeErr);
+}
+async function gate(){
+ access='checking';draw();
+ try{
+  const r=await fetch('/api/club-feedback',{credentials:'same-origin',cache:'no-store'});
+  if(r.status===401||r.status===403)access='signin';
+  else if(r.ok&&(await r.json()).signedIn===true)access='ok';
+  else access='error';
+ }catch{access='error';}
+ draw();
+}
+function count(){$('counter').textContent=$('message').value.length+' / 1000';}
+function showStory(){const shown=$('kind').value==='story';$('storybook-field').hidden=!shown;$('story').disabled=!shown;}
+function say(k,error=true){notice=k;noticeErr=error;draw();}
+if(deep){$('kind').value='story';$('story').value=deep;}
+showStory();count();
+$('kind').addEventListener('change',showStory);
+$('message').addEventListener('input',count);
+$('language').addEventListener('click',()=>{lang=lang==='ar'?'en':'ar';try{localStorage.setItem('biko-club-language',lang);}catch{}draw();});
+$('retry').addEventListener('click',gate);
+async function send(e){
+ e.preventDefault();
+ if(access!=='ok'||pending||success||expired)return;
+ const kind=$('kind').value;
+ if(!['suggestion','complaint','story'].includes(kind))return;
+ const storyId=kind==='story'?$('story').value:'';
+ const text=$('message').value.trim();
+ if(kind==='story'&&!storyIds.includes(storyId)){say('needStory');$('story').focus();return;}
+ if(!text||text.length>1000){say('needText');$('message').focus();return;}
+ if(!$('adult').checked){say('needAdult');$('adult').focus();return;}
+ pending=true;say('',false);
+ try{
+  const response=await fetch('/api/club-feedback',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',cache:'no-store',body:JSON.stringify({kind,storyId,text})});
+  if(response.status===401||response.status===403){expired=true;say('expired');}
+  else if(response.status===429)say('limited');
+  else if(response.ok&&(await response.json()).received===true){success=true;$('message').value='';$('adult').checked=false;$('feedback').hidden=true;count();say('sent',false);}
+  else say('unknown');
+ }catch{say('unknown');}
+ finally{pending=false;draw();}
+}
+$('feedback').addEventListener('submit',send);gate();
+</script>
+</body>
+</html>

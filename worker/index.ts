@@ -1,9 +1,13 @@
 import handler from "vinext/server/fetch-handler";
+import { clubContent, clubFeedback } from "./club-content";
 import { runWithConnectorBinding } from "../lib/connector-context";
 import type { ConnectorBinding } from "../lib/connector-contract.mjs";
 
 const worker = {
   fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext<{ CONNECTORS?: ConnectorBinding }>) {
+    const path = new URL(request.url).pathname;
+    if (path === "/api/club-content" || path === "/api/club-admin") return clubContent(request, env, path);
+    if (path === "/api/club-feedback" || path === "/api/club-feedback-inbox") return clubFeedback(request, env, path);
     let binding = ctx.props?.CONNECTORS;
     // Local preview emulates the same request-scoped capability. This branch and
     // the auxiliary service binding are absent from production builds.

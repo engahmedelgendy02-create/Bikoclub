@@ -2,10 +2,11 @@
 <html lang="ar" dir="rtl"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111949">
 <title>BIKO CLUB | صفحة بيكو</title><link rel="icon" href="/biko/front.webp"><link rel="stylesheet" href="/club-media/club.css"><script defer src="/club-media/club.js"></script><script defer type="module" src="/club-media/club-stage.js"></script>
+<link rel="stylesheet" href="/club-media/club-commerce.css"><script src="/club-media/club-content-ui.js" defer></script>
 </head><body data-page="biko">
 <a class="skip" href="#main" data-ar="انتقل للمحتوى" data-en="Skip to content">انتقل للمحتوى</a>
 <header class="top"><nav class="nav" aria-label="BIKO CLUB">
-<a class="brand" href="/club.html"><svg aria-hidden="true" viewBox="45 5 278 135"><image href="/club-media/map.webp" width="1672" height="941"/></svg><span class="sr-only">BIKO CLUB</span></a>
+<a class="brand club-stamp" href="/club.html"><img src="/club-media/club-logo.webp" width="260" height="238" alt="BIKO CLUB"></a>
 <div class="nav-links"><a href="/club.html" data-ar="خريطة النادي" data-en="Club map">خريطة النادي</a><a href="/club-biko.html" aria-current="page" data-ar="قابل بيكو" data-en="Meet Biko">قابل بيكو</a></div>
 <div class="utilities"><button class="small" type="button" data-parents data-ar="للأهل" data-en="Parents">للأهل</button><button class="small lang" type="button" data-lang>English</button></div>
 </nav></header>
@@ -21,7 +22,7 @@
 <div id="room-stage-controls" class="stage-controls" aria-label="أوضاع العرض">
  <button id="show-3d" class="stage-button" type="button" aria-pressed="false"><span aria-hidden="true">◎</span> <span data-ar="بيكو 3D" data-en="Biko 3D">بيكو 3D</span></button>
  <button id="open-portal" class="stage-button" type="button"><span aria-hidden="true">◇</span> <span data-ar="وضع الهرم" data-en="Magic Portal">وضع الهرم</span></button>
- <button id="room-intro-fallback" class="stage-button" type="button" hidden data-ar="شاهد التعريف" data-en="Watch the intro">شاهد التعريف</button>
+ <button id="room-intro-fallback" class="stage-button" type="button" data-ar="فيديو التعريف" data-en="Intro video">فيديو التعريف</button>
  <button id="turn-left" class="stage-button stage-turn" type="button" hidden aria-label="Left / لليسار">↶</button>
  <button id="turn-right" class="stage-button stage-turn" type="button" hidden aria-label="Right / لليمين">↷</button>
 </div>
@@ -43,9 +44,24 @@
  <button type="button" class="choice" data-act="dance"><span aria-hidden="true">♫</span><span data-ar="ارقص يا بيكو" data-en="Dance, Biko">ارقص يا بيكو</span></button>
  <button type="button" class="choice" data-act="encourage"><span aria-hidden="true">✦</span><span data-ar="شجّعني يا بيكو" data-en="Cheer me on">شجّعني يا بيكو</span></button>
  </div>
+ <div class="room-explore">
+  <a class="small" href="/club-stories.html" data-ar="الكتب المصوّرة" data-en="Illustrated books">الكتب المصوّرة</a>
+  <a class="small" href="/club-play.html" data-ar="تلوين ولعب" data-en="Color and play">تلوين ولعب</a>
+ </div>
+ <details class="choreo">
+ <summary data-ar="حركات بيكو" data-en="Biko’s moves">حركات بيكو</summary>
+ <div class="choreo-set">
+  <button class="small" type="button" data-gesture="wave" data-ar="لوّح يا بيكو" data-en="Wave hello">لوّح يا بيكو</button>
+  <button class="small" type="button" data-gesture="bow" data-ar="انحنِ للتحية" data-en="Take a bow">انحنِ للتحية</button>
+  <button class="small" type="button" data-gesture="look" data-ar="انظر حولك" data-en="Look around">انظر حولك</button>
+  <button class="small" type="button" data-gesture="cheer" data-ar="احتفل معنا" data-en="Celebrate">احتفل معنا</button>
+  <button class="small" type="button" data-gesture="ready" data-ar="وقفة الأبطال" data-en="Hero pose">وقفة الأبطال</button>
+ </div>
+ </details>
  <audio id="voice-player" preload="none"></audio><small id="audio-state" class="audio-status" role="status"></small>
 </div></div>
 <section class="activity-area" id="activity" hidden aria-labelledby="activity-title"></section>
+<section id="published-qas" class="club-merch" hidden></section><aside class="club-merch" data-club-placement="room" hidden></aside>
 </main>
 <footer class="footer"><span dir="ltr">BIKO CLUB</span><small data-ar="ردود وحكايات مختارة مسبقًا · لا ميكروفون في الصفحة" data-en="Curated stories and replies · no microphone on this page">ردود وحكايات مختارة مسبقًا · لا ميكروفون في الصفحة</small></footer>
 <dialog id="parents" aria-labelledby="parents-title"><button type="button" class="close" data-close aria-label="Close">×</button><h2 id="parents-title" data-ar="عن التجربة للأهل" data-en="About this preview">عن التجربة للأهل</h2><p data-ar="بيكو مرشد بأزرار وردود جاهزة، مش شات مفتوح. الصوت يبدأ بالضغط، ومفيش حساب طفل أو ميكروفون أو رفع تسجيلات في الصفحة دي." data-en="Biko is a guide with curated controls, not an open chat. Audio starts after a tap. There is no child account, microphone, or voice upload on this page.">بيكو مرشد بأزرار وردود جاهزة، مش شات مفتوح. الصوت يبدأ بالضغط، ومفيش حساب طفل أو ميكروفون أو رفع تسجيلات في الصفحة دي.</p><p class="credits">Motion adapted for the Meshy-generated Biko character. Arabic voice demo: <a href="https://www.clartts.com/" rel="noopener">ClArTTS</a> (CC BY 4.0), generated locally with Piper.</p></dialog>

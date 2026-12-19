@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#100e2c"><meta name="description" content="مساحة أهل نادي بيكو للمنتجات والعضويات والعروض المنشورة.">
+<title>متجر الأهل | BIKO CLUB</title>
+<style>
+:root{--bg:#100e2c;--card:#1b1941;--line:#494171;--text:#fff8ed;--muted:#ccc5eb;--gold:#ffda8d;--pink:#eab1f9;--blue:#aacdfb;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;background:radial-gradient(ellipse at 90% -10%,#422d72 0%,transparent 52%),radial-gradient(ellipse at 0 35%,#243364 0%,transparent 48%),var(--bg);min-height:100vh;color:var(--text);font-family:system-ui,sans-serif;font-size:16px;line-height:1.55}
+a{color:inherit;text-decoration:none} a:hover{text-decoration:underline} button{font:inherit;color:inherit;cursor:pointer}
+button,a{touch-action:manipulation} :focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.wrap{width:min(1080px,calc(100% - 36px));margin:auto}
+.site-header{border-bottom:1px solid #57488078}.header-inner{min-height:75px;display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding-block:10px}
+.brand{background:linear-gradient(145deg,#43377a,#352656);border:1px solid #73609b;color:var(--gold);border-radius:14px;padding:7px 10px;direction:ltr;font-weight:900;letter-spacing:.05em;white-space:nowrap}.brand span{color:var(--text)}
+.nav{margin-inline-start:auto;display:flex;align-items:center;flex-wrap:wrap;gap:8px}.nav a,.lang{border-radius:11px;border:1px solid var(--line);background:#18163aab;padding:7px 11px;min-height:44px;display:inline-flex;align-items:center;font-weight:700}
+.skip{position:absolute;inset-inline-start:12px;top:10px;padding:10px 14px;background:var(--gold);color:#211730;border-radius:8px;transform:translateY(-160%);z-index:3}.skip:focus{transform:none}
+.main{padding-block:clamp(25px,6vw,67px)}
+.gate,.hero{display:grid;grid-template-columns:1.3fr .7fr;align-items:center;gap:25px;border:1px solid #7765a2;overflow:hidden;border-radius:28px;padding:clamp(20px,5vw,50px);background:linear-gradient(135deg,#3f2a66,#2a2859 62%,#264372);box-shadow:0 17px 60px #07061b76}
+.gate{width:min(850px,100%);margin-inline:auto;min-height:min(470px,68vh)} .hero{min-height:280px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--gold);font-weight:800;letter-spacing:.035em;margin:0 0 9px;font-size:.92rem}.eyebrow::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 16px #ffd67bd0}
+h1,h2,h3,p{margin-block-start:0} h1{font-size:clamp(2rem,5vw,4rem);line-height:1.14;margin-block-end:12px;letter-spacing:-.03em} h2{font-size:clamp(1.38rem,3.1vw,2.15rem);line-height:1.2;margin-block-end:10px} h3{font-size:1.16rem;line-height:1.35;margin-block-end:7px}
+.lede,p{color:var(--muted)} .lede{font-size:clamp(1rem,2.4vw,1.24rem);max-width:55ch;margin-block-end:20px} .gate p{max-width:42ch}
+.actions{display:flex;align-items:center;flex-wrap:wrap;gap:9px}.btn{border:1px solid #ad98c9;border-radius:12px;padding:9px 15px;background:#2419437d;color:var(--text);min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:5px;font-weight:750}.btn.gold{color:#26152f;border-color:#ffe3a6;background:linear-gradient(135deg,#ffebb7,#ffd180);box-shadow:0 7px 19px #130d3470}.btn:hover{filter:brightness(1.1);text-decoration:none}
+.hero-art{display:grid;place-items:center;min-width:0}.hero-art svg{width:min(100%,220px);height:auto;filter:drop-shadow(0 15px 23px #10092595)}
+.shop-nav{display:flex;flex-wrap:wrap;gap:8px;padding-block:17px}.shop-nav .btn{font-size:.95rem}
+.shop-section{scroll-margin-top:16px;margin-block-start:26px;padding:clamp(15px,3vw,26px);border:1px solid var(--line);border-radius:21px;background:#1b1941a6}
+.shop-section header p{margin-block-end:14px}.catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:12px}
+.offer,.empty{min-width:0;padding:16px;border:1px solid #585082;border-radius:16px;background:linear-gradient(138deg,#2b2651,#1d1c41 70%);overflow-wrap:anywhere}
+.offer{display:flex;flex-direction:column;align-items:flex-start}.offer .btn{margin-block-start:auto}.offer img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:11px;margin-block-end:11px;background:#332a58}.offer img[hidden]{display:none}
+.badge{color:var(--gold);display:inline-block;margin-block-end:7px;font-size:.86rem;font-weight:800}.offer p,.empty p{margin-block-end:10px;color:var(--muted)}.empty p:last-child{margin-block-end:0}
+.offer[data-highlighted]{border:2px solid var(--gold);box-shadow:0 0 0 3px #ffda8d37}.empty-intro{margin-block-end:13px}
+.placeholders{display:flex;gap:7px;flex-wrap:wrap}.tag{border:1px solid #5e578a;border-radius:999px;padding:4px 9px;font-size:.9rem;color:#efe4ff}
+.explain{font-size:.95rem;margin-block:13px 0}.notice{padding:10px 12px;background:#241a46;border:1px solid #73629a;margin-block-start:16px;border-radius:12px;color:var(--text)}.notice p{margin-block-end:5px}.status{margin:12px 0 0}
+.footer{border-top:1px solid #57488078;padding-block:15px 20px;color:var(--muted);font-size:.9rem}.footer .wrap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.footer a{font-weight:700;color:var(--gold)}
+@media(max-width:650px){.wrap{width:calc(100% - 22px)} .header-inner{gap:8px}.nav{gap:5px}.nav a,.lang{padding:6px 8px;font-size:.87rem}.gate,.hero{grid-template-columns:1fr;gap:12px;border-radius:20px}.gate{min-height:0}.hero-art{grid-row:1;justify-content:start}.hero-art svg{width:95px}.shop-section{margin-block-start:14px;padding:15px} .shop-nav{padding-block:13px 0}.shop-nav .btn{padding-inline:9px}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main" data-t="skip">انتقل إلى المحتوى</a>
+<header class="site-header"><div class="wrap header-inner"><a class="brand" href="/club.html">BIKO <span>CLUB</span></a><nav class="nav" aria-label="النادي / Club"><a href="/club.html" data-t="club">خريطة النادي</a><button class="lang" id="lang" type="button">English</button></nav></div></header>
+<main class="main wrap" id="main">
+<section id="gate" class="gate" aria-labelledby="gate-title">
+ <div><p class="eyebrow" data-t="forParents">مساحة للأهل</p><h1 id="gate-title" data-t="gateTitle">متجر نادي بيكو</h1><p class="lede" data-t="gateLine">هنا يطّلع الأهل على المنتجات والعضويات المنشورة. الحكايات والألعاب في النادي تبقى منفصلة عن المتجر.</p><div class="actions"><button type="button" class="btn gold" id="enter" data-t="enter">متابعة إلى مساحة الأهل</button><a class="btn" href="/club.html" data-t="cancel">الرجوع إلى النادي</a></div></div>
+ <div class="hero-art" aria-hidden="true"><svg viewBox="0 0 235 200" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#b087e2"/><stop offset="1" stop-color="#5949a2"/></linearGradient></defs><rect x="26" y="24" width="183" height="152" rx="31" fill="#241d4c" stroke="#8372b2" stroke-width="2"/><path d="M72 85h91l12 68H60z" fill="url(#g)" stroke="#f1cb86" stroke-width="3" stroke-linejoin="round"/><path d="M99 89V72a18 18 0 0 1 36 0v17" fill="none" stroke="#ffda8d" stroke-width="6" stroke-linecap="round"/><path d="m117 104 5 9 11 2-8 7 2 10-10-5-10 5 2-10-8-7 11-2z" fill="#ffda8d"/><circle cx="176" cy="62" r="3" fill="#ffda8d"/><circle cx="59" cy="105" r="3" fill="#d9b6fb"/></svg></div>
+</section>
+<div id="shop" hidden>
+ <section class="hero" aria-labelledby="shop-title"><div><p class="eyebrow" data-t="forParents">مساحة للأهل</p><h1 id="shop-title" tabindex="-1" data-t="gateTitle">متجر نادي بيكو</h1><p class="lede" data-t="shopLine">مساحة منفصلة عن اللعب، للاطّلاع على ما ينشره النادي للعائلات.</p><p class="explain" data-t="external">لا يتم الدفع في هذه الصفحة. الروابط تفتح صفحاتها الأصلية خارج النادي.</p></div><div class="hero-art" aria-hidden="true"><svg viewBox="0 0 235 200" xmlns="http://www.w3.org/2000/svg"><rect x="27" y="26" width="181" height="148" rx="31" fill="#281e53" stroke="#8a77b9" stroke-width="2"/><path d="M65 100h106v45H65z" fill="#8a6ac5" stroke="#e8c2ff" stroke-width="3"/><path d="M58 84h120v23H58z" fill="#9f85d7" stroke="#e8c2ff" stroke-width="3"/><path d="M109 84h18v61h-18z" fill="#ffda8d"/><path d="M117 84c-30 0-32-22-18-25 11-2 18 25 18 25m1 0c30 0 32-22 18-25-11-2-18 25-18 25" fill="none" stroke="#ffda8d" stroke-width="5" stroke-linecap="round"/></svg></div></section>
+ <nav class="shop-nav" aria-label="أقسام المتجر / Shop sections"><a class="btn" href="#products" data-t="products">المنتجات</a><a class="btn" href="#plans" data-t="plans">العضويات</a><a class="btn" href="#promos" data-t="promos">العروض</a></nav>
+ <p id="status" role="status" class="status"></p>
+ <div class="notice" id="retry-area" hidden><p data-t="error">تعذّر تحميل المعروض حاليًا.</p><button class="btn" id="retry" type="button" data-t="retry">أعد المحاولة</button></div>
+ <div class="notice" id="missing" hidden></div>
+ <section class="shop-section" id="products" aria-labelledby="products-title"><header><h2 id="products-title" data-t="products">المنتجات</h2><p data-t="productsLine">أغراض مرتبطة بعالم بيكو، تظهر هنا عندما ينشرها النادي.</p></header><div class="catalog" id="products-list"></div></section>
+ <section class="shop-section" id="plans" aria-labelledby="plans-title"><header><h2 id="plans-title" data-t="plans">العضويات</h2><p data-t="plansLine">تفاصيل الاشتراكات المنشورة، إن وُجدت.</p></header><div class="catalog" id="plans-list"></div></section>
+ <section class="shop-section" id="promos" aria-labelledby="promos-title"><header><h2 id="promos-title" data-t="promos">العروض</h2><p data-t="promosLine">العروض التي نشرها النادي للأهل.</p></header><div class="catalog" id="promos-list"></div></section>
+</div>
+</main>
+<footer class="footer"><div class="wrap"><span data-t="footer">نادي بيكو · مساحة المتجر للأهل منفصلة عن اللعب</span><a href="/club-admin" data-t="admin">إدارة النادي</a></div></footer>
+<script>
+(() => {
+'use strict';
+const L={
+ar:{skip:'انتقل إلى المحتوى',club:'خريطة النادي',forParents:'مساحة للأهل',gateTitle:'متجر نادي بيكو',gateLine:'هنا يطّلع الأهل على المنتجات والعضويات المنشورة. الحكايات والألعاب في النادي تبقى منفصلة عن المتجر.',enter:'متابعة إلى مساحة الأهل',cancel:'الرجوع إلى النادي',shopLine:'مساحة منفصلة عن اللعب، للاطّلاع على ما ينشره النادي للعائلات.',external:'لا يتم الدفع في هذه الصفحة. الروابط تفتح صفحاتها الأصلية خارج النادي.',products:'المنتجات',plans:'العضويات',promos:'العروض',productsLine:'أغراض مرتبطة بعالم بيكو، تظهر هنا عندما ينشرها النادي.',plansLine:'تفاصيل الاشتراكات المنشورة، إن وُجدت.',promosLine:'العروض التي نشرها النادي للأهل.',footer:'نادي بيكو · مساحة المتجر للأهل منفصلة عن اللعب',admin:'إدارة النادي',loading:'جارٍ تحميل المعروض…',error:'تعذّر تحميل المعروض حاليًا.',retry:'أعد المحاولة',emptyProducts:'لا توجد منتجات منشورة الآن.',ideas:'أمثلة لأقسام المتجر وليست منتجات متاحة:',categories:['كتب وأنشطة','أصدقاء بيكو','لوازم المغامرة'],emptyPlans:'لا توجد عضويات منشورة الآن.',emptyPromos:'لا توجد عروض منشورة الآن.',product:'منتج',plan:'عضوية',promo:'عرض',details:'عرض التفاصيل (خارجي)',unavailable:'رابط التفاصيل غير متاح.',missing:'هذا المنتج غير موجود في المعروض الحالي.',featured:'المنتج المطلوب'},
+en:{skip:'Skip to content',club:'Club map',forParents:'For parents',gateTitle:'Biko Club Shop',gateLine:'Parents can see published merchandise and memberships here. Stories and games stay separate from the shop.',enter:'Continue to the parents’ area',cancel:'Back to the club',shopLine:'A separate space for families to see what Biko Club has published.',external:'No payments are taken here. Links open their original sites outside the club.',products:'Products',plans:'Memberships',promos:'Offers',productsLine:'Items from Biko’s world appear here when published by the club.',plansLine:'Details of published subscription options, if any.',promosLine:'Offers that the club has published for parents.',footer:'BIKO CLUB · The parents’ shop is separate from play',admin:'Club administration',loading:'Loading the catalog…',error:'The catalog couldn’t load right now.',retry:'Try again',emptyProducts:'No products have been published yet.',ideas:'Example shop categories, not items currently available:',categories:['Books & activities','Biko’s friends','Adventure gear'],emptyPlans:'No memberships have been published yet.',emptyPromos:'No offers have been published yet.',product:'Product',plan:'Membership',promo:'Offer',details:'View details (external)',unavailable:'No details link is available.',missing:'This product is not in the current catalog.',featured:'Requested product'}
+};
+const q=(id)=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+const wanted=params.get('product')?.slice(0,100)||'';
+let lang=params.get('lang')==='en'?'en':'ar',opened=false,state=null,loading=false,loadError=false,focusPending=true;
+if(!params.has('lang'))try{lang=localStorage.getItem('biko-club-language')==='en'?'en':'ar'}catch{}
+const tx=k=>L[lang][k];
+function localName(item,base){return item[base+(lang==='ar'?'Ar':'En')]||item[base+(lang==='ar'?'En':'Ar')]||''}
+function secureURL(s){if(typeof s!=='string'||s.length>3000)return '';try{const u=new URL(s);return u.protocol==='https:'&&!u.username&&!u.password?u.href:'';}catch{return '';}}
+function node(tag,classes,content){const e=document.createElement(tag);if(classes)e.className=classes;if(content)e.textContent=content;return e}
+function translate(){document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.title=tx('gateTitle')+' | BIKO CLUB';for(const e of document.querySelectorAll('[data-t]'))e.textContent=tx(e.dataset.t)||'';q('lang').textContent=lang==='ar'?'English':'العربية';q('lang').lang=lang==='ar'?'en':'ar';}
+function empty(kind){const card=node('article','empty');const p=node('p','empty-intro',tx('empty'+kind[0].toUpperCase()+kind.slice(1)));card.append(p);
+ if(kind==='products'){card.append(node('p','explain',tx('ideas')));const tags=node('div','placeholders');for(const text of tx('categories'))tags.append(node('span','tag',text));card.append(tags);}
+ return card;
+}
+const types={products:['name','product'],plans:['title','plan'],promos:['title','promo']};
+function offer(item,kind){const [base,badge]=types[kind],card=node('article','offer');
+ const title=localName(item,base),desc=localName(item,'description');
+ const active=kind==='products'&&wanted&&item.id===wanted;
+ if(active){card.tabIndex=-1;card.setAttribute('data-highlighted','');}
+ card.append(node('span','badge',active?tx('featured'):tx(badge)));
+ const image=kind==='products'?secureURL(item.imageUrl):'';
+ if(image){const im=node('img');im.alt='';im.loading='lazy';im.decoding='async';im.referrerPolicy='no-referrer';im.addEventListener('error',()=>{im.hidden=true;});im.src=image;card.append(im);}
+ card.append(node('h3','',title));if(desc)card.append(node('p','',desc));
+ const url=secureURL(item.url);
+ if(url){const a=node('a','btn',tx('details'));a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.referrerPolicy='no-referrer';a.setAttribute('aria-label',tx('details')+': '+title);card.append(a);}else card.append(node('p','explain',tx('unavailable')));
+ return card;
+}
+function render(){
+ if(!opened)return;
+ q('status').textContent=loading?tx('loading'):'';
+ q('retry-area').hidden=!loadError;
+ q('missing').hidden=true;
+ for(const kind of Object.keys(types))q(kind).hidden=!state;
+ if(!state)return;
+ let highlighted=null;
+ for(const kind of Object.keys(types)){
+  const listing=q(kind+'-list');const rows=Array.isArray(state[kind])?state[kind].filter(item=>item&&typeof item==='object'&&typeof localName(item,types[kind][0])==='string'&&localName(item,types[kind][0]).trim()):[];
+  listing.replaceChildren();
+  if(!rows.length){listing.append(empty(kind));continue}
+  for(const item of rows){
+    const card=offer(item,kind);listing.append(card);if(card.hasAttribute('data-highlighted'))highlighted=card;
+  }
+ }
+ if(wanted&&!highlighted){q('missing').textContent=tx('missing');q('missing').hidden=false;}
+ if(highlighted&&focusPending){focusPending=false;highlighted.focus({preventScroll:true});highlighted.scrollIntoView({block:'center'});}
+}
+async function load(){
+ if(!opened||loading)return;
+ loading=true;loadError=false;state=null;render();
+ try{const response=await fetch('/api/club-content',{headers:{Accept:'application/json'},cache:'no-store',credentials:'same-origin'});
+  if(!response.ok)throw Error('response');
+  const data=await response.json();
+  if(!data?.state||typeof data.state!=='object'||Array.isArray(data.state))throw Error('content');
+  state=data.state;
+ }catch{loadError=true;}finally{loading=false;render();}
+}
+q('enter').addEventListener('click',()=>{if(opened)return;opened=true;q('gate').hidden=true;q('shop').hidden=false;q('shop-title').focus();load();});
+q('retry').addEventListener('click',load);
+q('lang').addEventListener('click',()=>{lang=lang==='ar'?'en':'ar';try{localStorage.setItem('biko-club-language',lang)}catch{} translate();render();});
+translate();
+})();
+</script>
+</body>
+</html>

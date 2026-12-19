@@ -11,5 +11,5 @@ for f in sorted(p.glob('biko-*.mp3')):
     voiced=[x for x in values if x>130]
     level=max(390,sorted(voiced)[int(.86*(len(voiced)-1))] if voiced else 390)
     tracks[f.stem]=''.join(format(round(15*max(0,min(1,(n/level-.04)/.96))**.66),'x') for n in values)
-assert len(tracks)==12,len(tracks)
+assert len(tracks)>=12,len(tracks)
 (p/'club-levels.json').write_text(json.dumps(tracks,separators=(',',':')))

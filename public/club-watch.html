@@ -1,0 +1,21 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>سينما بيكو</title><link rel="stylesheet" href="/club-media/club.css"><script src="/club-media/club-content-ui.js" defer></script><link rel="stylesheet" href="/club-media/club-commerce.css"></head>
+<body data-page="watch">
+<header class="top"><nav class="nav" aria-label="BIKO CLUB"><a class="brand" href="/club.html">BIKO CLUB</a><div class="nav-links"><a href="/club.html" data-ar="خريطة النادي" data-en="Club map">خريطة النادي</a><a href="/club-biko.html" data-ar="غرفة بيكو" data-en="Biko’s room">غرفة بيكو</a></div><button type="button" class="small" id="watch-lang">English</button></nav></header>
+<main class="main">
+<div class="section-title"><div><p class="overline" data-ar="اختَر ما تشاهده" data-en="CHOOSE WHAT TO WATCH">اختَر ما تشاهده</p><h1 data-ar="سينما بيكو" data-en="Biko Cinema">سينما بيكو</h1><p data-ar="ابدأ بفيديو التعريف. الحلقات الكاملة تُضاف هنا عندما تصبح جاهزة للمشاهدة." data-en="Start with the introduction. Full episodes appear here when they’re ready to watch.">ابدأ بفيديو التعريف. الحلقات الكاملة تُضاف هنا عندما تصبح جاهزة للمشاهدة.</p></div></div>
+<section id="club-video-list" aria-label="فيديوهات بيكو"></section>
+<div class="watch-screen"><h2 id="club-screen-title" aria-live="polite"></h2><video playsinline controls preload="none" id="club-screen" hidden></video></div>
+<section class="club-merch" id="watch-next" hidden aria-labelledby="watch-next-title">
+<h2 id="watch-next-title" data-ar="اختَر طريقك" data-en="Choose what happens next">اختَر طريقك</h2>
+<div class="club-merch-links"><a class="small" href="/club-stories.html?book=oasis" data-ar="اتبع خريطة الواحة" data-en="Follow the oasis map">اتبع خريطة الواحة</a><a class="small" href="/club-play.html" data-ar="افتح بطاقات المغامرة" data-en="Open the adventure cards">افتح بطاقات المغامرة</a></div>
+</section>
+<aside class="club-merch" data-club-placement="watch" hidden></aside>
+</main>
+<footer class="footer"><span>BIKO CLUB</span><a href="/club-shop.html" class="small" data-ar="للأهل: المتجر" data-en="Grown-ups: shop">للأهل: المتجر</a></footer>
+<script>
+ const b=document.getElementById('watch-lang');let lang='ar';try{lang=localStorage.getItem('biko-club-language')==='en'?'en':'ar'}catch{}
+ function adapt(){document.documentElement.lang=lang;document.documentElement.dir=lang==='en'?'ltr':'rtl';document.querySelectorAll('[data-ar]').forEach(x=>x.textContent=x.dataset[lang]);b.textContent=lang==='en'?'عربي':'English';}
+ document.getElementById('club-screen').addEventListener('ended',()=>{document.getElementById('watch-next').hidden=false;});
+ document.getElementById('club-screen').addEventListener('play',()=>{document.getElementById('watch-next').hidden=true;});
+ b.addEventListener('click',()=>{lang=lang==='en'?'ar':'en';try{localStorage.setItem('biko-club-language',lang)}catch{}adapt();});adapt();
+</script></body></html>

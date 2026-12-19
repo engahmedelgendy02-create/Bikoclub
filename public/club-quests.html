@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#151323">
+<title>مسار المغامرة | BIKO CLUB</title>
+<style>
+:root{color-scheme:dark;--gold:#ffe39a;--text:#fff5df;--soft:#dbcee9;--line:#ffffff26;--bg:#151323;--panel:#262242}
+*{box-sizing:border-box}body{margin:0;color:var(--text);background:radial-gradient(ellipse 85% 55% at 17% 4%,#402a57,transparent),radial-gradient(ellipse 65% 48% at 100% 55%,#1e3861,transparent),var(--bg);min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.58}a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}:is(button,a,summary):focus-visible{outline:3px solid #ffd267;outline-offset:4px}.width{width:min(1100px,calc(100% - 34px));margin:auto}.topbar{min-height:68px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0}.home{font-size:.94rem;color:#ffe39a;letter-spacing:.07em;font-weight:900;text-decoration:none}.topbar nav{display:flex;gap:3px;flex-wrap:wrap;align-items:center}.topbar nav a,.lang{padding:7px 10px;font-size:.91rem;text-decoration:none;border-radius:9px}.topbar nav a:hover,.lang:hover{background:#ffffff14}.lang{background:#ffffff0c;border:1px solid var(--line)}
+.hero{position:relative;margin:17px auto 20px;padding:clamp(19px,4vw,36px);overflow:hidden;display:grid;grid-template-columns:1fr auto;align-items:center;gap:16px;border:1px solid #ffdc7c43;border-radius:25px;background:linear-gradient(130deg,#312449 6%,#263051 66%,#345479);box-shadow:0 18px 45px #0b081c54}.hero .label{font-weight:800;color:var(--gold);letter-spacing:.035em;margin:0 0 .25em}.hero h1{margin:0;font-size:clamp(2.16rem,7vw,4.65rem);line-height:1.14;color:#fff0bf;letter-spacing:-.025em}.hero .blurb{margin:.55rem 0 0;max-width:42ch;color:#f2e7fa}.hero svg{width:clamp(70px,15vw,153px);height:auto;filter:drop-shadow(0 10px 10px #1516276f)}
+.main{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;align-items:start;margin:0 auto 25px}.panel{padding:clamp(13px,2.5vw,26px);border:1px solid var(--line);border-radius:21px;background:linear-gradient(145deg,#2d2746,#1e223f);box-shadow:0 10px 32px #0c081a48}.panel h2{font-size:clamp(1.4rem,3.3vw,2rem);margin:0;line-height:1.25}.panel p.desc{color:var(--soft);font-size:.95rem;margin:6px 0 14px}.pro{display:flex;align-items:center;gap:12px;margin:15px 0 14px;font-size:.9rem;color:var(--gold)}progress{flex:1;width:100%;height:12px;border:0;border-radius:20px;background:#15162d;overflow:hidden}progress::-webkit-progress-bar{background:#15162d;border-radius:20px}progress::-webkit-progress-value{background:linear-gradient(90deg,#9185ee,#ffd26e);border-radius:20px}progress::-moz-progress-bar{background:linear-gradient(90deg,#9185ee,#ffd26e);border-radius:20px}
+.route{list-style:none;margin:0;padding:0;display:grid;gap:9px}.quest{position:relative;display:grid;grid-template-columns:42px 1fr;gap:9px;padding:13px;border:1px solid var(--line);border-radius:15px;background:#10142a60}.quest.done{border-color:#8de8ab55;background:#18373162}.sigil{display:grid;place-items:center;align-self:start;width:40px;height:40px;background:#45395e;border:1px solid #cfb5f675;border-radius:13px;font-size:1.17rem;line-height:1}.quest.done .sigil{color:#aaffc0;background:#31524b;border-color:#9bddab55}.quest h3{margin:0;color:#fff1c4;font-size:1.025rem;line-height:1.18}.quest .prompt{margin:.35em 0 .55em;font-size:.96rem;color:var(--soft)}.choices{display:flex;flex-wrap:wrap;gap:6px}.choice,.spin{min-height:42px;border:1px solid #ffffff3c;background:#ffffff0c;border-radius:12px;padding:7px 10px;font-weight:660;font-size:.9rem;line-height:1.2}.choice:hover:not([aria-disabled=true]){background:#ffffff20}.choice[aria-disabled=true]{opacity:.6;cursor:default}.choice.chosen{opacity:1;background:#214b3e;border-color:#a3e5b08e;color:#dbffe1}.feedback{font-size:.92rem;margin:.32rem 0 0;color:#cdffda}.feedback.retry{color:var(--gold)}.side-link{display:inline-block;margin-top:9px;font-size:.88rem;color:#ffe19a;text-underline-offset:3px}.fine{margin:14px 0 0;color:#d6cce6;font-size:.87rem}
+.prize{text-align:center}.prize h2,.prize .desc{text-align:start}.wheel-wrap{margin:10px auto 10px;width:min(270px,100%);position:relative;padding:10px 10px 5px;direction:ltr}.pointer{position:absolute;inset:0 0 auto;display:grid;place-items:center;z-index:1;color:#fff6d7;filter:drop-shadow(0 2px 3px #1f1027);pointer-events:none}.wheel-discs{display:block;width:100%;height:auto;transform:rotate(0deg);transition:transform 1.45s cubic-bezier(.17,.67,.18,1);filter:drop-shadow(0 8px 14px #10091c77)}.spin{background:#ffe09a;color:#302140;border:1px solid #ffe09a;border-radius:100px;padding:9px 18px;margin:7px;font-size:.97rem}.spin:not(:disabled):hover{background:#ffefbe}.spin:disabled{opacity:.5;cursor:default}.badge{min-height:65px;text-align:start;display:grid;align-items:center;grid-template-columns:36px 1fr;gap:10px;padding:10px;border-radius:13px;background:#0e1329aa;border:1px solid #bca1db37;line-height:1.3}.badge strong{display:block;color:#ffe39a}.badge svg{width:32px;height:32px;padding:3px;color:#ffdb81}.badge span{font-size:.88rem;color:#d5cde3}.badge .label{margin-top:3px;display:block}.prize .fine{text-align:start}.foot{text-align:center;margin:10px auto 25px;color:#d6cce6;font-size:.88rem}.foot a{color:#ffe29e}
+@media(max-width:750px){.main{grid-template-columns:1fr}.hero{border-radius:18px}.topbar a,.topbar nav a,.lang{padding:7px 6px}}
+@media(max-width:370px){.width{width:calc(100% - 20px)}.quest{grid-template-columns:33px 1fr;gap:7px}.sigil{width:32px;height:32px}.hero{gap:8px}.hero svg{width:60px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden">
+<defs>
+<symbol id="icon-map" viewBox="0 0 52 52"><path d="m5 13 14-5 14 5 14-4v29l-14 6-14-6-14 5z" fill="#f5d67a" stroke="#4c3459" stroke-width="3" stroke-linejoin="round"/><path d="M19 9v29m14-25v30" stroke="#a06b48" stroke-width="2" fill="none"/><path d="M12 27c10-12 9 7 24 0" stroke="#5d7856" stroke-width="2.7" stroke-dasharray="2 4" stroke-linecap="round" fill="none"/><path d="m37 21 6 7m0-7-6 7" stroke="#ba4d69" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="icon-palm" viewBox="0 0 52 52"><path d="M5 39c7-6 14-6 19-2s10 1 18 0c5 0 7 8 2 9-12 4-33 4-39-1-2-1-2-4 0-6Z" fill="#78d6e3" stroke="#47395d" stroke-width="2.7"/><path d="M23 40c2-8 5-18 12-26" fill="none" stroke="#8d6450" stroke-width="4.4" stroke-linecap="round"/><path d="M35 18c-8-5-18 1-18 1 2-9 7-11 14-9 3-7 9-8 13-7l-5 8c7-2 10 4 9 9-5-3-8-4-13-2Z" fill="#96dc89" stroke="#4c3459" stroke-width="2.6" stroke-linejoin="round"/></symbol>
+<symbol id="icon-egg" viewBox="0 0 52 52"><path d="M44 33c0 10-7 15-18 15S8 43 8 33c0-11 9-28 18-28s18 17 18 28Z" fill="#f7b646" stroke="#4c3459" stroke-width="3"/><path d="M11 33c11 5 20 5 29 0m-21-11c1-2 3-4 5-5" stroke="#fff0ad" stroke-width="3.6" stroke-linecap="round" fill="none"/></symbol>
+<symbol id="icon-star" viewBox="0 0 52 52"><path d="m26 6 5.9 12 13.7 2-10 9.6 2.4 13.7-12-6.4-12 6.4 2.4-13.7-10-9.6 13.7-2Z" fill="#ffd76e" stroke="#4c3459" stroke-width="3" stroke-linejoin="round"/><circle fill="#fff4ae" cx="24" cy="24" r="3.5"/></symbol>
+<symbol id="icon-feather" viewBox="0 0 52 52"><path d="M11 38C10 24 24 11 44 9c0 17-14 31-32 31" fill="#83d7dd" stroke="#4c3459" stroke-width="3" stroke-linejoin="round"/><path d="m7 46 29-28M24 31l9 1m-16 6 8 1m8-15-1-6" stroke="#4c3459" stroke-width="2.3" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="icon-heart" viewBox="0 0 52 52"><path d="M26 44C15 37 6 31 6 19c0-12 14-16 20-6 6-10 20-6 20 6 0 12-9 18-20 25Z" fill="#f993be" stroke="#4c3459" stroke-width="3"/><path d="M12 18c1-4 4-6 7-5" fill="none" stroke="#ffd5e8" stroke-width="3" stroke-linecap="round"/></symbol>
+</defs>
+</svg>
+<div class="width">
+<header class="topbar"><a class="home" href="/club.html" dir="ltr">BIKO CLUB</a><nav aria-label="BIKO CLUB"><a href="/club.html" data-i="club">النادي</a><a href="/club-stories.html" data-i="books">الحكايات</a><a href="/club-play.html" data-i="play">الألعاب</a><button class="lang" id="lang" type="button" lang="en">English</button></nav></header>
+<section class="hero" aria-labelledby="title"><div><p class="label" data-i="kicker">جولة مع بيكو</p><h1 id="title" data-i="title">مسار المغامرة</h1><p class="blurb" data-i="intro">ثلاث محطات قصيرة، وهدية صغيرة لذكرى رحلتك.</p></div>
+<svg viewBox="0 0 155 151" aria-hidden="true"><ellipse cx="79" cy="132" rx="60" ry="11" fill="#171226" opacity=".36"/><g transform="rotate(-13 70 79)"><rect x="23" y="26" width="98" height="100" rx="23" fill="#8564ae" stroke="#dbbaeb" stroke-width="2"/><use href="#icon-map" x="37" y="39" width="72" height="72"/></g><use href="#icon-star" x="112" y="0" width="32" height="32"/><circle cx="134" cy="110" r="6" fill="#8cdae4"/><circle cx="19" cy="17" r="5" fill="#ffd680"/></svg></section>
+<main class="main">
+<section class="panel" aria-labelledby="route-title">
+<h2 id="route-title" data-i="route">محطات الرحلة</h2><p class="desc" data-i="routeIntro">اختر جوابًا في كل محطة. يمكنك تجربة جواب آخر في أي وقت.</p>
+<div class="pro"><progress id="progress" max="3" value="0" aria-labelledby="route-title"></progress><strong id="count" dir="ltr">0/3</strong></div>
+<ol class="route" id="route-list"></ol>
+<p class="fine" data-i="localOnly">تقدّمك محفوظ في هذا المتصفّح فقط، من دون حساب.</p>
+</section>
+<section class="panel prize" aria-labelledby="wheel-title">
+<h2 id="wheel-title" data-i="wheelTitle">عجلة الهدايا</h2><p class="desc" data-i="wheelIntro">بعد إكمال المحطات، يمكنك تدوير العجلة لتحصل على شارة تزيّن صفحتك.</p>
+<div class="wheel-wrap">
+<svg class="pointer" viewBox="0 0 252 27" aria-hidden="true"><path d="M114 3q0-1 3-1h18q3 0 3 1l-10 19q-2 4-4 0z" fill="currentColor" stroke="#77465d" stroke-width="2"/></svg>
+<svg class="wheel-discs" id="wheel" viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="115" fill="#d29b55" stroke="#ffe6a7" stroke-width="3"/><circle cx="120" cy="120" r="105" fill="#4b376c"/><g id="wheelParts"></g><circle cx="120" cy="120" r="24" fill="#f8d07d" stroke="#5a3c6b" stroke-width="3"/><use href="#icon-star" x="104" y="104" width="32" height="32"/></svg>
+</div>
+<button type="button" class="spin" id="spin" data-i="spin" disabled>دوّر العجلة</button>
+<div class="badge" role="status" aria-live="polite"><svg viewBox="0 0 52 52" aria-hidden="true"><use href="#icon-star" id="badge-mark"></use></svg><div><strong id="badge-title"></strong><span id="badge-help" class="label"></span></div></div>
+<p class="fine" data-i="noPrizes">الهدية شارة رقمية للزينة فقط. لا شراء ولا جوائز حقيقية.</p>
+</section>
+</main>
+<p class="foot"><a href="/club-biko.html" data-i="visit">زُر غرفة بيكو</a></p>
+</div>
+<script>
+(() => {
+"use strict";
+const copy={
+ ar:{doc:"مسار المغامرة | BIKO CLUB",club:"النادي",books:"الحكايات",play:"الألعاب",kicker:"جولة مع بيكو",title:"مسار المغامرة",intro:"ثلاث محطات قصيرة، وهدية صغيرة لذكرى رحلتك.",route:"محطات الرحلة",routeIntro:"اختر جوابًا في كل محطة. يمكنك تجربة جواب آخر في أي وقت.",localOnly:"تقدّمك محفوظ في هذا المتصفّح فقط، من دون حساب.",wheelTitle:"عجلة الهدايا",wheelIntro:"بعد إكمال المحطات، يمكنك تدوير العجلة لتحصل على شارة تزيّن صفحتك.",spin:"دوّر العجلة",spinning:"العجلة تدور",got:"شارتك جاهزة",noPrizes:"الهدية شارة رقمية للزينة فقط. لا شراء ولا جوائز حقيقية.",visit:"زُر غرفة بيكو",locked:"هدية الرحلة",lockedHint:"أكمل المحطات الثلاث لفتح العجلة.",ready:"أكملت الرحلة!",readyHint:"يمكنك تدوير العجلة متى شئت، أو الاكتفاء بالمغامرة.",won:"شارة",wonHint:"تمت إضافة الشارة هنا، على هذا المتصفّح فقط.",turning:"اختيار الشارة",turnHint:"",retry:"جرّب اختيارًا آخر.",stage:"محطة"},
+ en:{doc:"Adventure Trail | BIKO CLUB",club:"Club home",books:"Stories",play:"Games",kicker:"A quest with Biko",title:"Adventure Trail",intro:"Three quick stops and a little keepsake for the journey.",route:"Trail stops",routeIntro:"Pick an answer at each stop. You can try a different answer any time.",localOnly:"Progress is saved only in this browser, with no account.",wheelTitle:"Gift wheel",wheelIntro:"Finish the trail and choose whether to spin for a badge to decorate this page.",spin:"Spin the wheel",spinning:"Spinning",got:"Badge collected",noPrizes:"The gift is a decorative digital badge only. No purchases and no real prizes.",visit:"Visit Biko’s room",locked:"Trail gift",lockedHint:"Finish all three stops to unlock the wheel.",ready:"You finished the trail!",readyHint:"Spin whenever you like, or just enjoy the trail.",won:"Badge",wonHint:"Your badge is displayed here, in this browser only.",turning:"Choosing a badge",turnHint:"",retry:"Try another choice.",stage:"Stop"}
+};
+const quests=[
+ {icon:"map",link:"/club-stories.html",ar:{name:"خريطة الواحة",question:"أيُّ شيء يساعد بيكو على معرفة الاتجاه الذي يسير فيه؟",choices:["بوصلة","ريشة","طبلة"],ok:"أحسنت! البوصلة تدلّه على الاتجاه.",link:"اقرأ حكاية الواحة"},en:{name:"Oasis map",question:"Which tool helps Biko tell what direction he is going?",choices:["Compass","Feather","Drum"],ok:"That’s right! A compass shows direction.",link:"Read the oasis story"},answer:0},
+ {icon:"feather",link:"/club-play.html",ar:{name:"مرسم بيكو",question:"ما لون قناع بيكو في رسمة النادي؟",choices:["وردي","أزرق","أخضر"],ok:"صحيح! قناع بيكو أزرق.",link:"جرّب مرسم بيكو"},en:{name:"Biko’s studio",question:"What color is Biko’s mask in the club picture?",choices:["Pink","Blue","Green"],ok:"Yes! Biko’s mask is blue.",link:"Try Biko’s coloring studio"},answer:1},
+ {icon:"heart",ar:{name:"طريق الأصدقاء",question:"وجد بيكو صديقًا جديدًا لا يعرف قواعد اللعبة. ماذا يمكنه أن يفعل؟",choices:["يتركه وحده","يضحك عليه","يشرح له القواعد ويَدعوه للعب"],ok:"فكرة جميلة! شرح القواعد يساعد الجميع على المشاركة."},en:{name:"Friends’ path",question:"Biko meets a new friend who doesn’t know the rules. What can he do?",choices:["Leave them alone","Laugh at them","Explain the rules and invite them to play"],ok:"Great idea! Explaining the rules helps everyone join in."},answer:2}
+];
+const prizes=[
+ {icon:"map",ar:"مستكشف الخرائط",en:"Map explorer",fill:"#b398d9"},
+ {icon:"palm",ar:"صديق الواحة",en:"Oasis friend",fill:"#8cd9b8"},
+ {icon:"egg",ar:"البيضة الذهبية",en:"Golden egg",fill:"#f5c16d"},
+ {icon:"star",ar:"نجمة النادي",en:"Club star",fill:"#b2c8eb"},
+ {icon:"feather",ar:"ريشة بيكو",en:"Biko’s feather",fill:"#a6e0dc"},
+ {icon:"heart",ar:"قلب الصداقة",en:"Friendship heart",fill:"#efa8c9"}
+];
+const $=id=>document.getElementById(id), key="biko.club.quest.v1", ns="http://www.w3.org/2000/svg";
+let lang=new URL(location.href).searchParams.get("lang")==="en"?"en":"ar";
+let state={done:[false,false,false],badge:null},feedback=[false,false,false],spinning=false;
+const t=k=>copy[lang][k];
+try{
+ const data=JSON.parse(localStorage.getItem(key));
+ if(data&&Array.isArray(data.done)&&data.done.length===3&&data.done.every(v=>typeof v==="boolean")){
+  state.done=data.done;
+  if(state.done.every(Boolean)&&Number.isInteger(data.badge)&&data.badge>=0&&data.badge<prizes.length)state.badge=data.badge;
+ }
+}catch{}
+const save=()=>{try{localStorage.setItem(key,JSON.stringify(state));}catch{}};
+function elem(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e;}
+function svg(tag,attrs){const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);return e;}
+function mark(icon,x=0,y=0,w=30){return svg("use",{href:"#icon-"+icon,x,y,width:w,height:w});}
+const point=(r,deg)=>[120+r*Math.cos(deg*Math.PI/180),120+r*Math.sin(deg*Math.PI/180)];
+function drawWheel(){
+ for(const [i,p] of prizes.entries()){
+  const a=i*60-90,[x,y]=point(104,a-30),[xx,yy]=point(104,a+30),[lx,ly]=point(68,a);
+  $("wheelParts").append(svg("path",{d:"M120 120 L"+x+" "+y+" A104 104 0 0 1 "+xx+" "+yy+" z",fill:p.fill,stroke:"#583c67","stroke-width":"2"}),mark(p.icon,lx-17,ly-17,34));
+ }
+}
+const items=quests.map((q,i)=>{
+ const li=elem("li","quest"),sigil=elem("span","sigil"),body=elem("div"),heading=elem("h3"),prompt=elem("p","prompt"),opts=elem("div","choices"),msg=elem("p","feedback"),link=q.link?elem("a","side-link"):null;
+ const icon=svg("svg",{width:26,height:26,viewBox:"0 0 52 52","aria-hidden":"true"});
+ icon.append(mark(q.icon,0,0,52));sigil.append(icon);
+ msg.setAttribute("role","status");msg.hidden=true;
+ const buttons=[0,1,2].map(j=>{
+  const b=elem("button","choice");b.type="button";
+  b.addEventListener("click",()=>{
+   if(state.done[i])return;
+   if(j===q.answer){state.done[i]=true;feedback[i]=false;save();}else feedback[i]=true;
+   showRoute();showBadge();
+  });
+  opts.append(b);return b;
+ });
+ body.append(heading,prompt,opts,msg);if(link)body.append(link);li.append(sigil,body);$("route-list").append(li);
+ return {li,heading,prompt,buttons,msg,link};
+});
+function showRoute(){
+ for(const [i,q] of quests.entries()){
+  const st=items[i],v=q[lang],done=state.done[i];
+  st.li.classList.toggle("done",done);st.heading.textContent=v.name;st.prompt.textContent=v.question;
+  for(const [j,b] of st.buttons.entries()){
+   b.textContent=v.choices[j];b.setAttribute("aria-disabled",String(done));b.classList.toggle("chosen",done&&j===q.answer);
+  }
+  st.msg.hidden=!(done||feedback[i]);st.msg.textContent=done?v.ok:feedback[i]?t("retry"):"";st.msg.classList.toggle("retry",!done);
+  if(st.link){st.link.textContent=v.link;st.link.href=q.link+(lang==="en"?"?lang=en":"");}
+ }
+ const n=state.done.filter(Boolean).length;
+ $("progress").value=n;$("count").textContent=n+"/3";
+}
+function showBadge(){
+ const unlocked=state.done.every(Boolean),win=state.badge!==null,icon=win&&!spinning?prizes[state.badge].icon:"star";
+ $("badge-mark").setAttribute("href","#icon-"+icon);
+ $("spin").disabled=!unlocked||win||spinning;
+ $("spin").textContent=t(spinning?"spinning":win?"got":"spin");
+ $("badge-title").textContent=spinning?t("turning"):win?t("won")+": "+prizes[state.badge][lang]:t(unlocked?"ready":"locked");
+ $("badge-help").textContent=t(spinning?"turnHint":win?"wonHint":unlocked?"readyHint":"lockedHint");
+}
+function wheelAngle(n,rounds){return (rounds*360 + (360-n*60)%360)+"deg";}
+$("spin").addEventListener("click",()=>{
+ if(spinning||state.badge!==null||!state.done.every(Boolean))return;
+ state.badge=Math.floor(Math.random()*prizes.length);save();spinning=true;showBadge();
+ $("wheel").style.transform="rotate("+wheelAngle(state.badge,3)+")";
+ const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ setTimeout(()=>{spinning=false;showBadge();},reduced?0:1500);
+});
+function localize(){
+ document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.title=t("doc");
+ for(const el of document.querySelectorAll("[data-i]"))el.textContent=t(el.dataset.i);
+ $("lang").textContent=lang==="ar"?"English":"العربية";$("lang").lang=lang==="ar"?"en":"ar";
+ for(const link of document.querySelectorAll('a[href^="/club"]'))link.setAttribute("href",link.getAttribute("href").split("?")[0]+(lang==="en"?"?lang=en":""));
+ showRoute();showBadge();
+}
+$("lang").addEventListener("click",()=>{
+ lang=lang==="ar"?"en":"ar";const u=new URL(location.href);if(lang==="en")u.searchParams.set("lang","en");else u.searchParams.delete("lang");
+ try{history.replaceState(null,"",u);}catch{}localize();
+});
+drawWheel();
+if(state.badge!==null){
+ $("wheel").style.transition="none";
+ $("wheel").style.transform="rotate("+wheelAngle(state.badge,0)+")";
+}
+localize();
+})();
+</script>
+</body></html>

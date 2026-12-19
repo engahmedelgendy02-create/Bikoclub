@@ -50,3 +50,24 @@ dialog{width:min(520px,calc(100% - 30px));background:#2c2050;border:1px solid #a
 @media(max-height:550px) and (orientation:landscape){.portal-display{width:min(55vw,58dvh)}.portal-bottom .portal-note{display:none}.portal-bottom{gap:2px}}
 .portal-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
 .portal-display{overflow:hidden}
+/* New club doors and a guide who lives above, not in, the page. */
+.land-caption {display:flex;align-items:center;gap:12px;flex-wrap:wrap}.land-caption>div{margin-inline-end:auto}.tour-start{color:#fff;background:#28337c;border:1px solid #8fb6ff;cursor:pointer;font:inherit;font-weight:800}
+.club-destinations{margin:clamp(22px,4vw,56px) 0}.dest-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.dest-card{display:flex;align-items:center;gap:16px;min-height:105px;padding:19px 21px;border-radius:23px;border:1px solid #7777dc;background:linear-gradient(135deg,#34317f,#1b1f52 76%);text-decoration:none;color:#fff;box-shadow:0 13px 30px #02051c55}
+.dest-card.play-card{background:linear-gradient(135deg,#104e6e,#162653 76%);border-color:#4caab5}.dest-card strong,.dest-card small{display:block}.dest-card strong{font-size:clamp(19px,3vw,25px)}.dest-card small{color:#d9e1ff;margin-top:4px;font-size:.94rem}
+.dest-icon{display:grid;place-items:center;inline-size:52px;block-size:52px;flex:0 0 auto;border-radius:15px;color:#ffe292;background:#ffffff16;font-size:30px}
+.tour-highlight{outline:4px solid #ffd96f!important;outline-offset:5px;scroll-margin-block:110px}
+.biko-tour{position:fixed;z-index:90;inset-inline-end:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));inline-size:min(520px,calc(100% - 32px));display:grid;grid-template-columns:minmax(85px,30%) minmax(0,1fr);align-items:center;gap:10px;padding:13px 14px;border:1px solid #9e87d7;border-radius:23px;background:#181d49;box-shadow:0 14px 60px #030715cc;color:#fff}
+.biko-tour[hidden]{display:none}.tour-figure{height:155px;position:relative;isolation:isolate;background:radial-gradient(closest-side,#6574cb78,transparent);border-radius:16px}.tour-figure img,.tour-figure div{width:100%;height:100%;object-fit:contain}.tour-figure img[hidden],.tour-figure div[hidden]{display:none}.tour-figure canvas{display:block;width:100%;height:100%;margin:0}
+.tour-copy{padding:8px 0;min-width:0}.tour-progress{color:#ffe098;font-weight:750;font-size:.81rem;margin:0 0 3px}.tour-copy h2{font-size:1.13rem;padding-inline-end:33px;margin:0 0 4px}.tour-copy #biko-tour-line{font-size:.96rem;margin:0 0 7px;line-height:1.4;min-height:2.8em}
+.tour-controls{display:flex;gap:5px;flex-wrap:wrap}.tour-controls .small{font-size:.82rem;min-height:36px;padding:5px 8px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.tour-close{position:absolute;inset-inline-end:8px;top:8px;min-width:32px;min-height:32px;padding:0}
+@media(max-width:600px){.dest-grid{grid-template-columns:1fr}.land-caption .tour-start{font-size:.92rem}.tour-figure{height:115px}.biko-tour{grid-template-columns:80px minmax(0,1fr);padding:9px}.tour-copy #biko-tour-line{font-size:.88rem}}
+.room-explore,.choreo-set{display:flex;gap:8px;flex-wrap:wrap;margin-block:12px}.room-explore a{text-decoration:none;display:inline-flex;align-items:center}.choreo{background:#171d4f;border:1px solid #595d94;border-radius:14px;padding:11px 12px;margin-block:12px}.choreo summary{cursor:pointer;color:#ffe094;font-weight:800}.choreo-set{margin-block-end:0}
+.club-stamp img{display:block;width:72px;height:72px;object-fit:contain;object-position:center;border-radius:15px;background:#efeee0;box-shadow:0 3px 18px #f9d99558}
+#club-opening{padding:0;max-width:min(94vw,880px);width:100%;border:1px solid #f6d183;border-radius:22px;color:#fff;background:#171b48;margin:auto;overflow:hidden}
+#club-opening::backdrop{background:#0b1023ec}
+.opening-visual{aspect-ratio:16/9;background:#efeee0;display:grid;place-items:center}
+.opening-visual video{width:100%;height:100%;object-fit:contain}
+.opening-controls{display:flex;justify-content:space-between;gap:8px;padding:12px}
+@media(max-width:540px){.club-stamp img{width:51px;height:53px;border-radius:11px}.nav .utilities #club-brand-replay{display:none}}

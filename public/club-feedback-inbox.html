@@ -1,0 +1,28 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>صندوق ملاحظات النادي</title><link rel="stylesheet" href="/club-media/club.css"><link rel="stylesheet" href="/club-media/club-commerce.css"></head><body>
+<header class="top"><nav class="nav"><a class="small" href="/club-admin">لوحة إدارة النادي</a><a class="small" href="/club.html">خريطة النادي</a></nav></header>
+<main class="main"><h1>صندوق ملاحظات النادي</h1><p class="lead">رسائل خاصة من الأهل. لا تُنشر على الموقع.</p>
+<div id="inbox-status" role="status">جارٍ التحقق من تسجيل الدخول…</div><p><a id="inbox-login" class="small" hidden href="/signin-with-chatgpt?return_to=%2Fclub-feedback-inbox.html" target="_top">تسجيل الدخول بحساب ChatGPT</a></p><section id="inbox-list"></section></main>
+<script>
+const statusBox=document.getElementById('inbox-status'),list=document.getElementById('inbox-list');
+function add(tag,text,parent){const n=document.createElement(tag);n.textContent=text;parent.append(n);return n;}
+async function loadInbox(){
+ try{const r=await fetch('/api/club-feedback-inbox');if(r.status===401){document.getElementById('inbox-login').hidden=false;statusBox.textContent='سجّل الدخول بحساب مالك النادي.';return;}
+ if(r.status===403){statusBox.textContent='صندوق الملاحظات للمالك فقط.';return;}
+ if(!r.ok)throw Error('request');
+ const {messages}=await r.json();statusBox.textContent=messages.length?'أحدث الملاحظات الخاصة':'لا توجد ملاحظات حتى الآن.';
+ list.replaceChildren();for(const x of messages){
+  const a=document.createElement('article');a.className='club-merch';list.append(a);
+  add('h2',({suggestion:'اقتراح',complaint:'شكوى',story:'ملاحظة على حكاية'})[x.kind]||'ملاحظة',a);
+  if(x.storyId)add('p',x.storyId,a);add('p',x.text,a);
+  if(x.createdAt)add('time',new Date(x.createdAt).toLocaleString('ar'),a);
+  const del=add('button','حذف الملاحظة',a);del.type='button';del.className='small';
+  del.addEventListener('click',async()=>{if(!confirm('حذف هذه الملاحظة نهائيًا؟'))return;
+   const y=await fetch('/api/club-feedback-inbox',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:x.id})}).catch(()=>null);
+   if(y?.ok)loadInbox();else statusBox.textContent='تعذّر حذف الملاحظة.';
+  });
+ }
+ }catch{statusBox.textContent='تعذّر تحميل الملاحظات الآن.';}
+}
+loadInbox();
+</script>
+</body></html>

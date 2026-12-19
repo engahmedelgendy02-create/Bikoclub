@@ -2,7 +2,7 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {lidDepths} from '../app/lid-depths.ts';
 
-const modelURL='/biko/expressive-rig-v14.glb';
+const modelURL='/biko/story-room-v1.glb';
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
 const quarter=Math.PI/2;
@@ -16,18 +16,19 @@ export async function createBikoRenderer({onLost}={}) {
  const canvas=renderer.domElement;
  canvas.className='stage-gl';
  renderer.setPixelRatio(1);renderer.setClearColor(0,0);renderer.autoClear=false;
- renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.09;
+ renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
  const ctxLost=e=>{e.preventDefault();onLost?.();};
  canvas.addEventListener('webglcontextlost',ctxLost);
  const scene=new T.Scene(),root=new T.Group();scene.add(root);
  const camera=new T.PerspectiveCamera(31,1,.1,30);
- scene.add(new T.HemisphereLight(0xffede2,0x9b8bab,1.76));
- for (const [color,p,x,y,z] of [[0xffebcc,1.65,-3,5,4],[0xb9ceff,.9,2,2,-4],[0xffffff,.6,2,1,3]]) {
+ scene.add(new T.HemisphereLight(0xffede2,0xb1a4bd,1.38));
+ for (const [color,p,x,y,z] of [[0xffe9b8,1.95,-3,5,4],[0xb9ceff,1.18,2,2,-4],[0xffe7cd,.44,2,1,3]]) {
   const l=new T.DirectionalLight(color,p);l.position.set(x,y,z);scene.add(l);
  }
- const [gltf,energy]=await Promise.all([
+ const [gltf,energy,visemes]=await Promise.all([
   new GLTFLoader().loadAsync(modelURL).catch(err=>{canvas.removeEventListener('webglcontextlost',ctxLost);renderer.dispose();throw err;}),
-  fetch('/club-media/club-levels.json').then(x=>x.ok?x.json():{}).catch(()=>({}))
+  fetch('/club-media/club-levels.json').then(x=>x.ok?x.json():{}).catch(()=>({})),
+  fetch('/club-media/club-visemes.json').then(x=>x.ok?x.json():{}).catch(()=>({}))
  ]);
  root.add(gltf.scene);root.updateMatrixWorld();
  const bones=new Map(),meshes=[],lids=[];
@@ -62,32 +63,64 @@ export async function createBikoRenderer({onLost}={}) {
    attr.needsUpdate=true;lid.geometry.computeVertexNormals();
   }
  }
- function pose(t,a,reduced){
+ function pose(t,a,reduced,gesture){
   const active=a&&!a.paused&&!a.ended&&a.currentTime>=0;
   const k=active ? (a.currentSrc||a.src).split('/').pop()?.split('.')[0] : null;
   const env=k&&energy[k];
   let amp=0;
   if(env){const i=a.currentTime*40,j=Math.floor(i);amp=T.MathUtils.lerp((parseInt(env[j]||'0',16)||0)/15,(parseInt(env[j+1]||'0',16)||0)/15,i-j);}
-  open += ((amp*.9)-open)*(amp>open?.72:.58);
+  const ts=a?.currentTime||0, timing=k&&visemes[k];let mouth='N';
+  if(timing) {
+   for(const [time,tag] of timing){if(time>ts+.020)break;mouth=tag;}
+  }
+  const jaw=mouth==='P'?0:mouth==='C'?amp*.14:mouth==='A'?amp*1.03:amp*.88;
+  open += (jaw-open)*(jaw>open?.72:mouth==='C'?.83:.62);
   const range=reduced?.34:1;
   const p=active&&a.duration>0?clamp(a.currentTime/a.duration):0;
   const emphasis=active?Math.sin(p*Math.PI)*range:0,say=active?(a.currentTime%2.9):0;
   const nod=active?.047*Math.sin(say*3.8)*emphasis:0;
-  const gaze=Math.sin(t*.88)*.025*range;
+  const glance=Math.sin(t*.57),gaze=Math.sign(glance)*smooth((Math.abs(glance)-.42)/.45)*.06*range;
   rot('Body',-.014*Math.sin(t*1.82)*range,0,.016*Math.sin(t*1.23)*range);
-  rot('Head',nod+.018*Math.sin(t*1.8)*range,gaze+.042*Math.sin(p*9)*emphasis,.021*Math.sin(t*1.4)*range);
-  const wave=Math.sin(p*Math.PI)*.24*emphasis*(k?.includes('intro')?1:.63);
+  rot('Head',nod+.016*Math.sin(t*1.45)*range,gaze*.66+.038*Math.sin(p*9)*emphasis,.017*Math.sin(t*1.4)*range);
+  const wave=(k?.includes('intro')?(.24+.10*Math.sin(say*16)):.12)*emphasis;
   rot('Wing_L',-.06,.09*emphasis,-.33+wave);
   rot('Wing_R',-.06,-.08*emphasis,.33-.09*emphasis);
   rot('WingTip_L',.018*Math.sin(t*2.24),0,.18*wave);
   rot('WingTip_R',-.013*Math.sin(t*2.1),0,-.05*emphasis);
   rot('Cape',.035*Math.sin(t*2.11)*range+.04*emphasis,0,.025*Math.sin(t*1.7)*range);
   rot('CapeTip',.034*Math.sin(t*2.31)*range);
-  morph('BeakClose',clamp(1.12-open*1.88));morph('BeakOpen',clamp((open-.05)*1.45));
-  morph('BeakRound',clamp(open*.20+.05*amp));morph('BeakWide',clamp(open*.24));
+  // Hand-shaped vowel cues for the two recorded greetings; other lines use the local audio envelope.
+  const rounded=mouth==='R'?.69:mouth==='W'?.09:k==='biko-intro-ar'?(ts>.89&&ts<1.46? .64:.12):k==='biko-intro-en'?(ts>1.0&&ts<1.61?.70:.14):.25;
+  morph('BeakClose',clamp(.91-open*1.84));morph('BeakOpen',clamp((open-.055)*1.28));
+  morph('BeakRound',clamp(open*rounded));morph('BeakWide',clamp(open*(mouth==='W'?.54:.43-rounded*.31)));
+  const g=gesture?.name, secs=gesture?.elapsed??10;
+  const power=smooth(secs/.28)*smooth((2.8-secs)/.57)*range;
+  if(power>.001){
+   if(g==='wave'||g==='guide'){
+    rot('Head',-.035*power,.065*power,-.09*power);
+    rot('Wing_L',.15*power,.17*power,-.29+(.57+.18*Math.sin(secs*14))*power);
+    rot('WingTip_L',.13*power,0,.20*power*Math.sin(secs*14+.4));
+   }else if(g==='bow'){
+    const bow=smooth((secs-.20)/.66)*smooth((2.65-secs)/.69)*power;
+    rot('Head',.33*bow,0,.04*bow);rot('Body',.19*bow,0,0);
+    rot('Wing_R',-.10*bow,0,.31+.08*bow);
+   }else if(g==='look'){
+    const lookAngle=.31*Math.sin(secs*3.2)*power;
+    rot('Head',-.07*power,lookAngle,-.05*Math.cos(secs*3.2)*power);
+   }else if(g==='cheer'){
+    const bounce=.14*Math.sin(secs*7.0)*power;
+    rot('Head',-.11*power,0,bounce);
+    rot('Wing_L',.17*power,.08*power,-.30+.50*power+bounce);
+    rot('Wing_R',.17*power,-.08*power,.30-.50*power-bounce);
+   }else if(g==='ready'){
+    rot('Head',-.13*power,-.19*power,-.07*power);
+    rot('Wing_L',.04*power,.13*power,-.31+.60*power);
+    rot('Cape',.05*power,.15*power,.07*power);
+   }
+  }
   morph('CheekSmile',.11+.19*emphasis);
   morph('LookLeft',Math.max(0,-gaze)*1.5);morph('LookRight',Math.max(0,gaze)*1.5);
-  const u=(t+1.20)%4.4;setLids(u<.20?Math.sin(Math.PI*u/.20)*.96:0);
+  const u=(t+1.20)%5.1;setLids(u<.19?Math.sin(Math.PI*u/.19)*.62:0);
   scene.updateMatrixWorld();
  }
  function view(x,y,w,h,theta,spin,dist,center){
@@ -97,15 +130,15 @@ export async function createBikoRenderer({onLost}={}) {
   if(spin)camera.rotateZ(spin);
   camera.updateProjectionMatrix();renderer.render(scene,camera);
  }
- function render({mode:next,host,time,audio,orbit=0,reduced=false,size=.91}){
+ function render({mode:next,host,time,audio,orbit=0,reduced=false,size=.91,compact=false,gesture=null}){
   if(mode!==next||canvas.parentElement!==host){if(canvas.parentElement!==host)host.replaceChildren(canvas);mode=next;}
   yaw=next==='room'?yaw+Math.atan2(Math.sin(orbit-yaw),Math.cos(orbit-yaw))*.30:0;
   const box=host.getBoundingClientRect(), dpr=next==='portal'?Math.min(devicePixelRatio,1):Math.min(devicePixelRatio,1.12);
   const w=Math.max(2,Math.round(Math.min(840,box.width*dpr))),h=Math.max(2,Math.round(Math.min(760,box.height*dpr)));
   if(sw!==w||sh!==h){sw=w;sh=h;renderer.setSize(w,h,false);}
   renderer.setScissorTest(false);renderer.setViewport(0,0,w,h);renderer.setClearColor(0,next==='portal'?1:0);renderer.clear(true,true,true);
-  pose(time,audio,reduced);
-  if(next==='room'){view(0,0,w,h,yaw,0,4.55,.93);return;}
+  pose(time,audio,reduced,gesture);
+  if(next==='room'){view(0,0,w,h,yaw,0,compact?5.25:4.55,.93);return;}
   renderer.setScissorTest(true);
   const edge=Math.min(w,h),tile=Math.max(5,Math.round(edge*.274*size)),rad=Math.round(edge*.265),midX=w/2,midY=h/2;
   const slots=[

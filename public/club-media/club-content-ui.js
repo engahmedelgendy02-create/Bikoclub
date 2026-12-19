@@ -1,0 +1,75 @@
+(() => {
+  const kid=document.documentElement;
+  const getLang=()=>kid.lang==='en'?'en':'ar';
+  const trans=(ar,en)=>getLang()==='en'?en:ar;
+  const safe=value=>{try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password?u.href:'';}catch{return '';}};
+  const prop=(item,key)=>item[key+(getLang()==='en'?'En':'Ar')]||item[key+'En']||item[key+'Ar']||'';
+  function node(tag,text,cls){
+    const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;
+  }
+  const where=document.querySelector('[data-club-placement]');
+  const shelf=document.getElementById('published-qas');
+  const watch=document.getElementById('club-video-list');
+  let content;
+  let currentVideo=null;
+  function storeLinks(){
+    if(!where)return;
+    const scope=where.dataset.clubPlacement;
+    const story=new URLSearchParams(location.search).get('book')||'';
+    const video=currentVideo?.productId;
+    const items=(content.products||[]).filter(x=>Array.isArray(x.placements)&&x.placements.includes(scope)&&safe(x.url)&&
+      (scope==='watch' ? video===x.id : !x.contextId||scope==='play'&&['coloring','memory'].includes(x.contextId)||scope==='stories'&&x.contextId===story));
+    where.hidden=items.length===0;where.replaceChildren();
+    if(!items.length)return;
+    where.append(node('h2',trans('للأهل: من المغامرة إلى المتجر','For grown-ups: from the adventure to the shop')));
+    where.append(node('p',trans('روابط اختيارية. لا يؤثّر الشراء على اللعب أو القراءة.','Optional links. No purchase is needed to play or read.')));
+    const list=node('div',null,'club-merch-links');
+    for(const p of items){
+      const a=node('a',prop(p,'name')||trans('عرض للأهل','For grown-ups'),'small');a.href='/club-shop.html?product='+encodeURIComponent(p.id);list.append(a);
+    }
+    where.append(list);
+  }
+  function responses(){
+    if(!shelf)return;
+    const all=(content.replies||[]).filter(row=>prop(row,'q')&&prop(row,'a'));
+    shelf.hidden=!all.length;shelf.replaceChildren();
+    if(!all.length)return;
+    shelf.append(node('h2',trans('اسأل بيكو','Ask Biko')));
+    const list=node('div',null,'club-merch-links');let custom=null;
+    for(const row of all){
+      const b=node('button',prop(row,'q'),'choice');b.type='button';
+      b.addEventListener('click',()=>{
+        const p=document.getElementById('reply'),audio=document.getElementById('voice-player');if(p)p.textContent=prop(row,'a');
+        const text=document.getElementById('audio-state');const u=safe(prop(row,'audio'));
+        if(audio){audio.pause();if(u){audio.src=u;audio.play().then(()=>{if(text)text.textContent=trans('استمع إلى بيكو…','Biko is speaking…');}).catch(()=>{if(text)text.textContent=trans('يمكنك قراءة الرد فوق.','You can read the answer above.');});}}
+        if(!u&&text)text.textContent=trans('الرد مكتوب فوق.','Biko’s answer is written above.');
+      });
+      list.append(b);
+    }
+    shelf.append(list);
+  }
+  function watchList(){
+    if(!watch)return;
+    const starter={id:'intro',titleAr:'قابل بيكو',titleEn:'Meet Biko',local:true};
+    const items=[starter,...(content.videos||[]).filter(v=>safe(v.url)&&prop(v,'title'))];watch.replaceChildren();
+    const list=node('div',null,'dest-grid');
+    for(const v of items){
+      const b=node('button',prop(v,'title'),'dest-card watch-choice');b.type='button';
+      b.addEventListener('click',()=>{
+        currentVideo=v;const player=document.getElementById('club-screen');
+        player.pause();player.removeAttribute('poster');if(safe(v.posterUrl))player.poster=safe(v.posterUrl);
+        player.src=v.local?'/club-media/room-story-intro-'+getLang()+'.mp4':safe(v.url);player.hidden=false;
+        document.getElementById('club-screen-title').textContent=prop(v,'title');player.play().catch(()=>{});
+        storeLinks();
+      });
+      list.append(b);
+    }
+    watch.append(list);storeLinks();
+  }
+  function render(){if(!content)return;storeLinks();responses();watchList();}
+  if(!where&&!shelf&&!watch)return;
+  fetch('/api/club-content').then(r=>r.ok?r.json():null).then(d=>{content=d?.state||{};render();}).catch(()=>{content={};render();});
+  new MutationObserver(render).observe(kid,{attributes:true,attributeFilter:['lang']});
+  addEventListener('popstate',()=>{if(content)storeLinks();});
+  document.addEventListener('club-book-changed',()=>{if(content)storeLinks();});
+})();

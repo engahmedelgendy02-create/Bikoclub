@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#141223">
+<title>العب مع بيكو | BIKO CLUB</title>
+<style>
+:root{color-scheme:dark;--sea:#16162d;--paper:#fef6e4;--gold:#ffe698;--ink:#fff7e4;--soft:#d5c9e6;--border:#ffffff24;--accent:#ffc956;--deep:#21182d}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--ink);background:radial-gradient(ellipse at 14% 8%,#352449 0,transparent 42%),radial-gradient(ellipse at 85% 48%,#192f54 0,transparent 44%),#141223;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.55}button,a{-webkit-tap-highlight-color:transparent}a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid #ffdc70;outline-offset:4px}button[disabled]{cursor:default}.shell{width:min(1080px,calc(100% - 32px));margin:auto}.top{min-height:70px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 0;border-bottom:1px solid var(--border)}.brand{display:flex;gap:10px;align-items:center;text-decoration:none;font-weight:850;letter-spacing:.075em;font-size:.9rem;direction:ltr}.brand img{width:33px;height:33px}.brand span{color:var(--gold)}.top nav{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.top a:not(.brand),.lang{font-size:.9rem;padding:8px 11px;border-radius:.7rem;text-decoration:none}.top a:not(.brand):hover{background:#ffffff14}.lang{background:#ffffff0d;border:1px solid var(--border)}
+.hero{position:relative;overflow:hidden;margin-top:19px;padding:clamp(21px,5vw,48px);display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;background:radial-gradient(ellipse at 80% 30%,#61406770,transparent 72%),linear-gradient(125deg,#2e2143,#282848 65%,#20446a);border:1px solid #ffe69836;border-radius:27px;box-shadow:0 18px 50px #100a182e}.hero h1{font-size:clamp(2.15rem,6vw,4.7rem);line-height:1.12;letter-spacing:-.035em;margin:1px 0 .3em;color:#fff3cb;text-shadow:0 3px 0 #32243f}.kicker{margin:0 0 .5em;font-size:.9rem;font-weight:750;color:var(--gold);letter-spacing:.03em}.hero p:not(.kicker){margin:0;color:#f4e9fd;max-width:42ch}.heropic{width:clamp(79px,15vw,170px);height:auto;filter:drop-shadow(0 10px 18px #1c102a80);transform:rotate(-6deg)}[dir=rtl] .heropic{transform:rotate(6deg)}
+.activity{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:16px;align-items:start;margin:18px auto 24px}.pane{background:linear-gradient(150deg,#302944c9,#1b2037);border:1px solid var(--border);border-radius:24px;padding:clamp(14px,2.5vw,26px);box-shadow:0 12px 42px #0c0a1d40}.pane h2{font-size:clamp(1.35rem,3.2vw,2rem);line-height:1.2;margin:0 0 6px}.pane p.note{font-size:.96rem;color:var(--soft);margin:0 0 15px}.canvas{background:radial-gradient(ellipse at 45% 30%,#fffdf1,#fff1d1);border:3px solid #60506d;border-radius:18px;overflow:hidden;box-shadow:inset 0 0 0 1px #f9daad;margin:10px 0 14px}.canvas svg{display:block;width:100%;height:auto;max-height:440px}.shape{fill:#fff9e7;stroke:#3d2948;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;cursor:pointer;transition:fill .18s ease,stroke-width .18s ease}.shape:hover,.shape:focus-visible{stroke:#8054ac;stroke-width:4}.shape:focus-visible{outline:none}.line{fill:none;stroke:#3d2948;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}.palette{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-bottom:11px}.swatch{width:42px;height:42px;border-radius:50%;border:2px solid #ffffff60;background:var(--swatch);position:relative;box-shadow:0 2px 7px #180f2444}.swatch[aria-pressed=true]{border-color:#fff7cf;outline:2px solid #ffcf60;outline-offset:2px}.swatch[aria-pressed=true]:after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;font-weight:900;font-size:1.1rem;color:var(--tick,#21172b)}.tools{display:flex;flex-wrap:wrap;gap:7px}.btn{border-radius:100px;min-height:42px;padding:7px 13px;background:#ffffff0a;border:1px solid #ffffff35;line-height:1.25;font-weight:680;font-size:.9rem}.btn:hover:not(:disabled){background:#ffffff1a}.btn:disabled{opacity:.45}.btn.gold{background:#ffe4a0;color:#31233d;border-color:#ffe4a0}.btn.gold:hover:not(:disabled){background:#fff0bd}
+.stats{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 10px}.stat{font-size:.91rem;padding:5px 10px;border-radius:100px;background:#11172bab;border:1px solid #bda4db24;color:#e9def5}.stat strong{color:#ffe698;margin-inline-start:3px}.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:13px 0 12px}.card{position:relative;aspect-ratio: .82;display:grid;place-items:center;padding:0;border-radius:13px;border:1px solid #aa84d394;background:radial-gradient(circle at 40% 23%,#7251a0,#4b316b 54%,#382451);box-shadow:0 3px 0 #21182d,inset 0 0 0 2px #ffffff13;transition:background .2s ease,transform .2s ease}.card:hover:not([aria-disabled=true]){transform:translateY(-2px)}.card svg{width:68%;height:68%;overflow:visible;pointer-events:none}.card[data-state=open],.card[data-state=match]{background:#ffedbf;border-color:#ffe48d}.card[data-state=match]{background:#f8e6a7;border:2px solid #f9c950;box-shadow:0 0 13px #ffc95555}.back{color:#ffdda0}.announce{margin:10px 0 0;min-height:1.65em;color:#ffe698;font-size:.94rem}.end{color:#cfc4de;text-align:center;font-size:.9rem;padding:0 0 20px}.end a{color:#ffe698;text-underline-offset:3px}.sr-icons{position:absolute;width:0;height:0;overflow:hidden}
+@media(max-width:710px){.activity{grid-template-columns:1fr;gap:13px}.pane{border-radius:19px}.hero{border-radius:21px}.board{gap:8px}.card{aspect-ratio:1}.end{text-align:start}}
+@media(max-width:390px){.top a:not(.brand),.lang{padding:7px}.shell{width:calc(100% - 22px)}.swatch{width:37px;height:37px}.palette{gap:7px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+<link rel="stylesheet" href="/club-media/club-commerce.css"><script src="/club-media/club-content-ui.js" defer></script>
+</head>
+<body>
+<svg class="sr-icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="crown" viewBox="0 0 64 64"><path fill="#ffbd49" stroke="#4d3058" stroke-width="3" stroke-linejoin="round" d="m7 22 13 9L31 15l13 16 13-9-5 27H13z"/><path d="M14 48h37M32 33v5" stroke="#fff1a5" stroke-width="4" stroke-linecap="round"/><circle cx="31" cy="13" r="5" fill="#e86892" stroke="#4d3058" stroke-width="2"/></symbol>
+<symbol id="egg" viewBox="0 0 64 64"><path fill="#ffc350" stroke="#4d3058" stroke-width="3" d="M53 39c0 11-8 17-21 17S11 50 11 39c0-13 11-31 21-31s21 18 21 31Z"/><path d="M15 38c12 5 24 5 34 0M24 22c1-2 3-3 5-4" stroke="#fff1a5" stroke-width="4" stroke-linecap="round" fill="none"/></symbol>
+<symbol id="map" viewBox="0 0 64 64"><path fill="#f9d183" stroke="#4d3058" stroke-width="3" stroke-linejoin="round" d="m7 16 16-5 18 7 16-4v32l-16 6-18-7L7 50z"/><path d="M23 12v32m18-25v32" stroke="#ad764a" stroke-width="2"/><path d="M15 32c10-15 11 7 27 0" stroke="#5d714c" stroke-width="3" stroke-dasharray="3 4" stroke-linecap="round" fill="none"/><path d="m45 25 7 8m0-8-7 8" stroke="#cf4b61" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="oasis" viewBox="0 0 64 64"><path d="M13 48c10-10 15-9 22-4s12 0 17-1c5 1 6 8 1 10-14 6-40 5-47 1-2-2 2-5 7-6Z" fill="#52b3c1" stroke="#4d3058" stroke-width="2.6"/><path d="M34 48c2-10 5-18 10-28" fill="none" stroke="#825844" stroke-width="5" stroke-linecap="round"/><path d="M44 21c-13-6-21 4-21 4s2-13 17-12c4-10 12-9 14-8l-6 10c10-1 11 5 11 12-4-5-9-6-15-6Z" fill="#83c97d" stroke="#4d3058" stroke-width="2.8" stroke-linejoin="round"/></symbol>
+<symbol id="book" viewBox="0 0 64 64"><path fill="#f9cd7a" stroke="#4d3058" stroke-width="3" stroke-linejoin="round" d="M32 17c-8-8-20-7-26-5v34c10-3 19 0 26 6 7-6 16-9 26-6V12c-6-2-18-3-26 5Z"/><path d="M32 18v33m-20-29c6-1 10 0 13 2m14 0c3-2 7-3 13-2M12 30c6-1 10 0 13 2m14 0c3-2 7-3 13-2" fill="none" stroke="#a86745" stroke-width="2.8" stroke-linecap="round"/></symbol>
+<symbol id="rocket" viewBox="0 0 64 64"><path fill="#e575a0" stroke="#4d3058" stroke-width="3" stroke-linejoin="round" d="m21 30-10 5-2 13 13-6m12 0-1 12 12-5 4-14"/><path fill="#fdf0bc" stroke="#4d3058" stroke-width="3" d="M19 37C24 17 36 8 54 8c2 16-6 28-25 37l-10-8Z"/><circle cx="40" cy="22" r="6" fill="#63c6db" stroke="#4d3058" stroke-width="2.5"/><path d="m17 45-7 9m4-12-4 4" stroke="#f49a42" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="moon" viewBox="0 0 64 64"><path fill="#ffe38a" stroke="#4d3058" stroke-width="3" d="M50 44C25 49 16 25 29 9 17 9 8 21 8 33c0 15 11 24 24 24 9 0 16-5 18-13Z"/><path d="m44 16 3 4 5 1-4 3-1 5-3-4-5-1 4-3z" fill="#e878aa"/><circle cx="54" cy="34" r="3" fill="#4bb6c9"/></symbol>
+<symbol id="feather" viewBox="0 0 64 64"><path d="M12 47C10 30 29 12 54 10c0 21-17 38-39 38" fill="#65c6d6" stroke="#4d3058" stroke-width="3" stroke-linejoin="round"/><path d="M9 55 45 20M30 34l10 1M21 43l10 1m9-19-1-7" stroke="#4d3058" stroke-width="2.7" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="back" viewBox="0 0 64 64"><rect x="11" y="11" width="42" height="42" rx="12" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="32" cy="32" r="8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="32" cy="32" r="3" fill="currentColor"/></symbol>
+</defs>
+</svg>
+<div class="shell">
+<header class="top">
+<a class="brand" href="/club.html" aria-label="BIKO CLUB">
+<svg width="31" height="31" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#f8c95d"/><path d="M7 18c4-8 12-6 13-2 2-4 9-6 13 2v6c-3 6-9 6-13 2-4 4-10 4-13-2Z" fill="#3859bc"/><circle cx="14" cy="20" r="2" fill="#fff9da"/><circle cx="26" cy="20" r="2" fill="#fff9da"/><path d="m20 22 5 3-5 3-5-3Z" fill="#f28d38"/></svg><span>BIKO CLUB</span></a>
+<nav aria-label="BIKO CLUB"><a href="/club.html" data-i="home">النادي</a><a href="/club-biko.html" data-i="room">غرفة بيكو</a><button type="button" class="lang" id="lang" lang="en">English</button></nav>
+</header>
+<section class="hero" aria-labelledby="title">
+<div><p class="kicker" data-i="kicker">جزيرة الألعاب</p><h1 id="title" data-i="title">العب مع بيكو</h1><p data-i="intro">لوّن بيكو كما تتخيّله، وابحث عن الصور المتطابقة في بطاقات المغامرة.</p></div>
+<svg class="heropic" viewBox="0 0 160 150" aria-hidden="true">
+<defs><linearGradient id="tile" x2="1" y2="1"><stop stop-color="#fff6c6"/><stop offset="1" stop-color="#f5bf58"/></linearGradient></defs>
+<g transform="rotate(14 123 72)"><rect x="85" y="24" width="60" height="92" rx="13" fill="#8f62b4" stroke="#e0b7f3" stroke-width="2"/><use href="#back" x="91" y="47" width="48" height="48" color="#ffe5a0"/></g>
+<g transform="rotate(-13 53 75)"><rect x="24" y="22" width="65" height="105" rx="14" fill="url(#tile)" stroke="#fff4ba" stroke-width="2"/><use href="#map" x="32" y="48" width="49" height="49"/></g>
+<circle cx="128" cy="126" r="8" fill="#ef95b8"/><circle cx="12" cy="105" r="5" fill="#8dc9df"/><circle cx="67" cy="9" r="4" fill="#ffe698"/></svg>
+</section>
+<main class="activity">
+<section class="pane" aria-labelledby="paint-title">
+<h2 id="paint-title" data-i="paint">مرسم بيكو</h2><p class="note" data-i="paintNote">اختر لونًا، ثم المس جزءًا من الرسمة. كل الألوان جميلة!</p>
+<div class="canvas">
+<svg id="painting" viewBox="0 0 440 358" role="group" aria-labelledby="paint-title" xmlns="http://www.w3.org/2000/svg">
+<ellipse cx="219" cy="323" rx="112" ry="14" fill="#ecd8ae"/>
+<g aria-hidden="true" fill="none" stroke="#e6c78a" stroke-width="2.5"><circle cx="78" cy="69" r="11"/><circle cx="363" cy="80" r="7"/><path d="M36 255c21-12 22-26 15-41m356 39c-17-10-19-25-13-37M50 239l-14-7m360 11 12-6M118 67l8 5m191-10-7 7"/></g>
+<path class="shape" data-piece="cape" d="M165 198c-19 33-38 62-46 104 26-14 47 3 61 1 24-4 36-11 60-3 19 7 41-6 79 1-11-48-28-76-48-103Z"/>
+<path class="shape" data-piece="leftFoot" d="M187 289v17c-8-6-17-4-17 3-11-3-17 4-12 11 3 4 10 4 15 3 5 5 13 4 18 0 10 3 18 1 18-8v-27Z"/>
+<path class="shape" data-piece="rightFoot" d="M232 289v27c0 8 8 10 18 7 5 4 12 5 18 0 5 1 12 1 14-3 5-7-1-14-12-11 0-7-9-9-17-3v-17Z"/>
+<path class="shape" data-piece="body" d="M167 215c-9 18-17 37-11 55 7 24 36 37 64 37s58-13 64-37c5-18-2-37-11-55Z"/>
+<path class="shape" data-piece="leftWing" d="M165 221c-17-2-29-14-44-25-10-8-27-12-26 2 1 9 9 17 14 22-11 0-12 8-3 15 8 6 14 7 20 8-6 4-4 10 4 12 13 4 27 1 38-6 7-5 10-23-3-28Z"/>
+<path class="shape" data-piece="rightWing" d="M275 221c17-2 29-14 44-25 10-8 27-12 26 2-1 9-9 17-14 22 11 0 12 8 3 15-8 6-14 7-20 8 6 4 4 10-4 12-13 4-27 1-38-6-7-5-10-23 3-28Z"/>
+<path class="shape" data-piece="scarf" d="M166 213c22 5 39 10 54 10s32-5 54-10c6 7 5 15-4 20-15 7-33 10-44 11 13 8 24 22 17 27-6 4-19-3-24-13-7 12-20 17-25 12-5-6 6-17 17-26-13-1-26-3-41-11-10-6-10-13-4-20Z"/>
+<path class="shape" data-piece="tuft" d="M211 71c-17-9-15-26 0-28 8-1 15 4 17 10 10-4 17 4 12 11-4 6-13 9-29 7Z"/>
+<path class="shape" data-piece="head" d="M134 162c0-52 35-96 86-96 49 0 86 44 86 96 0 46-33 67-86 67s-86-21-86-67Z"/>
+<path class="shape" data-piece="mask" d="M132 148c5-23 21-37 43-37 22 0 34 11 45 11s23-11 45-11c22 0 38 14 43 37 4 22-12 36-34 38-24 1-34-12-54-12s-30 13-54 12c-22-2-38-16-34-38Z"/>
+<ellipse cx="180" cy="153" rx="22" ry="25" fill="#fff9ee" stroke="#3d2948" stroke-width="3" pointer-events="none"/><ellipse cx="260" cy="153" rx="22" ry="25" fill="#fff9ee" stroke="#3d2948" stroke-width="3" pointer-events="none"/>
+<g pointer-events="none"><circle cx="183" cy="154" r="16" fill="#9d6534"/><circle cx="257" cy="154" r="16" fill="#9d6534"/><circle cx="184" cy="154" r="11" fill="#30253a"/><circle cx="256" cy="154" r="11" fill="#30253a"/><circle cx="179" cy="148" r="4.5" fill="#fffef4"/><circle cx="251" cy="148" r="4.5" fill="#fffef4"/></g>
+<path class="shape" data-piece="beak" d="M202 184c7-10 28-10 36 0-2 9-10 20-18 20s-16-11-18-20Z"/>
+<path class="line" d="M206 185c8 4 20 4 28 0M214 236c3 3 7 4 12 1"/>
+</svg>
+</div>
+<div class="palette" id="palette" role="group" aria-label="الألوان"></div>
+<div class="tools"><button class="btn gold" type="button" id="classic" data-i="classic">ألوان بيكو</button><button class="btn" type="button" id="undo" data-i="undo" disabled>تراجع</button><button class="btn" type="button" id="resetPaint" data-i="clear">صفحة بيضاء</button></div>
+<p id="paintStatus" class="announce" role="status" aria-live="polite"></p>
+</section>
+<section class="pane" aria-labelledby="match-title">
+<h2 id="match-title" data-i="match">بطاقات المغامرة</h2><p class="note" data-i="matchNote">اقلب بطاقتين لتجد صورتين متطابقتين. لا يوجد مؤقّت!</p>
+<div class="stats"><div class="stat"><span data-i="pairs">الأزواج:</span><strong id="pairs" dir="ltr">0/6</strong></div><div class="stat"><span data-i="tries">المحاولات:</span><strong id="tries">0</strong></div></div>
+<div class="board" id="board" role="group" aria-labelledby="match-title"></div>
+<button type="button" class="btn gold" id="newGame" data-i="newGame">لعبة جديدة</button>
+<p id="gameStatus" class="announce" role="status" aria-live="polite"></p>
+</section>
+<aside class="club-merch" data-club-placement="play" hidden></aside>
+</main>
+<footer class="end"><span data-i="end">هل تحب أن يريك بيكو المزيد؟</span> <a href="/club-biko.html" data-i="visit">زُر غرفة بيكو</a></footer>
+</div>
+<script>
+(() => {
+"use strict";
+const words={
+ ar:{doc:"العب مع بيكو | BIKO CLUB",home:"النادي",room:"غرفة بيكو",kicker:"جزيرة الألعاب",title:"العب مع بيكو",intro:"لوّن بيكو كما تتخيّله، وابحث عن الصور المتطابقة في بطاقات المغامرة.",paint:"مرسم بيكو",paintNote:"اختر لونًا، ثم المس جزءًا من الرسمة. كل الألوان جميلة!",classic:"ألوان بيكو",undo:"تراجع",clear:"صفحة بيضاء",match:"بطاقات المغامرة",matchNote:"اقلب بطاقتين لتجد صورتين متطابقتين. لا يوجد مؤقّت!",pairs:"الأزواج:",tries:"المحاولات:",newGame:"لعبة جديدة",end:"هل تحب أن يريك بيكو المزيد؟",visit:"زُر غرفة بيكو",palette:"الألوان",used:"اللون المختار:",painted:"لوّنت:",back:"بطاقة مقلوبة",shown:"بطاقة مفتوحة:",matched:"زوج مكتمل:",found:"أحسنت! وجدت زوجًا.",again:"صورتان مختلفتان. جرّب بطاقتين أخريين.",win:"أحسنت! وجدت جميع الأزواج!",classicDone:"هكذا تبدو ألوان بيكو في مغامراته.",clearDone:"صفحة جديدة جاهزة للتلوين.",undoDone:"تراجعت عن آخر تغيير.",newReady:"لعبة جديدة جاهزة.",cardNumber:"بطاقة"},
+ en:{doc:"Play with Biko | BIKO CLUB",home:"Club home",room:"Biko’s room",kicker:"Game island",title:"Play with Biko",intro:"Give Biko your favorite colors and find matching pictures in the adventure cards.",paint:"Biko’s coloring studio",paintNote:"Pick a color, then tap any part of the picture. Every color looks good!",classic:"Biko’s colors",undo:"Undo",clear:"Blank page",match:"Adventure cards",matchNote:"Turn over two cards and look for matching pictures. There’s no timer!",pairs:"Pairs:",tries:"Tries:",newGame:"New game",end:"Want to spend more time with Biko?",visit:"Visit Biko’s room",palette:"Colors",used:"Selected color:",painted:"Colored:",back:"Face-down card",shown:"Revealed card:",matched:"Matched card:",found:"Nice work! You found a pair.",again:"Different pictures. Try two more cards.",win:"Well done! You found all the pairs!",classicDone:"These are Biko’s colors in his adventures.",clearDone:"A fresh page to color.",undoDone:"Last change undone.",newReady:"A new game is ready.",cardNumber:"Card"}
+};
+const colors=[
+ {c:"#ffd357",ar:"أصفر",en:"Yellow"},{c:"#3862d5",ar:"أزرق",en:"Blue",tick:"#fff"},{c:"#e54769",ar:"أحمر",en:"Red",tick:"#fff"},
+ {c:"#ae83df",ar:"بنفسجي",en:"Purple"},{c:"#64cda6",ar:"أخضر",en:"Green"},{c:"#ff9b50",ar:"برتقالي",en:"Orange"},{c:"#f8a8d7",ar:"وردي",en:"Pink"},{c:"#fff9e7",ar:"ممحاة",en:"Eraser"}
+];
+const art={
+ cape:{ar:"العباءة",en:"Cape",c:"#d93358"}, leftFoot:{ar:"القدم اليسرى",en:"Left foot",c:"#ffac4c"},rightFoot:{ar:"القدم اليمنى",en:"Right foot",c:"#ffac4c"},body:{ar:"الجسم",en:"Body",c:"#ffd26c"},leftWing:{ar:"الجناح الأيسر",en:"Left wing",c:"#ffdf79"},rightWing:{ar:"الجناح الأيمن",en:"Right wing",c:"#ffdf79"},scarf:{ar:"الوشاح",en:"Scarf",c:"#e94b67"},tuft:{ar:"ريش الرأس",en:"Tuft",c:"#ffd357"},head:{ar:"الرأس",en:"Head",c:"#ffdc69"},mask:{ar:"القناع",en:"Mask",c:"#3862d5"},beak:{ar:"المنقار",en:"Beak",c:"#ffa956"}
+};
+const symbols=[
+ {id:"crown",ar:"تاج",en:"Crown"},{id:"egg",ar:"بيضة ذهبية",en:"Golden egg"},{id:"map",ar:"خريطة",en:"Map"},
+ {id:"oasis",ar:"واحة",en:"Oasis"},{id:"book",ar:"كتاب",en:"Book"},{id:"rocket",ar:"صاروخ",en:"Rocket"},
+ {id:"moon",ar:"هلال",en:"Crescent moon"},{id:"feather",ar:"ريشة",en:"Feather"}
+];
+const $=id=>document.getElementById(id), text=k=>words[lang][k], query=new URLSearchParams(location.search);
+let lang=query.get("lang")==="en"?"en":"ar", paint={}, active=0, undo=[], paintMessage=null, gameMessage=null;
+let cards=[],open=[],pairs=0,tries=0,waitId=0;
+const swatches=[],shapes=[...document.querySelectorAll("[data-piece]")];
+for(const [i,col] of colors.entries()){
+ const b=document.createElement("button");b.type="button";b.className="swatch";b.style.setProperty("--swatch",col.c);
+ if(col.tick)b.style.setProperty("--tick",col.tick);
+ b.addEventListener("click",()=>{active=i;paintMessage=["used",()=>colors[i][lang]];showSwatches();status();});
+ $("palette").append(b);swatches.push(b);
+}
+function showSwatches(){
+ for(const [i,b] of swatches.entries()){b.title=colors[i][lang];b.setAttribute("aria-label",colors[i][lang]);b.setAttribute("aria-pressed",String(i===active));}
+}
+function setPaint(next,key,detail){
+ if(Object.keys(art).some(k=>(paint[k]||colors.at(-1).c)!==(next[k]||colors.at(-1).c))){
+  undo.push({...paint});paint=next;
+ }
+ paintMessage=[key,detail];showPaint();
+}
+for(const el of shapes){
+ const k=el.dataset.piece;el.setAttribute("role","button");el.setAttribute("tabindex","0");
+ const apply=()=>setPaint({...paint,[k]:colors[active].c},"painted",()=>art[k][lang]);
+ el.addEventListener("click",apply);
+ el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();apply();}});
+}
+function showPaint(){
+ for(const el of shapes){el.style.fill=paint[el.dataset.piece]||colors.at(-1).c;el.setAttribute("aria-label",art[el.dataset.piece][lang]);}
+ $("undo").disabled=!undo.length;
+ status();
+}
+$("classic").addEventListener("click",()=>setPaint(Object.fromEntries(Object.entries(art).map(([k,v])=>[k,v.c])),"classicDone"));
+$("resetPaint").addEventListener("click",()=>setPaint({},"clearDone"));
+$("undo").addEventListener("click",()=>{if(!undo.length)return;paint=undo.pop();paintMessage=["undoDone"];showPaint();});
+function status(){
+ $("paintStatus").textContent=paintMessage?(text(paintMessage[0])+(paintMessage[1]?" "+paintMessage[1]():"")):"";
+ $("gameStatus").textContent=gameMessage?text(gameMessage):"";
+}
+function shuffle(a){const v=[...a];for(let i=v.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[v[i],v[j]]=[v[j],v[i]];}return v;}
+function showBoard(){
+ const children=$("board").children, locked=open.length===2;
+ for(const [i,card] of cards.entries()){
+  const b=children[i], s=card.state, symbol=card.symbol;
+  const icon=s==="back"?"back":symbol.id;
+  b.dataset.state=s;
+  b.setAttribute("aria-disabled",String(locked||s!=="back"));
+  b.setAttribute("aria-label",(s==="back"?text("back"):text(s==="match"?"matched":"shown")+" "+symbol[lang])+" · "+text("cardNumber")+" "+(i+1));
+  const use=b.querySelector("use");use.setAttribute("href","#"+icon);
+  b.querySelector("svg").classList.toggle("back",s==="back");
+ }
+ $("pairs").textContent=pairs+"/6";
+ $("tries").textContent=new Intl.NumberFormat(lang).format(tries);
+ status();
+}
+function flip(i){
+ if(open.length>=2||cards[i].state!=="back")return;
+ cards[i].state="open";open.push(i);
+ gameMessage=null;
+ if(open.length===2){
+  tries++;
+  const [a,b]=open;
+  if(cards[a].symbol.id===cards[b].symbol.id){
+   cards[a].state=cards[b].state="match";open=[];pairs++;gameMessage=pairs===6?"win":"found";
+  }else{
+   gameMessage="again";waitId=setTimeout(()=>{cards[a].state=cards[b].state="back";open=[];waitId=0;showBoard();},950);
+  }
+ }
+ showBoard();
+}
+function start(announce=false){
+ if(waitId)clearTimeout(waitId);waitId=0;pairs=0;tries=0;open=[];
+ const selected=shuffle(symbols).slice(0,6);cards=shuffle([...selected,...selected]).map(symbol=>({symbol,state:"back"}));
+ $("board").replaceChildren();
+ for(let i=0;i<cards.length;i++){
+  const b=document.createElement("button");b.type="button";b.className="card";
+  b.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true"><use href="#back"></use></svg>';
+  b.addEventListener("click",()=>flip(i));$("board").append(b);
+ }
+ gameMessage=announce?"newReady":null;showBoard();
+}
+$("newGame").addEventListener("click",()=>start(true));
+function localize(){
+ document.documentElement.lang=lang;
+ document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+ document.title=text("doc");
+ for(const el of document.querySelectorAll("[data-i]"))el.textContent=text(el.dataset.i);
+ $("lang").textContent=lang==="ar"?"English":"العربية";
+ $("lang").lang=lang==="ar"?"en":"ar";
+ $("palette").setAttribute("aria-label",text("palette"));
+ for(const link of document.querySelectorAll('a[href^="/club"]')){
+  const p=link.getAttribute("href").split("?")[0];
+  link.setAttribute("href",p+(lang==="en"?"?lang=en":""));
+ }
+ showSwatches();showPaint();showBoard();
+}
+$("lang").addEventListener("click",()=>{
+ lang=lang==="ar"?"en":"ar";
+ const u=new URL(location.href);
+ if(lang==="en")u.searchParams.set("lang","en");else u.searchParams.delete("lang");
+ try{history.replaceState(null,"",u);}catch{}
+ localize();
+});
+start();localize();
+})();
+</script>
+</body>
+</html>
