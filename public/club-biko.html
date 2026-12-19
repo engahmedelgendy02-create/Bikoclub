@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111949">
-<title>BIKO CLUB | صفحة بيكو</title><link rel="icon" href="/biko/front.webp"><link rel="stylesheet" href="/club-media/club.css"><script defer src="/club-media/club.js"></script>
+<title>BIKO CLUB | صفحة بيكو</title><link rel="icon" href="/biko/front.webp"><link rel="stylesheet" href="/club-media/club.css"><script defer src="/club-media/club.js"></script><script defer type="module" src="/club-media/club-stage.js"></script>
 </head><body data-page="biko">
 <a class="skip" href="#main" data-ar="انتقل للمحتوى" data-en="Skip to content">انتقل للمحتوى</a>
 <header class="top"><nav class="nav" aria-label="BIKO CLUB">
@@ -14,9 +14,18 @@
 <div class="room-grid">
 <div class="room-art">
 <svg viewBox="950 611 421 407" preserveAspectRatio="xMidYMid slice" role="img" aria-label="بيكو في بيت الشجرة"><image href="/club-media/world-sheet.webp" width="1536" height="1024"/></svg>
+<div class="stage-view" id="room-webgl" role="img" aria-label="مجسّم بيكو" hidden></div>
 <div class="room-tag"><i aria-hidden="true"></i><span data-ar="غرفة بيكو · بيت الشجرة" data-en="BIKO’S ROOM · TREEHOUSE">غرفة بيكو · بيت الشجرة</span></div>
 <video id="move-video" hidden playsinline muted preload="none"></video>
 <button id="close-move" class="close-move small" type="button" hidden data-ar="رجوع للغرفة" data-en="Back to the room">رجوع للغرفة</button>
+<div id="room-stage-controls" class="stage-controls" aria-label="أوضاع العرض">
+ <button id="show-3d" class="stage-button" type="button" aria-pressed="false"><span aria-hidden="true">◎</span> <span data-ar="بيكو 3D" data-en="Biko 3D">بيكو 3D</span></button>
+ <button id="open-portal" class="stage-button" type="button"><span aria-hidden="true">◇</span> <span data-ar="وضع الهرم" data-en="Magic Portal">وضع الهرم</span></button>
+ <button id="room-intro-fallback" class="stage-button" type="button" hidden data-ar="شاهد التعريف" data-en="Watch the intro">شاهد التعريف</button>
+ <button id="turn-left" class="stage-button stage-turn" type="button" hidden aria-label="Left / لليسار">↶</button>
+ <button id="turn-right" class="stage-button stage-turn" type="button" hidden aria-label="Right / لليمين">↷</button>
+</div>
+<p id="room-3d-status" class="stage-status" role="status"></p>
 </div>
 <div class="room-copy">
  <p class="overline" data-ar="مرشدك في النادي" data-en="YOUR CLUB GUIDE">مرشدك في النادي</p>
@@ -40,4 +49,22 @@
 </main>
 <footer class="footer"><span dir="ltr">BIKO CLUB</span><small data-ar="ردود وحكايات مختارة مسبقًا · لا ميكروفون في الصفحة" data-en="Curated stories and replies · no microphone on this page">ردود وحكايات مختارة مسبقًا · لا ميكروفون في الصفحة</small></footer>
 <dialog id="parents" aria-labelledby="parents-title"><button type="button" class="close" data-close aria-label="Close">×</button><h2 id="parents-title" data-ar="عن التجربة للأهل" data-en="About this preview">عن التجربة للأهل</h2><p data-ar="بيكو مرشد بأزرار وردود جاهزة، مش شات مفتوح. الصوت يبدأ بالضغط، ومفيش حساب طفل أو ميكروفون أو رفع تسجيلات في الصفحة دي." data-en="Biko is a guide with curated controls, not an open chat. Audio starts after a tap. There is no child account, microphone, or voice upload on this page.">بيكو مرشد بأزرار وردود جاهزة، مش شات مفتوح. الصوت يبدأ بالضغط، ومفيش حساب طفل أو ميكروفون أو رفع تسجيلات في الصفحة دي.</p><p class="credits">Motion adapted for the Meshy-generated Biko character. Arabic voice demo: <a href="https://www.clartts.com/" rel="noopener">ClArTTS</a> (CC BY 4.0), generated locally with Piper.</p></dialog>
+<dialog id="portal-dialog" class="portal-dialog" aria-labelledby="portal-title">
+<div class="portal-shell">
+ <div class="portal-top"><div><p class="overline" dir="ltr">MAGIC PORTAL</p><h2 id="portal-title" data-ar="وضع الهرم" data-en="Pyramid mode">وضع الهرم</h2></div><button id="portal-close" type="button" class="stage-button" data-ar="رجوع" data-en="Back">رجوع</button></div>
+ <div class="portal-display" id="portal-display">
+  <div class="portal-webgl" id="portal-webgl" hidden></div>
+  <video id="portal-video" class="portal-video" hidden playsinline preload="none" aria-label="Biko prerecorded pyramid preview"></video>
+  <div class="portal-four" id="portal-still" aria-hidden="true">
+   <img class="p0" src="/biko/front.webp" alt="" loading="lazy"><img class="p1" src="/biko/right.webp" alt="" loading="lazy"><img class="p2" src="/biko/back.webp" alt="" loading="lazy"><img class="p3" src="/biko/left.webp" alt="" loading="lazy">
+  </div>
+ </div>
+ <div class="portal-bottom"><p id="portal-feedback" class="portal-feedback" role="status"></p>
+ <div class="portal-controls">
+  <button type="button" class="stage-button" id="portal-speak" data-ar="اسمع بيكو" data-en="Hear Biko">اسمع بيكو</button>
+  <button type="button" class="stage-button" id="portal-full" data-ar="ملء الشاشة" data-en="Full screen">ملء الشاشة</button>
+  <label><span data-ar="الحجم" data-en="Size">الحجم</span> <input id="portal-size" type="range" min="68" max="108" value="93" aria-label="Display size / حجم العرض"></label>
+ </div>
+ <p class="portal-note" data-ar="حط الهرم الشفاف في وسط الشاشة مع إضاءة خافتة. ده انعكاس رباعي، مش هولوجرام حر في الهوا." data-en="Center the clear pyramid on the phone screen in a dim room. This is a four-way reflection, not a free-air hologram.">حط الهرم الشفاف في وسط الشاشة مع إضاءة خافتة. ده انعكاس رباعي، مش هولوجرام حر في الهوا.</p></div>
+</div></dialog>
 </body></html>

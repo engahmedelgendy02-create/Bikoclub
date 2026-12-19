@@ -23,3 +23,30 @@ dialog{width:min(520px,calc(100% - 30px));background:#2c2050;border:1px solid #a
 @media(max-width:345px){.brand{width:57px}.nav-links a,.small{font-size:.68rem;padding:.28rem .32rem}.choice{font-size:.78rem}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important;transform:none!important}}
 .brand svg{border-radius:12px}
+
+/* The scene remains static until the viewer explicitly requests 3D. */
+.stage-view{position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse at 50% 53%,#664c9b 0,#2e2661 49%,#1e1c43 81%);touch-action:pan-y}
+.stage-gl{display:block;width:100%;height:100%;touch-action:pan-y}
+.room-tag{z-index:2}.room-art video:not([hidden]){z-index:4}.room-art video[hidden]{display:none!important}
+.close-move{z-index:5}.stage-controls{position:absolute;display:flex;flex-wrap:wrap;gap:6px;inset-inline:12px;bottom:12px;z-index:3;align-items:center}
+.stage-button{min-height:39px;display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:#211b45ed;color:#ffefe0;border:1px solid #e2c1f083;box-shadow:0 3px 8px #100e254b;font-size:.83rem;font-weight:770;white-space:nowrap}
+.stage-button > span:first-child{color:#ffd778}
+.stage-button[aria-pressed=true]{background:#ffdc82;color:#3d2742;border-color:#fff4c8}.stage-button[aria-pressed=true]>span:first-child{color:#613863}
+.stage-turn{width:39px;justify-content:center;padding:4px}
+.stage-status{position:absolute;bottom:55px;inset-inline:12px;z-index:3;font-weight:750;color:#fff4d5;font-size:.78rem;text-shadow:0 1px 3px #0c0614;margin:0;pointer-events:none}
+.stage-status:not(:empty){background:#1c1936dd;width:fit-content;max-width:calc(100% - 24px);padding:3px 8px;border-radius:7px}
+#portal-dialog{padding:0;max-width:none;max-height:none;width:100%;height:100%;margin:0;background:#000;color:#fff;border:0;border-radius:0;inset:0;box-shadow:none;overscroll-behavior:contain}
+.portal-shell{min-height:100%;display:grid;justify-items:center;align-content:start;gap:7px;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));}
+.portal-top{width:min(100%,680px);display:flex;justify-content:space-between;align-items:center;gap:10px}.portal-top h2{font-size:1.05rem;margin:0;line-height:1.15}.portal-top .overline{font-size:.61rem}
+.portal-display{width:min(93vw,63dvh,640px);aspect-ratio:1;position:relative;isolation:isolate;background:#000;margin:4px auto 0}
+.portal-webgl,.portal-four{position:absolute;inset:0;background:#000}.portal-four img{position:absolute;width:25.5%;height:25.5%;object-fit:contain;transform-origin:center;left:50%;top:50%}
+.portal-four .p0{transform:translate(-50%,-50%);top:76.5%}.portal-four .p1{transform:translate(-50%,-50%) rotate(-90deg);left:76.5%}.portal-four .p2{transform:translate(-50%,-50%) rotate(180deg);top:23.5%}.portal-four .p3{transform:translate(-50%,-50%) rotate(90deg);left:23.5%}
+.portal-feedback,.portal-note{font-size:.78rem;text-align:center;margin:0;color:#ded6e6;max-width:560px;min-height:1.4em}.portal-note{color:#a9a5b5}.portal-controls{display:flex;justify-content:center;align-items:center;gap:7px;flex-wrap:wrap}.portal-controls label{display:inline-flex;align-items:center;gap:6px;color:#ddd4e8;font-size:.75rem}.portal-controls input{width:80px;accent-color:#f6cb70}
+.portal-shell:fullscreen{background:#000}.portal-shell:fullscreen .portal-display{width:min(93vw,66vh,680px)}
+@media(max-height:550px) and (orientation:landscape){.portal-display{width:min(61vw,59dvh)}.portal-shell{gap:2px}.portal-feedback,.portal-note{font-size:.69rem}}
+.portal-shell{position:relative}
+.portal-display{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);margin:0}
+.portal-bottom{position:absolute;inset-inline:8px;bottom:max(8px,env(safe-area-inset-bottom));display:grid;justify-items:center;gap:4px}
+@media(max-height:550px) and (orientation:landscape){.portal-display{width:min(55vw,58dvh)}.portal-bottom .portal-note{display:none}.portal-bottom{gap:2px}}
+.portal-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.portal-display{overflow:hidden}
