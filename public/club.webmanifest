@@ -1,0 +1,16 @@
+{
+ "id": "/club.html",
+ "name": "BIKO CLUB",
+ "short_name": "BIKO CLUB",
+ "description": "BIKO CLUB — stories, games and videos",
+ "start_url": "/club.html",
+ "scope": "/",
+ "display": "standalone",
+ "background_color": "#1c2358",
+ "theme_color": "#1c2358",
+ "icons": [
+  {"src":"/pwa-icon/192","sizes":"192x192","type":"image/png","purpose":"any"},
+  {"src":"/pwa-icon/512","sizes":"512x512","type":"image/png","purpose":"any"},
+  {"src":"/pwa-icon/512","sizes":"512x512","type":"image/png","purpose":"maskable"}
+ ]
+}
