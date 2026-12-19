@@ -27,3 +27,31 @@ for(let i=0;i<3;i++)for(const route of ['short','long']){
 }
 const override=create();setPlan(override,[-1,null,null,null,null,null]);while(override.z<50)tick(override,.05);assert.equal(override.target,-1);lane(override,1);while(override.z<65)tick(override,.05);assert.equal(override.keys,0);console.log('Manual override changes key outcome PASS');
 assert.throws(()=>setPlan(create(),[9,null,null,null,null,null]));
+
+import {interact} from '../castle-engine.mjs';
+import {bellReady,decoyReady,bridgeReady,selectActor,roomMove,hintFor,ending,weather} from '../castle-interactions.mjs';
+for(const profile of ['junior','explorer','adventurer','master'])for(let i=0;i<3;i++)for(const route of ['short','long']){
+ const s=create(i,profile==='junior'?'explore':'normal',profile),c=s.c;
+ setPlan(s,[c.keys[0],1,-1,route==='short'?-1:1,c.keys[1],c.keys[2]]);
+ let waited=false,decoyed=false;
+ for(let n=0;n<8000&&s.status==='playing';n++){
+  if(route==='short'&&bellReady(s)){assert.equal(hintFor(s),'helpBell');assert(interact(s,'bell'));assert(!interact(s,'bell'))}
+  if(decoyReady(s)){assert(interact(s,'decoy'));decoyed=true}
+  if(s.bridge?.waiting){waited=true;if(bridgeReady(s))assert(interact(s,'bridge'))}
+  for(const o of s.objects)if(o.kind==='log'&&!o.done&&Math.abs(s.x-o.l)<.65&&o.z-s.z<10&&o.z-s.z>4)jump(s);
+  tick(s,.025)
+ }
+ assert.equal(s.route,route);assert(s.bridge.crossed);assert(waited);assert(s.keys>=2);
+ if(s.rules.guard&&i>=1)assert(decoyed);
+ if(i===2){
+  assert.equal(s.status,'rescue');if(s.room){
+   selectActor(s,'biko');roomMove(s,1);roomMove(s,1);assert(!interact(s,'room'));assert.equal(s.notice,'leverFirst');
+   selectActor(s,'biki');assert(!interact(s,'room'));roomMove(s,1);roomMove(s,1);assert(interact(s,'room'));assert(!roomMove(s,-1));
+   selectActor(s,'biko');assert(interact(s,'room'));
+  }else {rescueAction(s,'biki');rescueAction(s,'biko')}
+ }
+ assert.equal(s.status,'won');console.log('Interactive',profile,i+1,route,'PASS');
+}
+const env=create(2,'normal','master');env.route='long';env.merge=env.c.fork+env.c.long;env.z=env.c.fork+50;assert(weather(env,1).rain);assert.notEqual(weather(env,1).wind,0);
+assert.equal(ending(['short','short','short']),'endingHidden');assert.equal(ending(['long','long','long']),'endingSafe');assert.equal(ending(['short','long','long']),'endingMixed');
+console.log('Weather and three campaign outcomes PASS');

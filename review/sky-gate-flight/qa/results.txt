@@ -25,3 +25,28 @@ Drawn route 2 long PASS; actual lanes, keys and route
 Drawn route 3 short PASS; actual lanes, keys and route
 Drawn route 3 long PASS; actual lanes, keys and route
 Manual override changes key outcome PASS
+Interactive junior 1 short PASS
+Interactive junior 1 long PASS
+Interactive junior 2 short PASS
+Interactive junior 2 long PASS
+Interactive junior 3 short PASS
+Interactive junior 3 long PASS
+Interactive explorer 1 short PASS
+Interactive explorer 1 long PASS
+Interactive explorer 2 short PASS
+Interactive explorer 2 long PASS
+Interactive explorer 3 short PASS
+Interactive explorer 3 long PASS
+Interactive adventurer 1 short PASS
+Interactive adventurer 1 long PASS
+Interactive adventurer 2 short PASS
+Interactive adventurer 2 long PASS
+Interactive adventurer 3 short PASS
+Interactive adventurer 3 long PASS
+Interactive master 1 short PASS
+Interactive master 1 long PASS
+Interactive master 2 short PASS
+Interactive master 2 long PASS
+Interactive master 3 short PASS
+Interactive master 3 long PASS
+Weather and three campaign outcomes PASS
