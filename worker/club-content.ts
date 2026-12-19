@@ -1,9 +1,16 @@
 type Entry = Record<string, string|number|boolean|string[]>;
 type ClubState = Record<string, Entry[]>;
 const shops = ["room","stories","play","watch"] as const;
+const arcadeSeed=[
+ ['maze','متاهة الكنز','Treasure Maze'],['space','رحلة بين النجوم','Star Flight'],
+ ['slide','رتّب القطع','Tile Shuffle'],['sequence','تسلسل الألوان','Color Echo'],
+ ['tic','ثلاث نجوم','Three in a Row'],['paint','مرسم بيكو','Biko’s Studio'],['memory','بطاقات المغامرة','Adventure Cards']
+].map(([id,titleAr,titleEn])=>({id,titleAr,titleEn,descriptionAr:'',descriptionEn:'',visible:true}));
+const arcadeIds=new Set(arcadeSeed.map(x=>x.id));
 const STORY = /^[a-z0-9][a-z0-9_-]{0,47}$/i;
 const owner = "engahmedelgendy02@gmail.com";
 const kinds: Record<string,readonly string[]> = {
+ arcade:['titleAr','titleEn','descriptionAr','descriptionEn','visible'],
  replies:['qAr','qEn','aAr','aEn','audioAr','audioEn'],
  products:['nameAr','nameEn','descriptionAr','descriptionEn','url','imageUrl','contextId','placements'],
  videos:['titleAr','titleEn','url','posterUrl','productId'],
@@ -13,6 +20,7 @@ const kinds: Record<string,readonly string[]> = {
  storyOverrides:['storyId','page','textAr','textEn','imageUrl'],
 };
 const defaults: ClubState={
+ arcade:arcadeSeed,
  replies:[],
  products:[],videos:[],plans:[],promos:[],storyOverrides:[],
  stories:[
@@ -40,6 +48,7 @@ export function normalize(input:unknown, fallback=false):ClubState {
   const used=new Set<string>();
   result[group]=rows.map((src)=>{
    if(!record(src)||typeof src.id!=='string'||!STORY.test(src.id)||used.has(src.id))throw Error(group+' contains an invalid or duplicate ID.');
+   if(group==='arcade'&&!arcadeIds.has(src.id))throw Error('Unknown built-in game.');
    used.add(src.id);const item:Entry={id:src.id};
    for(const key of fields){
     const v=src[key];
@@ -57,6 +66,7 @@ export function normalize(input:unknown, fallback=false):ClubState {
    }
    return item;
   })
+  if(group==='arcade')result[group].push(...arcadeSeed.filter(x=>!used.has(x.id)));
  }
  return result;
 }

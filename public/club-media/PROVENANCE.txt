@@ -5,3 +5,5 @@ English speech: LJ Speech https://keithito.com/LJ-Speech-Dataset/ (public domain
 2026-12-19: Character source from Ahmed Elgendy's Meshy model; one refined local 3D variant with a mobile-sized GLB, no Meshy credit use. Live geometry uses local audio envelopes and actual synthesized phoneme timing for the guide and five new scripted gestures.
 Guide and new gestures: ClArTTS (CC BY 4.0) and LJSpeech (public domain) synthesized via Piper and normalized locally. Intro recording is provided separately for browsers without 3D.
 Illustrated books use selected images provided by Ahmed from the two episode boards. The site does not host the raw boards.
+
+Episode one English samples from Ahmed’s supplied Black-Sounds cut: 22.52–23.49s and 35.72–37.90s, mixed audio with possible soundtrack, no voice cloning.

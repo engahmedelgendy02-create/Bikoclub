@@ -11,7 +11,7 @@
 <div class="watch-screen"><h2 id="club-screen-title" aria-live="polite"></h2><video playsinline controls preload="none" id="club-screen" hidden></video></div>
 <section class="club-merch" id="watch-next" hidden aria-labelledby="watch-next-title">
 <h2 id="watch-next-title" data-ar="اختَر طريقك" data-en="Choose what happens next">اختَر طريقك</h2>
-<div class="club-merch-links"><a class="small" href="/club-stories.html?book=oasis" data-ar="اتبع خريطة الواحة" data-en="Follow the oasis map">اتبع خريطة الواحة</a><a class="small" href="/club-play.html" data-ar="افتح بطاقات المغامرة" data-en="Open the adventure cards">افتح بطاقات المغامرة</a></div>
+<div class="club-merch-links"><a class="small" href="/club-stories.html?book=oasis" data-ar="اتبع خريطة الواحة" data-en="Follow the oasis map">اتبع خريطة الواحة</a><a class="small" href="/club-arcade.html" data-ar="افتح بطاقات المغامرة" data-en="Open the adventure cards">افتح بطاقات المغامرة</a></div>
 </section>
 <aside class="club-merch" data-club-placement="watch" hidden></aside>
 </main>
@@ -22,5 +22,5 @@
  document.getElementById('club-screen').addEventListener('ended',()=>{document.getElementById('watch-next').hidden=false;});
  document.getElementById('club-screen').addEventListener('play',()=>{document.getElementById('watch-next').hidden=true;});
  b.addEventListener('click',()=>{lang=lang==='en'?'ar':'en';try{localStorage.setItem('biko-club-language',lang)}catch{}adapt();});adapt();
-</script><nav id="club-pocket-nav" class="pocket-nav" aria-label="تنقّل سريع في النادي"><a href="/club.html"><span class="pocket-icon" aria-hidden="true">⌂</span><span class="pocket-label">النادي</span></a><a href="/club-biko.html"><span class="pocket-icon" aria-hidden="true">◉</span><span class="pocket-label">بيكو</span></a><a href="/club-stories.html"><span class="pocket-icon" aria-hidden="true">▤</span><span class="pocket-label">حكايات</span></a><a href="/club-play.html"><span class="pocket-icon" aria-hidden="true">◇</span><span class="pocket-label">العب</span></a></nav>
+</script><nav id="club-pocket-nav" class="pocket-nav" aria-label="تنقّل سريع في النادي"><a href="/club.html"><span class="pocket-icon" aria-hidden="true">⌂</span><span class="pocket-label">النادي</span></a><a href="/club-biko.html"><span class="pocket-icon" aria-hidden="true">◉</span><span class="pocket-label">بيكو</span></a><a href="/club-stories.html"><span class="pocket-icon" aria-hidden="true">▤</span><span class="pocket-label">حكايات</span></a><a href="/club-arcade.html"><span class="pocket-icon" aria-hidden="true">◇</span><span class="pocket-label">العب</span></a></nav>
 </body></html>

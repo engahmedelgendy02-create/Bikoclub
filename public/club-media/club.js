@@ -42,14 +42,14 @@ $('#local-welcome')?.addEventListener('click',()=>{
 });
 function stopAudio(){if(!audio)return;voiceJob++;window.speechSynthesis?.cancel();audio.pause();$("#audio-state").textContent="";}
 function closeMove(){if(!v)return;v.pause();v.hidden=true;vclose.hidden=true;}
-function speak(key){
- if(!audio)return;const lang=tr("ar","en"),job=++voiceJob;
+function speak(key,forceLanguage){
+ if(!audio)return;const lang=forceLanguage||tr("ar","en"),job=++voiceJob;
  audio.pause();audio.src="/club-media/biko-"+key+"-"+lang+".mp3";
  audio.play().then(()=>{if(job!==voiceJob)return;$("#audio-state").textContent=tr("استمع إلى بيكو…","Biko is speaking…");}).catch(()=>{if(job!==voiceJob)return;$("#audio-state").textContent=tr("الصوت غير متاح الآن. النص ظاهر فوق.","Audio is unavailable right now. The words are above.");});
 }
 audio?.addEventListener("ended",()=>$("#audio-state").textContent="");
 document.addEventListener("visibilitychange",()=>{if(document.hidden){stopAudio();closeMove();}});
-vclose?.addEventListener("click",()=>{closeMove();$('[data-act="dance"]').focus();});
+vclose?.addEventListener("click",()=>{closeMove();$("#show-3d")?.focus({preventScroll:true});});
 v?.addEventListener("ended",closeMove);
 v?.addEventListener("error",()=>{closeMove();say("تعذّر تشغيل الحركة. جرّب الحكاية أو اللعبة.","That move couldn’t play. Try the story or game.");});
 const story=[
@@ -110,10 +110,16 @@ function act(k){
  if(k==="dance"){
   say("هيّا نرقص!","Let’s dance!");v.src="/club-media/biko-dance.mp4";v.hidden=false;vclose.hidden=false;v.controls=false;
   v.play().catch(()=>{v.controls=true;});
-  if(matchMedia("(max-width:650px)").matches)v.scrollIntoView({block:"center"});
+
  }
 }
 $$("[data-act]").forEach(b=>b.addEventListener("click",()=>act(b.dataset.act)));
+$$('[data-film-voice]').forEach(b=>b.addEventListener('click',()=>{
+ const clip=b.dataset.filmVoice;
+ const text=clip==='ready'?['نحن مستعدّون! (الصوت بالإنجليزية)','We’re ready!']:['لنبحر على الفور! (الصوت بالإنجليزية)','Let’s set sail right away!'];
+ stopAudio();closeMove();say(...text);speak('film-'+clip,'en');
+ document.dispatchEvent(new CustomEvent('biko-gesture',{detail:clip==='ready'?'ready':'point'}));
+}));
 const gestureLines={
  wave:["أهلًا بك في نادي بيكو!","Welcome to Biko Club!"],
  bow:["شكرًا على زيارتك!","Thank you for visiting!"],
@@ -122,8 +128,10 @@ const gestureLines={
  ready:["أنا بيكو! هيّا إلى المغامرة!","I’m Biko! It’s adventure time!"]
 };
 $$("[data-gesture]").forEach(b=>b.addEventListener("click",()=>{
- const key=b.dataset.gesture, line=gestureLines[key];if(!line)return;
- stopAudio();closeMove();say(...line);speak(key);
+ const key=b.dataset.gesture, line=gestureLines[key];
+ stopAudio();closeMove();
+ if(key==='ready'&&!ar){say('نحن مستعدّون!','We’re ready!');speak('film-ready','en');}
+ else if(line){say(...line);speak(key);}
  document.dispatchEvent(new CustomEvent('biko-gesture',{detail:key}));
 }));
 

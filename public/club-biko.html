@@ -6,6 +6,7 @@
 <link rel="stylesheet" href="/club-media/club-brand.css">
 <link rel="stylesheet" href="/club-media/club-mobile.css"><script src="/club-media/club-mobile.js" defer></script>
 <link rel="stylesheet" href="/club-scene/scene.css">
+<link rel="stylesheet" href="/club-media/room-control.css">
 </head><body data-page="biko">
 <a class="skip" href="#main" data-ar="انتقل للمحتوى" data-en="Skip to content">انتقل للمحتوى</a>
 <header class="top"><nav class="nav" aria-label="BIKO CLUB">
@@ -16,7 +17,7 @@
 <main id="main" class="main room treehouse-world">
 <a class="back" href="/club.html" data-ar="‹ رجوع لخريطة النادي" data-en="‹ Back to the club map">‹ رجوع لخريطة النادي</a>
 <div class="room-grid">
-<div class="room-art">
+<div class="room-stage-column" id="room-stage-column"><div class="room-art">
 <img class="treehouse-backdrop" src="/club-scene/treehouse-active.webp" width="980" height="1012" alt="بيت شجرة بيكو">
 <img class="treehouse-poster" src="/biko/front.webp" alt="" width="512" height="512">
 <div class="stage-view" id="room-webgl" role="img" aria-label="مجسّم بيكو" hidden></div>
@@ -32,6 +33,32 @@
 </div>
 <p id="room-3d-status" class="stage-status" role="status"></p>
 </div>
+<section class="room-controls-card" aria-labelledby="acting-title">
+ <div id="zoom-strip" class="zoom-strip">
+ <label for="biko-zoom" data-ar="حجم بيكو" data-en="Biko size">حجم بيكو</label>
+ <button class="small" id="zoom-out" type="button" aria-label="تصغير / Smaller">−</button>
+ <input type="range" id="biko-zoom" min="55" max="105" step="5" value="80">
+ <button class="small" id="zoom-in" type="button" aria-label="تكبير / Larger">+</button>
+ <output id="zoom-value" for="biko-zoom" dir="ltr">80%</output>
+ </div>
+ <div class="move-header"><h2 id="acting-title" data-ar="حركات بيكو" data-en="Biko’s moves">حركات بيكو</h2>
+ <small data-ar="مرّر لاختيار حركة" data-en="Swipe for more moves">مرّر لاختيار حركة</small></div>
+ <div class="control-moves" aria-labelledby="acting-title">
+ <button type="button" class="move-chip" data-gesture="wave" data-ar="لوّح" data-en="Wave">لوّح</button>
+ <button type="button" class="move-chip" data-gesture="nod" data-ar="أومئ" data-en="Nod">أومئ</button>
+ <button type="button" class="move-chip" data-gesture="shake" data-ar="هزّ رأسك" data-en="Shake head">هزّ رأسك</button>
+ <button type="button" class="move-chip" data-gesture="listen" data-ar="أنصت" data-en="Listen">أنصت</button>
+ <button type="button" class="move-chip" data-gesture="bow" data-ar="انحنِ للتحية" data-en="Bow">انحنِ للتحية</button>
+ <button type="button" class="move-chip" data-gesture="look" data-ar="انظر حولك" data-en="Look around">انظر حولك</button>
+ <button type="button" class="move-chip" data-gesture="point" data-ar="أشِر بجناحك" data-en="Point">أشِر بجناحك</button>
+ <button type="button" class="move-chip" data-gesture="hop" data-ar="اقفز" data-en="Hop">اقفز</button>
+ <button type="button" class="move-chip" data-gesture="stretch" data-ar="مدّ جناحيك" data-en="Stretch">مدّ جناحيك</button>
+ <button type="button" class="move-chip" data-gesture="step" data-ar="خُذ خطوتين" data-en="Two steps">خُذ خطوتين</button>
+ <button type="button" class="move-chip" data-gesture="shiver" data-ar="ارتجف من البرد" data-en="Shiver">ارتجف من البرد</button>
+ <button type="button" class="move-chip" data-gesture="groove" data-ar="ارقص 3D" data-en="Dance in 3D">ارقص 3D</button>
+ <button type="button" class="move-chip" data-gesture="cheer" data-ar="احتفل" data-en="Celebrate">احتفل</button>
+ <button type="button" class="move-chip" data-gesture="ready" data-ar="وقفة الأبطال" data-en="Hero pose">وقفة الأبطال</button>
+ </div></section></div>
 <div class="room-copy">
  <p class="overline" data-ar="بيت الشجرة" data-en="THE TREEHOUSE">بيت الشجرة</p>
  <h1 data-ar="أهلًا، أنا بيكو!" data-en="Hi, I’m Biko!">أهلًا، أنا بيكو!</h1>
@@ -45,23 +72,20 @@
  <button type="button" class="choice" data-act="guide"><span aria-hidden="true">⌖</span><span data-ar="عرّفني بالنادي" data-en="Show me the club">عرّفني بالنادي</span></button>
  <button type="button" class="choice pink" data-act="story"><span aria-hidden="true">▣</span><span data-ar="احكيلي حكاية" data-en="Tell me a story">احكيلي حكاية</span></button>
  <button type="button" class="choice cyan" data-act="game"><span aria-hidden="true">◇</span><span data-ar="ساعدني في لعبة" data-en="Help me play">ساعدني في لعبة</span></button>
- <button type="button" class="choice" data-act="dance"><span aria-hidden="true">♫</span><span data-ar="ارقص يا بيكو" data-en="Dance, Biko">ارقص يا بيكو</span></button>
+ <button type="button" class="choice" data-act="dance"><span aria-hidden="true">♫</span><span data-ar="شاهد رقصة بيكو" data-en="Watch Biko’s dance">شاهد رقصة بيكو</span></button>
  <button type="button" class="choice" data-act="encourage"><span aria-hidden="true">✦</span><span data-ar="شجّعني يا بيكو" data-en="Cheer me on">شجّعني يا بيكو</span></button>
  </div>
+ <section class="film-voice">
+ <h2 data-ar="صوت بيكو من الحلقة" data-en="Biko’s voice from the episode">صوت بيكو من الحلقة</h2>
+ <p data-ar="مقطعان أصليان بالإنجليزية من الحلقة الأولى. سائر الجمل أصوات تجريبية." data-en="Two original English clips from episode one. Other lines use demo voices.">مقطعان أصليان بالإنجليزية من الحلقة الأولى. سائر الجمل أصوات تجريبية.</p>
+ <button class="small" type="button" data-film-voice="ready" data-ar="اسمع «نحن مستعدّون!»" data-en="Hear “We’re ready!”">اسمع «نحن مستعدّون!»</button>
+ <button class="small" type="button" data-film-voice="sail" data-ar="اسمع «لنبحر على الفور!»" data-en="Hear “Let’s set sail!”">اسمع «لنبحر على الفور!»</button>
+ </section>
  <div class="room-explore"><button type="button" id="local-welcome" class="small" hidden data-ar="رحّب بلقبي" data-en="Greet me by nickname">رحّب بلقبي</button><a class="small" href="/club-family.html" data-ar="بطاقة المستكشف" data-en="Explorer card">بطاقة المستكشف</a>
   <a class="small" href="/club-stories.html" data-ar="الكتب المصوّرة" data-en="Illustrated books">الكتب المصوّرة</a>
-  <a class="small" href="/club-play.html" data-ar="تلوين ولعب" data-en="Color and play">تلوين ولعب</a>
+  <a class="small" href="/club-arcade.html" data-ar="تلوين ولعب" data-en="Color and play">تلوين ولعب</a>
  </div>
- <details class="choreo">
- <summary data-ar="حركات بيكو" data-en="Biko’s moves">حركات بيكو</summary>
- <div class="choreo-set">
-  <button class="small" type="button" data-gesture="wave" data-ar="لوّح يا بيكو" data-en="Wave hello">لوّح يا بيكو</button>
-  <button class="small" type="button" data-gesture="bow" data-ar="انحنِ للتحية" data-en="Take a bow">انحنِ للتحية</button>
-  <button class="small" type="button" data-gesture="look" data-ar="انظر حولك" data-en="Look around">انظر حولك</button>
-  <button class="small" type="button" data-gesture="cheer" data-ar="احتفل معنا" data-en="Celebrate">احتفل معنا</button>
-  <button class="small" type="button" data-gesture="ready" data-ar="وقفة الأبطال" data-en="Hero pose">وقفة الأبطال</button>
- </div>
- </details>
+
  <audio id="voice-player" preload="none"></audio><small id="audio-state" class="audio-status" role="status"></small>
 </div></div>
 <section class="activity-area" id="activity" hidden aria-labelledby="activity-title"></section>
@@ -87,5 +111,5 @@
  </div>
  <p class="portal-note" data-ar="حط الهرم الشفاف في وسط الشاشة مع إضاءة خافتة. ده انعكاس رباعي، مش هولوجرام حر في الهوا." data-en="Center the clear pyramid on the phone screen in a dim room. This is a four-way reflection, not a free-air hologram.">حط الهرم الشفاف في وسط الشاشة مع إضاءة خافتة. ده انعكاس رباعي، مش هولوجرام حر في الهوا.</p></div>
 </div></dialog>
-<nav id="club-pocket-nav" class="pocket-nav" aria-label="تنقّل سريع في النادي"><a href="/club.html"><span class="pocket-icon" aria-hidden="true">⌂</span><span class="pocket-label">النادي</span></a><a href="/club-biko.html"><span class="pocket-icon" aria-hidden="true">◉</span><span class="pocket-label">بيكو</span></a><a href="/club-stories.html"><span class="pocket-icon" aria-hidden="true">▤</span><span class="pocket-label">حكايات</span></a><a href="/club-play.html"><span class="pocket-icon" aria-hidden="true">◇</span><span class="pocket-label">العب</span></a></nav>
+<nav id="club-pocket-nav" class="pocket-nav" aria-label="تنقّل سريع في النادي"><a href="/club.html"><span class="pocket-icon" aria-hidden="true">⌂</span><span class="pocket-label">النادي</span></a><a href="/club-biko.html"><span class="pocket-icon" aria-hidden="true">◉</span><span class="pocket-label">بيكو</span></a><a href="/club-stories.html"><span class="pocket-icon" aria-hidden="true">▤</span><span class="pocket-label">حكايات</span></a><a href="/club-arcade.html"><span class="pocket-icon" aria-hidden="true">◇</span><span class="pocket-label">العب</span></a></nav>
 </body></html>

@@ -99,3 +99,8 @@ body[data-page=club] .world-caption{padding-bottom:20px}
 .treehouse-world .room-art .stage-button[aria-pressed=true] span:last-child{color:#292042}
 
 .treehouse-world .room-art{background:#47305a}.treehouse-world .treehouse-backdrop{inset:0!important;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center 64%;mask-image:none}.treehouse-world .room-art:before{inset:0;background:radial-gradient(ellipse 22% 6% at 51% 88%,#42275a60,transparent 94%);z-index:1}
+
+.biko-tour.tour-walking{grid-template-columns:minmax(0,1fr)}
+.tour-walking .tour-figure{position:fixed;left:0;top:0;width:clamp(116px,18vw,180px);height:clamp(128px,20vw,190px);margin:0;background:none;isolation:isolate;pointer-events:none;z-index:0;filter:drop-shadow(0 4px 4px #0d101f85);will-change:transform}
+.tour-walking .tour-copy,.tour-walking .tour-close{z-index:1}
+@media(max-width:760px){.biko-tour.tour-walking{bottom:max(70px,calc(env(safe-area-inset-bottom) + 64px))}}

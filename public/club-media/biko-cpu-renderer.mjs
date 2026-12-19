@@ -1,3 +1,4 @@
+import {acting} from './biko-acting.mjs';
 /* GPU-independent fixed-resolution CPU renderer for the original BIKO GLB geometry.
  * Uses 2D Canvas solely for upload/composition, not as a sprite animation. */
 const resource=x=>new URL(x,import.meta.url);
@@ -48,7 +49,15 @@ export function bikoCpuPose(time,audio,gesture,reduced,levels={},visemes={}){
    Cape:[.042*Math.sin(t*2.0)*range,0,-roll*.8],CapeTip:[.035*Math.sin(t*2.1)*range,0,0]
  };
  const g=gesture?.name,secs=gesture?.elapsed??10,weight=smooth(secs/.32)*smooth((2.8-secs)/.55)*range;
- if(weight>.001){
+ if(g==='walk'&&!reduced){
+  const duration=gesture?.duration??.9,w=smooth(secs/.14)*smooth((duration+.10-secs)/.18),stride=Math.sin(secs*TAU*2.5),land=Math.abs(stride);
+  rotations.Thigh_L=[.52*stride*w,0,0];rotations.Thigh_R=[-.52*stride*w,0,0];
+  rotations.Foot_L=[.33*Math.max(0,-stride)*w,0,0];rotations.Foot_R=[.33*Math.max(0,stride)*w,0,0];
+  rotations.Body=[.11*w,0,.07*stride*w];rotations.Head=[-.11*w,0,-.055*stride*w];
+  rotations.Wing_L=[-.11*stride*w,0,-.34];rotations.Wing_R=[.11*stride*w,0,.34];
+  rotations.Cape=[-.22*w,0,-.075*stride*w];rotations.CapeTip=[(.09+.13*land)*w,0,.08*stride*w];
+  bodyOffset[1]=.041*land*w;
+ }else if(weight>.001){
   const tip=Math.sin(secs*13.5),persist=Math.sin(secs*7)*weight;
   if(g==='wave'||g==='guide'){
    rotations.Head=[-.06*weight,.09*weight,-.13*weight];
@@ -71,6 +80,8 @@ export function bikoCpuPose(time,audio,gesture,reduced,levels={},visemes={}){
    rotations.Cape=[.055*weight,.13*weight,.075*weight];bodyOffset[0]=-.06*weight;
   }
  }
+ const special=acting(gesture,reduced);
+ if(special){const {offset,...joints}=special;Object.assign(rotations,joints);if(offset)bodyOffset.splice(0,3,...offset);}
  return {rotations,bodyOffset,morph:[c(.91-mouth*1.84),c((mouth-.055)*1.28),c(mouth*(tag==='R'?.69:.20)),c(mouth*(tag==='W'?.54:.27))]};
 }
 export function createBikoCpuCore(model,texture){
@@ -131,10 +142,12 @@ export function createBikoCpuCore(model,texture){
     for(let x=x1;x<=x2;x++,j++,wa+=ex0,wb+=ex1){
      const wd=1-wa-wb;if(wa<-.00001||wb<-.00001||wd<-.00001)continue;
      const z=az*wa+bz*wb+dz*wd;if(z<=depth[j])continue;depth[j]=z;
-     const u=Math.max(0,Math.min(tw-1,Math.round((au*wa+bu*wb+du*wd)/z)));
-     const v=Math.max(0,Math.min(th-1,Math.round((av*wa+bv*wb+dv*wd)/z)));
-     const ti=4*(v*tw+u),ri=j*4,l=al*wa+bl*wb+dl*wd;
-     rgba[ri]=tex[ti]*l;rgba[ri+1]=tex[ti+1]*l;rgba[ri+2]=tex[ti+2]*l;rgba[ri+3]=255;
+     const uf=c((au*wa+bu*wb+du*wd)/z,0,tw-1),vf=c((av*wa+bv*wb+dv*wd)/z,0,th-1);
+     const u=uf|0,v=vf|0,fx=uf-u,fy=vf-v;
+     const ti=4*(v*tw+u),rx=u<tw-1?4:0,ry=v<th-1?tw*4:0,ri=j*4,l=al*wa+bl*wb+dl*wd;
+     const w00=(1-fx)*(1-fy),w10=fx*(1-fy),w01=(1-fx)*fy,w11=fx*fy;
+     for(let ch=0;ch<3;ch++)rgba[ri+ch]=l*(tex[ti+ch]*w00+tex[ti+rx+ch]*w10+tex[ti+ry+ch]*w01+tex[ti+rx+ry+ch]*w11);
+     rgba[ri+3]=255;
     }
    }
   }
@@ -170,16 +183,18 @@ export async function createBikoCpuRenderer({onLost}={}){
  if(!ctx)throw Error('Canvas2D unavailable');
  const contextLost=()=>onLost?.();canvas.addEventListener('contextlost',contextLost);
  canvas.className='stage-gl stage-cpu';canvas.dataset.bikoRenderer='cpu';canvas.style.cssText='height:100%;width:100%;display:block;object-fit:contain;';
- let image,depth,disposed=false,last=-Infinity,yaw=0,lastMode;
- function render({mode,host,time=0,audio,orbit=0,gesture,reduced=false,size=.91,compact=false}){
+ let image,depth,disposed=false,last=-Infinity,yaw=0,lastMode,cap=560,slow=0;
+ function render({mode,host,time=0,audio,orbit=0,gesture,reduced=false,size=.91,compact=false,zoom=1}){
   if(disposed||!host||mode==='off'||document.hidden)return;
   const newHost=canvas.parentElement!==host;
   if(newHost)host.replaceChildren(canvas);
-  const box=host.getBoundingClientRect(),fit=Math.min(1,(compact?224:(box.width>=480&&mode==='room'?352:288))/Math.max(1,box.width,box.height));
+  const box=host.getBoundingClientRect(),limit=compact?280:mode==='portal'?340:cap;
+  const fit=Math.min(compact?1.4:2.1,limit/Math.max(1,box.width,box.height));
   const w=Math.max(2,Math.round(box.width*fit)),h=Math.max(2,Math.round(box.height*fit));
   if(w<4||h<4)return;
   let changed=newHost||mode!==lastMode||w!==canvas.width||h!==canvas.height||!image;
-  if(!changed&&time>=last&&time-last<(mode==='portal'?.095:compact?.078:.064))return;
+  if(!changed&&time>=last&&time-last<(mode==='portal'?.09:compact?.065:.048))return;
+  const began=performance.now();
   if(changed||!image){canvas.width=w;canvas.height=h;image=ctx.createImageData(w,h);depth=new Float32Array(w*h);}
   last=time;lastMode=mode;
   // Always react to keyboard/pointer orbit before painting; eased yaw persists across requests.
@@ -193,7 +208,7 @@ export async function createBikoCpuRenderer({onLost}={}){
    for(const [x,y,theta,spin] of [[mx,my-rad,0,0],[mx+rad,my,TAU/4,-TAU/4],[mx,my+rad,TAU/2,TAU/2],[mx-rad,my,-TAU/4,TAU/4]]){
     core.raster({...base,x0:Math.round(x-tile/2),y0:Math.round(y-tile/2),tileW:tile,tileH:tile,theta,spin,dist:3.85,center:.94});
    }
-  }else core.raster({...base,theta:yaw,dist:compact?4.95:4.38});
+  }else {const z=c(zoom,.55,1.05);core.raster({...base,theta:yaw,dist:(compact?4.95:4.38)/z,center:.99/z});}
   // Patch isolated one-pixel pinholes between nearby rig-split triangles, not the silhouette.
  const p=image.data;
  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
@@ -204,6 +219,10 @@ export async function createBikoCpuRenderer({onLost}={}){
   }
  }
  ctx.putImageData(image,0,0);
+ if(mode==='room'&&!compact){
+  slow=performance.now()-began>23?slow+1:Math.max(0,slow-1);
+  if(slow>=6&&cap>400){cap=cap===560?480:400;slow=0;}
+ }
  }
  return {kind:'cpu',render,dispose(){disposed=true;canvas.removeEventListener('contextlost',contextLost);canvas.remove();image=null;depth=null;}};
 }

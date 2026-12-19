@@ -1,9 +1,26 @@
+import {newMoves} from './biko-acting.mjs';
 const id=x=>document.getElementById(x);
 const room=id('room-webgl'),roomBtn=id('show-3d'),portBtn=id('open-portal'),dialog=id('portal-dialog');
 const portal=id('portal-webgl'),fallback=id('portal-still'),roomFeedback=id('room-3d-status'),portalFeedback=id('portal-feedback');
 const portDisplay=id('portal-display'),portalVoice=id('portal-speak'),portalSize=id('portal-size'),video=id('move-video'),audio=id('voice-player');
 const left=id('turn-left'),right=id('turn-right'),portalVideo=id('portal-video'),roomIntro=id('room-intro-fallback');
 let engine=null,inflight=null,wantedRoom=false,mode='off',draw=0,last=0,orbit=0,ticket=0,cleanup=null,drag=null,gesture=null,roomFailed=false;
+const zoomInput=id('biko-zoom'),zoomOutput=id('zoom-value'),zo=id('zoom-out'),zi=id('zoom-in');
+const stageArea=id('room-stage-column');
+const ZOOM_KEY='biko-room-display-size-v1';
+let roomZoom=.80;
+if(zoomInput){
+ try{const saved=Number(localStorage.getItem(ZOOM_KEY));if(saved>=55&&saved<=105)zoomInput.value=String(saved);}catch{}
+ const apply=()=>{const n=Number(zoomInput.value);roomZoom=n/100;zoomOutput.textContent=n+'%';zo.disabled=n<=55;zi.disabled=n>=105;room.parentElement.style.setProperty('--biko-room-size',String(roomZoom));try{localStorage.setItem(ZOOM_KEY,String(n));}catch{}};
+ zo.addEventListener('click',()=>{zoomInput.stepDown();apply()});
+ zi.addEventListener('click',()=>{zoomInput.stepUp();apply()});
+ zoomInput.addEventListener('input',apply);apply();
+}
+function showStage(){
+ if(!stageArea)return;
+ const b=room.parentElement.getBoundingClientRect();
+ if(b.top<4||b.bottom>innerHeight-50)stageArea.scrollIntoView({block:'start',behavior:'instant'});
+}
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let preferCpu=matchMedia('(max-width: 760px), (pointer:coarse)').matches;
 const tr=(a,e)=>document.documentElement.lang==='en'?e:a;
@@ -27,7 +44,7 @@ function frame(t){
  if(mode==='off'||document.hidden||!engine){draw=0;return;}
  draw=requestAnimationFrame(frame);
  if(t-last<(mode==='portal'?60:39))return;last=t;
- try {engine.render({mode,host:mode==='portal'?portal:room,time:t/1000,audio,orbit,gesture:gesture&&{name:gesture.name,elapsed:(performance.now()-gesture.start)/1000},reduced:reduced.matches,size:Number(portalSize.value)/100});}
+ try {engine.render({mode,host:mode==='portal'?portal:room,time:t/1000,audio,orbit,gesture:gesture&&{name:gesture.name,elapsed:(performance.now()-gesture.start)/1000},reduced:reduced.matches,size:Number(portalSize.value)/100,zoom:roomZoom});}
  catch{lost();}
 }
 function lost(){
@@ -58,11 +75,11 @@ async function allow(target){
   if(req!==ticket||(target==='portal'&&!dialog.open)||(target==='room'&&!wantedRoom))return;
   try {
    const host=target==='portal'?portal:room;host.hidden=false;host.dataset.renderer=engine.kind||'webgl';
-   engine.render({mode:target,host,time:performance.now()/1000,audio,orbit,gesture:gesture&&{name:gesture.name,elapsed:(performance.now()-gesture.start)/1000},reduced:reduced.matches,size:Number(portalSize.value)/100});
+   engine.render({mode:target,host,time:performance.now()/1000,audio,orbit,gesture:gesture&&{name:gesture.name,elapsed:(performance.now()-gesture.start)/1000},reduced:reduced.matches,size:Number(portalSize.value)/100,zoom:roomZoom});
   }catch(e){throw e}
   modeSet(target);
   if(target==='room'){roomFailed=false;if(gesture)gesture.start=performance.now();}
-  if(target==='room')msg(roomFeedback,'بيكو 3D مباشر · اسحبه يمين أو شمال.','Live Biko 3D · drag to turn him.');
+  if(target==='room')msg(roomFeedback,'اسحب بيكو لتدويره.','Drag Biko to turn him.');
   else msg(portalFeedback,'٤ زوايا للمجسّم نفسه. جرّبها على هرمك الفعلي.','Four views of the same model. Test on your physical pyramid.');
  }catch(e){
   if(req!==ticket)return;modeSet('off');
@@ -100,17 +117,22 @@ roomIntro.addEventListener('click',()=>{
  video.play().catch(()=>video.controls=true);
 });
 document.addEventListener('biko-gesture',e=>{
- gesture={name:e.detail,start:performance.now(),recorded:true};
- if(!dialog.open&&roomFailed){motionFallback(e.detail);return;}
+ const recorded=moves.has(e.detail);
+ if(!recorded&&!newMoves.has(e.detail))return;
+ if(!dialog.open)showStage();
+ document.querySelectorAll('[data-gesture]').forEach(b=>b.classList.toggle('selected-motion',b.dataset.gesture===e.detail));
+ gesture={name:e.detail,start:performance.now(),recorded};
+ if(!dialog.open&&roomFailed){if(recorded)motionFallback(e.detail);else msg(roomFeedback,'الحركة دي تحتاج تشغيل بيكو 3D.','This move requires live 3D.');return;}
  if(!dialog.open&&mode==='off'){wantedRoom=true;allow('room');}
 });
 document.querySelector('[data-act="intro"]')?.addEventListener('click',()=>{
  if(dialog.open)return;
+ showStage();
  if(roomFailed){roomIntro.click();return;}
  if(mode==='room')return;
  gesture={name:'wave',start:performance.now()};wantedRoom=true;allow('room');
 });
-document.querySelector('[data-act="dance"]')?.addEventListener('click',()=>{video.muted=true;},true);
+document.querySelector('[data-act="dance"]')?.addEventListener('click',()=>{showStage();video.muted=true;},true);
 document.querySelectorAll('[data-act]:not([data-act="dance"])').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.act!=='intro'&&wantedRoom&&!dialog.open&&mode==='off'&&!roomFailed)allow('room');}));
 id('portal-full').addEventListener('click',()=>{
  const surface=dialog.querySelector('.portal-shell');

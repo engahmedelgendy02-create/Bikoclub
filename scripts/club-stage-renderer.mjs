@@ -1,3 +1,4 @@
+import {acting} from '../public/club-media/biko-acting.mjs';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {lidDepths} from '../app/lid-depths.ts';
@@ -93,6 +94,7 @@ export async function createBikoRenderer({onLost}={}) {
   const rounded=mouth==='R'?.69:mouth==='W'?.09:k==='biko-intro-ar'?(ts>.89&&ts<1.46? .64:.12):k==='biko-intro-en'?(ts>1.0&&ts<1.61?.70:.14):.25;
   morph('BeakClose',clamp(.91-open*1.84));morph('BeakOpen',clamp((open-.055)*1.28));
   morph('BeakRound',clamp(open*rounded));morph('BeakWide',clamp(open*(mouth==='W'?.54:.43-rounded*.31)));
+  for(const name of ['Thigh_L','Thigh_R','Foot_L','Foot_R'])rot(name,0,0,0);
   const g=gesture?.name, secs=gesture?.elapsed??10;
   const power=smooth(secs/.28)*smooth((2.8-secs)/.57)*range;
   if(power>.001){
@@ -118,19 +120,22 @@ export async function createBikoRenderer({onLost}={}) {
     rot('Cape',.05*power,.15*power,.07*power);
    }
   }
+  const performance=acting(gesture,reduced);
+  root.position.set(...(performance?.offset??[0,0,0]));
+  if(performance)for(const [joint,value] of Object.entries(performance))if(joint!=='offset')rot(joint,...value);
   morph('CheekSmile',.11+.19*emphasis);
   morph('LookLeft',Math.max(0,-gaze)*1.5);morph('LookRight',Math.max(0,gaze)*1.5);
   const u=(t+1.20)%5.1;setLids(u<.19?Math.sin(Math.PI*u/.19)*.62:0);
   scene.updateMatrixWorld();
  }
- function view(x,y,w,h,theta,spin,dist,center){
-  renderer.setViewport(x,y,w,h);renderer.setScissor(x,y,w,h);camera.aspect=w/h;
+ function view(x,y,w,h,theta,spin,dist,center,zoom=1){
+  renderer.setViewport(x,y,w,h);renderer.setScissor(x,y,w,h);camera.aspect=w/h;camera.zoom=zoom;
   camera.position.set(Math.sin(theta)*dist,1.18,Math.cos(theta)*dist);
   camera.up.set(0,1,0);camera.lookAt(look.set(0,center,0));
   if(spin)camera.rotateZ(spin);
   camera.updateProjectionMatrix();renderer.render(scene,camera);
  }
- function render({mode:next,host,time,audio,orbit=0,reduced=false,size=.91,compact=false,gesture=null}){
+ function render({mode:next,host,time,audio,orbit=0,reduced=false,size=.91,compact=false,gesture=null,zoom=1}){
   if(mode!==next||canvas.parentElement!==host){if(canvas.parentElement!==host)host.replaceChildren(canvas);mode=next;}
   yaw=next==='room'?yaw+Math.atan2(Math.sin(orbit-yaw),Math.cos(orbit-yaw))*.30:0;
   const box=host.getBoundingClientRect(), dpr=next==='portal'?Math.min(devicePixelRatio,1):Math.min(devicePixelRatio,1.12);
@@ -138,7 +143,7 @@ export async function createBikoRenderer({onLost}={}) {
   if(sw!==w||sh!==h){sw=w;sh=h;renderer.setSize(w,h,false);}
   renderer.setScissorTest(false);renderer.setViewport(0,0,w,h);renderer.setClearColor(0,next==='portal'?1:0);renderer.clear(true,true,true);
   pose(time,audio,reduced,gesture);
-  if(next==='room'){view(0,0,w,h,yaw,0,compact?5.25:4.55,.93);return;}
+  if(next==='room'){const z=clamp(zoom,.55,1.05);view(0,0,w,h,yaw,0,compact?5.25:4.55,.93/z,z);return;}
   renderer.setScissorTest(true);
   const edge=Math.min(w,h),tile=Math.max(5,Math.round(edge*.274*size)),rad=Math.round(edge*.265),midX=w/2,midY=h/2;
   const slots=[
