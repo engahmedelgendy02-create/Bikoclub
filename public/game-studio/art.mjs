@@ -1,6 +1,6 @@
 // Public, published owner content only. No draft, credentials or client uploads.
 export const DEFAULT_ART=Object.freeze({characterFront:'/biko/front.webp',characterLeft:'/biko/left.webp',characterRight:'/biko/right.webp',backgroundUrl:'/club-scene/hero-wide.webp'});
-export const GAME_IDS=Object.freeze({flight:'star-flight',race:'valley-dash',dive:'pearl-quest',island:'floating-island'});
+export const GAME_IDS=Object.freeze({flight:'star-flight',race:'valley-dash',dive:'pearl-quest',island:'floating-island',expedition:'sky-expedition'});
 const approved=/^\/(?:biko|club-stories-media|club-scene|game-art)\/[a-zA-Z0-9_-]+\.(?:webp|png|jpe?g)$/i;
 export function artFor(state,mode){
  const row=Array.isArray(state?.arcade)?state.arcade.find(x=>x?.id===GAME_IDS[mode]):null;
