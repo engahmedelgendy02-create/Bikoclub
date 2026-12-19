@@ -25,7 +25,8 @@ with sync_playwright() as p:
  cv.wait_for()
  t.wait_for_timeout(900)
  print('canvas',cv.bounding_box())
- cv.screenshot(path=out/'ui-80.png')
+ assert t.locator('#biko-zoom').input_value()=='75'
+ cv.screenshot(path=out/'ui-75.png')
  for k,n in [('Home',55),('End',105)]:
   t.locator('#biko-zoom').press(k);t.wait_for_timeout(450)
   assert t.locator('#biko-zoom').input_value()==str(n)
@@ -39,7 +40,7 @@ with sync_playwright() as p:
  // Use the actual room and controls for a synchronous fixed-pose sweep.
  const host=live,original=live.firstChild
  let rows=[]
- for(const zoom of [.55,.8,1.05]){
+ for(const zoom of [.55,.75,.8,1.05]){
  const r=await createBikoCpuRenderer()
  for(let i=0;i<36;i++){
  const motion=['idle','wave','bow','look','cheer','ready'][i%6]
@@ -58,13 +59,13 @@ with sync_playwright() as p:
  live.replaceChildren(original);return rows
  }""")
  (out/'frames.json').write_text(json.dumps(data))
- for z in [.55,.8,1.05]:
+ for z in [.55,.75,.8,1.05]:
   rows=[x for x in data if x['zoom']==z];ms=sorted(x['ms'] for x in rows)
   print(z,rows[0], 'min',list(map(min,zip(*(x['gap'] for x in rows)))),'cut',sum(min(x['gap'])==0 for x in rows),'clearance',round(min(x['clearance'] for x in rows),2),'median,p95',ms[18],ms[34])
  times=[x['ms'] for x in data]
  p95=sorted(times)[math.ceil(.95*len(times))-1]
  print('overall median/p95 ms',statistics.median(times),p95,'overlaps',sum(x['clearance']<0 for x in data))
- assert len(data)==108 and all(min(x['gap'])>0 and sum(x['gap'][::2])<x['w'] for x in data)
+ assert len(data)==144 and all(min(x['gap'])>0 and sum(x['gap'][::2])<x['w'] for x in data)
  if not baseline:
   assert min(x['clearance'] for x in data)>=2
   assert p95<23,'renderer adaptive resolution threshold exceeded'

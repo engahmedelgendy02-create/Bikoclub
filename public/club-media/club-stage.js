@@ -10,11 +10,19 @@ const stageArea=id('room-stage-column');
 const ZOOM_KEY='biko-room-display-size-v1';
 let roomZoom=.80;
 if(zoomInput){
+ // Never replace a stored preference, including an explicit 80%.
+ if(matchMedia('(max-width: 480px)').matches)zoomInput.value='75';
  try{const saved=Number(localStorage.getItem(ZOOM_KEY));if(saved>=55&&saved<=105)zoomInput.value=String(saved);}catch{}
- const apply=()=>{const n=Number(zoomInput.value);roomZoom=n/100;zoomOutput.textContent=n+'%';zo.disabled=n<=55;zi.disabled=n>=105;room.parentElement.style.setProperty('--biko-room-size',String(roomZoom));try{localStorage.setItem(ZOOM_KEY,String(n));}catch{}};
+ const apply=(save=true)=>{
+  const n=Number(zoomInput.value);
+  roomZoom=n/100;zoomOutput.textContent=n+'%';
+  zo.disabled=n<=55;zi.disabled=n>=105;
+  room.parentElement.style.setProperty('--biko-room-size',String(roomZoom));
+  if(save)try{localStorage.setItem(ZOOM_KEY,String(n));}catch{}
+ };
  zo.addEventListener('click',()=>{zoomInput.stepDown();apply()});
  zi.addEventListener('click',()=>{zoomInput.stepUp();apply()});
- zoomInput.addEventListener('input',apply);apply();
+ zoomInput.addEventListener('input',()=>apply());apply(false);
 }
 function showStage(){
  if(!stageArea)return;
