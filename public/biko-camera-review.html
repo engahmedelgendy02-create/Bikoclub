@@ -1,0 +1,16 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>بيكو أمامك · تجربة</title><style>
+:root{color-scheme:dark;font:16px/1.55 system-ui;background:#131838;color:#f8f6ff}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;padding:12px}main{max-width:600px;margin:auto}
+a{color:#ffdc88}.stage{position:relative;isolation:isolate;min-height:225px;aspect-ratio:1.36;overflow:hidden;border-radius:20px;border:1px solid #8e7eb6;background:radial-gradient(ellipse,#3a3275,#141a46)}
+.stage>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.stage img{object-fit:contain;transform:scale(.7)}#layer{pointer-events:none}
+.controls{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}button,input,.button{font:inherit;min-height:44px;border:1px solid #9293bd;border-radius:12px;background:#242850;color:#fff;padding:7px 10px}button{cursor:pointer}button:disabled{opacity:.55}.primary{background:#ffdb7d;color:#1f1638;font-weight:bold}form{display:flex;gap:7px}input{min-width:0;flex:1}h1,p{margin:.5em 0}#reply{background:#292456;border:1px solid #7872ab;padding:12px;border-radius:13px}#status{color:#ffecbb}
+</style><main>
+<a href="/club.html">خريطة النادي</a><h1>بيكو أمامك</h1>
+<p>جرّب الكلام أو الكتابة أو أزرار الحركات.</p>
+<div class="stage"><video id="camera" autoplay playsinline muted hidden></video><img id="poster" src="/biko/front.webp" alt="بيكو"><div id="layer" role="img" aria-label="مجسّم بيكو"></div></div>
+<div class="controls"><button id="start" class="primary">شغّل بيكو</button><button id="cam">شغّل الكاميرا</button><button id="closecam" hidden>أوقف الكاميرا</button><a class="button" id="ar" hidden>ضع بيكو على سطح · Android</a></div>
+<small>هذه الكاميرا تُظهر بيكو فوق الصورة دون تثبيته بالأرض. وضع Android المنفصل يحاول تثبيته في المكان، ولا يدعم الحوار داخل عارضه في هذه النسخة. لا تخزين أو رفع للكاميرا أو الميكروفون.</small>
+<form id="form"><input id="input" aria-label="طلبك إلى بيكو" placeholder="مثلًا: كيف حالك؟" maxlength="120"><button type="submit">أرسل</button></form>
+<div class="controls"><button id="mic">تحدّث إلى بيكو</button><button id="micstop" hidden>أوقف الاستماع</button><button data-cmd="لوح">لوّح</button><button data-cmd="ارقص">ارقص</button><button data-cmd="استعد">صوت الفيلم</button><button data-cmd="توقف">توقّف</button></div>
+<p id="status" role="status"></p><p id="reply" aria-live="polite">مرحبًا! ما الذي تودّ أن أفعله؟</p><a id="more" hidden>افتح النشاط في النادي</a>
+<audio id="voice" preload="none"></audio></main><script type="module" src="/club-media/biko-camera-review.mjs"></script></html>
