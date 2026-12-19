@@ -5,6 +5,7 @@ const portDisplay=id('portal-display'),portalVoice=id('portal-speak'),portalSize
 const left=id('turn-left'),right=id('turn-right'),portalVideo=id('portal-video'),roomIntro=id('room-intro-fallback');
 let engine=null,inflight=null,wantedRoom=false,mode='off',draw=0,last=0,orbit=0,ticket=0,cleanup=null,drag=null,gesture=null,roomFailed=false;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let preferCpu=matchMedia('(max-width: 760px), (pointer:coarse)').matches;
 const tr=(a,e)=>document.documentElement.lang==='en'?e:a;
 const moves=new Set(['wave','bow','look','cheer','ready']);
 function motionFallback(name){if(!moves.has(name))return;video.src='/club-media/biko-move-'+name+'.mp4';video.muted=true;video.hidden=false;video.controls=false;id('close-move').hidden=false;rockStatus();video.play().catch(()=>{video.controls=true;});}
@@ -31,12 +32,20 @@ function frame(t){
 }
 function lost(){
  const was=mode;const old=engine;engine=null;modeSet('off');old?.dispose();
+ if(old&&old.kind!=='cpu'){preferCpu=true;if(was==='portal'&&dialog.open){allow('portal');return;}if(wantedRoom&&!dialog.open){allow('room');return;}}
  if(was==='portal'||dialog.open)msg(portalFeedback,'التشغيل المباشر مش متاح هنا. ده عرض ثابت للهرم.','Live 3D isn’t available here. Showing a still pyramid preview.');
  else {roomFailed=true;roomIntro.hidden=false;msg(roomFeedback,'المجسّم وقف على المتصفح ده. الحكاية واللعبة شغّالين.','3D stopped in this browser. The story and game still work.');}
 }
 async function getEngine(){
  if(engine)return engine;
- if(!inflight)inflight=import('./club-stage-renderer.bundle.mjs').then(m=>m.createBikoRenderer({onLost:lost})).then(r=>{engine=r;if(mode==='off')delayRelease();return r;}).finally(()=>inflight=null);
+ if(!inflight)inflight=(async()=>{
+  if(!preferCpu)try{
+   const m=await import('./club-stage-renderer.bundle.mjs');
+   return await m.createBikoRenderer({onLost:lost});
+  }catch{preferCpu=true;}
+  const m=await import('./biko-cpu-renderer.mjs');
+  return await m.createBikoCpuRenderer({onLost:lost});
+ })().then(r=>{engine=r;if(mode==='off')delayRelease();return r;}).finally(()=>inflight=null);
  return inflight;
 }
 async function allow(target){
@@ -48,12 +57,12 @@ async function allow(target){
   await Promise.race([getEngine(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('timeout')),10500)})]);
   if(req!==ticket||(target==='portal'&&!dialog.open)||(target==='room'&&!wantedRoom))return;
   try {
-   const host=target==='portal'?portal:room;host.hidden=false;
+   const host=target==='portal'?portal:room;host.hidden=false;host.dataset.renderer=engine.kind||'webgl';
    engine.render({mode:target,host,time:performance.now()/1000,audio,orbit,gesture:gesture&&{name:gesture.name,elapsed:(performance.now()-gesture.start)/1000},reduced:reduced.matches,size:Number(portalSize.value)/100});
   }catch(e){throw e}
   modeSet(target);
   if(target==='room'){roomFailed=false;if(gesture)gesture.start=performance.now();}
-  if(target==='room')msg(roomFeedback,'اسحب بيكو يمين أو شمال عشان تلفّه.','Drag Biko left or right to turn him.');
+  if(target==='room')msg(roomFeedback,'بيكو 3D مباشر · اسحبه يمين أو شمال.','Live Biko 3D · drag to turn him.');
   else msg(portalFeedback,'٤ زوايا للمجسّم نفسه. جرّبها على هرمك الفعلي.','Four views of the same model. Test on your physical pyramid.');
  }catch(e){
   if(req!==ticket)return;modeSet('off');
@@ -129,3 +138,8 @@ document.addEventListener('visibilitychange',()=>{
  if(document.hidden){closeFrame();return;}
  if(mode!=='off'&&!draw)draw=requestAnimationFrame(frame);
 });
+
+if(!reduced.matches&&navigator.connection?.saveData!==true){
+ const reveal=()=>{if(!wantedRoom&&!dialog.open&&video.hidden&&!document.hidden){wantedRoom=true;allow('room');}};
+ if('requestIdleCallback' in window)window.requestIdleCallback(reveal,{timeout:1000});else setTimeout(reveal,180);
+}

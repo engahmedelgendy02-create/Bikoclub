@@ -18,7 +18,12 @@ function frame(t){
 function fallback(){const old=render;render=null;no3d=true;host.hidden=true;poster.hidden=false;old?.dispose();}
 async function show3d(){
  if(no3d||render)return;
- if(!loading)loading=import('./club-stage-renderer.bundle.mjs').then(m=>m.createBikoRenderer({onLost:fallback})).finally(()=>{loading=null});
+ if(!loading)loading=(async()=>{
+   if(!matchMedia('(max-width:760px), (pointer:coarse)').matches)try{
+    const m=await import('./club-stage-renderer.bundle.mjs');return await m.createBikoRenderer({onLost:fallback});
+   }catch{}
+   const m=await import('./biko-cpu-renderer.mjs');return await m.createBikoCpuRenderer({onLost:fallback});
+ })().finally(()=>{loading=null});
  try {const r=await loading;if(closed){r.dispose();return;}render=r;host.hidden=false;poster.hidden=true;if(!raf)raf=requestAnimationFrame(frame);}
  catch{fallback();}
 }

@@ -1,0 +1,101 @@
+:root{--world-blue:#18164f;--rim-gold:#ffe39a}
+body[data-page=club]{background:radial-gradient(ellipse at 50% 16%,#364eed 0,transparent 66%),linear-gradient(#262d87,#1a214b 57%,#122141)}
+body[data-page=club] .world-stage{position:relative;overflow:hidden;border:1px solid #f7d78fba;border-radius:24px;background:#546ec8;min-height:min(68vw,710px);box-shadow:0 5px 36px #0c164884}
+body[data-page=club] .world-stage-art,body[data-page=club] .world-stage-art img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:center}
+body[data-page=club] .world-stage::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#150c3c22,transparent 34%,transparent 58%,#0e154530 73%,#171039de);pointer-events:none}
+body[data-page=club] .world-caption{position:absolute;z-index:2;inset-inline:0;bottom:0;justify-content:center;background:none;border:0;padding:0 22px 27px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.world-caption>.world-welcome{margin:0;text-align:center;width:100%;filter:drop-shadow(0 2px 6px #120c3d)}
+body[data-page=club] .world-caption h1{color:#ffe35d;font-size:clamp(38px,6.6vw,100px);font-weight:1000;letter-spacing:-.035em;-webkit-text-stroke:.85px #85421f;paint-order:stroke fill;text-shadow:0 4px #96422a,0 7px #522b6a,0 11px 10px #0b145ba0}
+.world-caption .overline{color:#fff;letter-spacing:.03em;font-size:clamp(13px,2vw,21px)}
+.world-caption p:last-child{color:#fff6d2;font-weight:700;font-size:.97rem}
+.world-caption .desktop-start,.world-caption .pocket-actions .cta{background:linear-gradient(#feee9b,#ffca3b 54%,#f7a544);border:2px solid #fff5b9;color:#342123;box-shadow:0 4px #9e582b,0 6px 14px #ffbc6470}
+.world-caption .pocket-actions .cta:nth-child(2){background:linear-gradient(155deg,#fb83df,#a145ac 50%,#593181);color:#fff;border-color:#ffd1ff;box-shadow:0 4px #552468,0 6px 14px #eb8ee38c}
+.world-caption #biko-tour-start{background:linear-gradient(135deg,#673fbe,#2b2c7a);border:1px solid #e8ceff;box-shadow:0 3px 0 #201658,0 6px 13px #23125b77}
+.world-ports{padding:clamp(13px,3vw,36px) 0 13px}
+.world-section-heading{text-shadow:0 2px 4px #09103f;margin:0 0 12px}
+.world-section-heading h2{margin:0;color:#fff;font-size:clamp(1.38rem,3.9vw,2.5rem);line-height:1.24}
+.world-gates{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px}
+.world-gate{--shade:#632785;--light:#d460e7;--flare:#f7c2ff;position:relative;isolation:isolate;display:flex;align-items:end;min-width:0;aspect-ratio:.86;border-radius:20px;overflow:hidden;color:#fff;background:var(--shade);border:2px solid var(--flare);box-shadow:0 5px 0 #170d48,0 0 18px color-mix(in srgb,var(--light),transparent 43%);transition:transform .18s ease}
+.world-gate:hover,.world-gate:focus-visible{transform:translateY(-4px)}
+.world-gate.gate-room{--shade:#74502c;--light:#e6a84d;--flare:#ffdc89}
+.world-gate.gate-play{--shade:#164d86;--light:#45bbff;--flare:#b9efff}
+.world-gate.gate-books{--shade:#263c92;--light:#676bff;--flare:#b7c0ff}
+.world-gate.gate-quest{--shade:#2c6230;--light:#76cc69;--flare:#c1f4a3}
+.gate-art{position:absolute;inset:0;z-index:-2}.gate-art img{width:100%;height:100%;display:block;object-fit:cover;object-position:center 46%}
+.world-gate::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,transparent 28%,color-mix(in srgb,var(--shade),transparent 84%) 53%,var(--shade) 91%)}
+.gate-copy{width:100%;padding:8px 8px 12px;text-align:center;text-shadow:0 2px 3px #190c37}
+.gate-copy strong,.gate-copy small{display:block}.gate-copy strong{font-size:clamp(.95rem,1.65vw,1.52rem);line-height:1.18}.gate-copy small{font-size:clamp(.75rem,1vw,.92rem);font-weight:670;line-height:1.2;margin-top:3px;color:#fff6fc}
+.world-parent{display:flex;justify-content:start;padding:12px 0 4px}
+body[data-page=biko]{background:radial-gradient(ellipse at 50% 14%,#70402e,transparent 49%),linear-gradient(#1a2655,#271a4c)}
+.treehouse-world .room-art{border-color:#ffe2a1b0;background:#47305a}
+.treehouse-backdrop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+.treehouse-poster{position:absolute;left:50%;bottom:5%;height:66%;max-width:65%;object-fit:contain;object-position:bottom;transform:translateX(-50%);filter:drop-shadow(0 5px 14px #321e2668);pointer-events:none}
+.treehouse-world .stage-view{background:transparent}
+.treehouse-world .room-art:has(.stage-view:not([hidden])) .treehouse-poster,.treehouse-world .room-art:has(video:not([hidden])) .treehouse-poster{display:none}
+.treehouse-world .room-copy h1{color:#fff0ae;text-shadow:0 3px #9e582b,0 5px #62364d}
+.treehouse-world .room-copy .speech{background:linear-gradient(145deg,#51395c,#392851);border-color:#dbb087ab}
+.treehouse-world .room-art .stage-controls{justify-content:center}.treehouse-world .room-art .stage-button{background:#342345ec;border-color:#ffda8780}
+@media (max-width:700px){
+ body[data-page=club] .club-world{width:auto;margin:0}
+ body[data-page=club] .world-stage{min-height:clamp(345px,62svh,468px);margin:0;border-radius:0 0 23px 23px;border-top:0;border-inline:0}
+ body[data-page=club] .world-stage-art img{object-position:center 45%}
+ body[data-page=club] .world-caption{padding:0 12px 12px;display:grid;gap:6px;justify-content:stretch;align-items:center}
+ .world-caption .world-welcome{padding:0 0 3px}
+ body[data-page=club] .world-caption h1{font-size:clamp(38px,10vw,62px)}
+ body[data-page=club] .world-caption p:last-child{font-size:.85rem}
+ .world-caption .pocket-actions{width:100%;margin:0}
+ .world-caption #biko-tour-start{justify-self:center;min-height:34px!important}
+ .world-ports,.world-parent{padding-inline:10px}
+ .world-gates{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 9px}
+ .world-gate{min-height:129px;aspect-ratio:1.11;border-radius:16px}
+ .world-gate:first-child{grid-column:1/-1;aspect-ratio:2.48}
+ .world-gate:first-child .gate-copy{text-align:start;padding-inline:14px}
+ .world-gate:first-child .gate-art img{object-position:center 58%}
+ .gate-copy{padding:6px 5px 8px}
+ .gate-copy strong{font-size:1.12rem}
+ .gate-copy small{font-size:.76rem}
+ .treehouse-world .room-art{height:clamp(220px,36svh,320px)!important}
+ .treehouse-world .room-art .stage-controls{bottom:7px}
+ body:has(.pocket-nav) .pocket-nav{background:linear-gradient(#223976,#172660);border-top-color:#8eb3ffbd}
+}
+@media (prefers-reduced-motion:reduce){.world-gate:hover,.world-gate:focus-visible{transform:none}}
+a.biko-shared-emblem{inline-size:clamp(106px,13vw,165px);block-size:clamp(58px,7vw,88px)}
+a.biko-shared-emblem img{filter:drop-shadow(0 2px 6px #292c8aa8)}
+body[data-page=club] .top,body[data-page=biko] .top{background:linear-gradient(180deg,#233997,#222365)}
+.treehouse-world .room-art{background:#402940 url('/club-scene/treehouse-wide.webp') center 47%/cover no-repeat}
+.treehouse-backdrop{right:auto!important;width:auto;max-width:62%;height:100%;object-fit:contain;object-position:0 50%;mask-image:linear-gradient(90deg,#000 18%,#000d 64%,transparent 97%)}
+.treehouse-world .room-art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#4e291912,transparent 25%,#351e4019 55%,#1c0b285c);pointer-events:none;z-index:0}
+.treehouse-world .room-art .treehouse-poster{z-index:1}
+@media(max-width:700px){a.biko-shared-emblem{inline-size:112px;block-size:58px}}
+/* The castle already carries the real logo. Don’t lay a second title over the cast. */
+.world-caption .world-welcome h1,.world-caption .world-welcome .overline{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
+.world-caption .world-welcome p:last-child{margin:0;color:#fff6d2;text-shadow:0 2px 5px #10092e}
+body[data-page=club] .world-stage{min-height:min(54vw,638px)}
+body[data-page=club] .world-stage-art img{object-position:center 59%}
+body[data-page=club] .world-stage::after{background:linear-gradient(180deg,transparent 62%,#1117461c 74%,#1c123fe2)}
+body[data-page=club] .world-caption{padding-bottom:20px}
+.treehouse-world .room-art{background:#47305a url('/club-scene/treehouse.webp') center 43%/cover no-repeat}
+.treehouse-world .room-art:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 51% 56%,#fde4aa22,transparent 54%),linear-gradient(0deg,#2d133a62,transparent 33%);z-index:1;pointer-events:none}
+.treehouse-world .stage-view{inset:2% 0 4%;z-index:2}
+.treehouse-world .stage-gl{margin-top:1.5%;scale:.89;transform-origin:50% 70%}
+.treehouse-world .room-tag,.treehouse-world .stage-controls{z-index:3}
+@media(max-width:700px){
+ body[data-page=club] .world-stage{min-height:clamp(345px,60svh,445px)}
+ body[data-page=club] .world-stage-art img{object-position:center 44%}
+ body[data-page=club] .world-caption{padding-bottom:12px}
+ .treehouse-world .stage-gl{scale:.96}
+}
+@media(max-width:700px){
+ body[data-page=club] .world-stage{display:grid;min-height:0;grid-template-rows:auto auto}
+ body[data-page=club] .world-stage-art{position:relative;inset:auto;display:block;height:clamp(245px,43svh,340px);width:100%;overflow:hidden}
+ body[data-page=club] .world-stage-art img{object-position:center 60%}
+ body[data-page=club] .world-stage::after{display:none}
+ body[data-page=club] .world-caption{position:relative;inset:auto;display:grid;align-items:center;padding:9px 11px 12px;background:radial-gradient(ellipse at 45% -50%,#7c53d7,#30327a 62%,#26245c)}
+ .world-caption .world-welcome{padding:0}
+ .world-caption .world-welcome p:last-child{font-size:.84rem;line-height:1.4}
+ .world-caption #pocket-progress{justify-self:center;text-align:center}
+}
+.treehouse-world .room-art .stage-button[aria-pressed=true]{background:linear-gradient(#ffe78b,#ffcd55);color:#292042;border-color:#fff6d0}.treehouse-world .room-art .stage-button[aria-pressed=true] span:first-child{color:#5b285c}
+.treehouse-world .room-art .stage-button[aria-pressed=true] span:last-child{color:#292042}
+
+.treehouse-world .room-art{background:#47305a}.treehouse-world .treehouse-backdrop{inset:0!important;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center 64%;mask-image:none}.treehouse-world .room-art:before{inset:0;background:radial-gradient(ellipse 22% 6% at 51% 88%,#42275a60,transparent 94%);z-index:1}
