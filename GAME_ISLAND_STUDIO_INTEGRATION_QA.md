@@ -1,0 +1,4 @@
+# Game Island to Secret of the Floating Island, review-only
+Base: work/chatgpt-game-island at b7da1ef899b654f399bef9220bd955a9fd84c30d.
+Adds a built-in, allowlisted floating-island route to the catalog card and featured button, leaving existing mini-games unchanged. Metadata overrides and hidden state can be consumed for this ID when present in client content; this does not register the game in the owner backend or prove the real owner publish flow. The included game review copy has no shop links or payment UI.
+Chromium simulated mobile widths 320, 375, 430; Arabic and English. Each case checked card and featured navigation, game language, return link, visibility controlled by a mocked content response, and that external links from configuration are not accepted. No production merge, deploy or shop integration.

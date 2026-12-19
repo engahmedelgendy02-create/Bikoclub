@@ -7,6 +7,7 @@ ar:{doc:"جزيرة الألعاب | BIKO CLUB",home:"النادي",stories:"ا�
 en:{doc:"Game Island | BIKO CLUB",home:"Club home",stories:"Stories",quests:"Adventures",eyebrow:"Let’s play",spotlight:"Featured game",title:"Game Island",intro:"Open any game and play in your browser. No downloads or sign-in.",featured:"Play Treasure Maze",allGames:"Game library",searchLabel:"Search",search:"Find a game",noResults:"No games match your search.",back:"All games",visit:"Visit Biko’s room",privacy:"These games have no ads or tracking.",all:"All",think:"Puzzles",action:"Speed",creative:"Coloring",play:"Play now",games:"games",again:"Start over",go:"Start",pause:"Pause",resume:"Resume",left:"Left",right:"Right",up:"Up",down:"Down",stars:"Stars",moves:"Moves",shine:"Well done! You found the treasure.",need:"Collect the stars first.",blocked:"This route is blocked.",searching:"Collect the stars, then reach the chest.",mazeKeys:"Use the controls or the arrow keys.",slideKeys:"Slide the pieces next to the empty square to arrange 1 through 8.",slideWin:"Great work! Every tile is in place.",empty:"Empty",watch:"Watch the order first.",repeat:"Your turn! Repeat the sequence.",sequenceWin:"Well done! You finished all five rounds.",sequenceOops:"Different order. Try again.",round:"Round",yellow:"Yellow",blue:"Blue",green:"Green",pink:"Pink",turn:"Your turn.",ticWin:"Well played! You made a line.",ticLose:"Biko won this round. Try again!",tie:"Nice tie!",score:"Score",lives:"Tries left",spaceWin:"Well done! You gathered 8 stars.",spaceLose:"Round over. You can start again.",spaceKeys:"Move the ship left or right. Catch stars and avoid rocks.",paused:"Game paused.",easier:"Relaxed mode",yes:"On",no:"Off",spaceReady:"Press Start when you’re ready."}
 };
 const games=[
+["floating-island","think","💎","club-scene/gate-quest.webp","#6343a0",["سرّ الجزيرة الطائرة","ثلاثة ألغاز وترقيات تُكتسب باللعب."],["Secret of the Floating Island","Three puzzles and upgrades earned by playing."]],
 ["maze","action","🧭","club-stories-media/oasis-04.webp","#526fbb",["متاهة الكنز","اجمع النجوم واعثر على الصندوق."],["Treasure Maze","Find the stars and reach the chest."]],
 ["space","action","🚀","club-scene/gate-quest.webp","#623caf",["رحلة بين النجوم","قد سفينتك واجمع النجوم."],["Star Flight","Steer your ship and collect stars."]],
 ["slide","think","🧩","club-stories-media/oasis-01.webp","#476ba3",["رتّب القطع","حرّك قطع اللغز إلى أماكنها."],["Tile Shuffle","Slide the pieces into the right places."]],
@@ -16,6 +17,8 @@ const games=[
 ["memory","think","🃏","club-scene/gate-books.webp","#4269a8",["بطاقات المغامرة","اقلب البطاقات وطابق كل صورتين."],["Adventure Cards","Turn over cards to find matching pairs."],"match-title"]
 ].map(([id,cat,icon,img,color,ar,en,anchor])=>({id,cat,icon,img,color,ar,en,anchor}));
 const gameList=()=>configured??games;
+const routes=Object.freeze({"floating-island":"/game-studio/index.html"});
+const gameRoute=id=>Object.hasOwn(routes,id)?routes[id]:null;
 function applyCatalog(rows){
  if(!Array.isArray(rows))return;
  const byId=new Map(games.map(g=>[g.id,g])),next=[];
@@ -52,7 +55,7 @@ function catalog(){
  $("grid").textContent="";$("counter").textContent=num(active.length)+" "+t("games");$("not-found").hidden=!!active.length;
  for(const g of active){
   const link=elem("a","card"),art=elem("div","art"),cover=elem("img","game-cover"),ico=elem("span","icon",g.icon),body=elem("div","text");
-  link.href=g.anchor?loc("/club-play.html")+"#"+g.anchor:"#"+g.id;
+  link.href=gameRoute(g.id)?loc(gameRoute(g.id)):g.anchor?loc("/club-play.html")+"#"+g.anchor:"#"+g.id;
   link.dataset.game=g.id;cover.src="/"+g.img;cover.alt="";cover.loading="lazy";art.style.setProperty("--color",g.color);art.append(cover);
   ico.setAttribute("aria-hidden","true");art.append(ico);
   body.append(elem("div","type",t(g.cat)),elem("h3","",g[lang][0]),elem("p","",g[lang][1]),elem("span","call",t("play")));
@@ -70,7 +73,7 @@ function translate(){
 function go(id){if(location.hash!=="#"+id)location.hash=id;}
 function closeGame(){const url=new URL(location.href);url.hash="";history.pushState(null,"",url);screen();($("featured-panel").hidden?$("search"):$("feature")).focus();}
 function screen(force=false){
- const key=location.hash.slice(1),g=gameList().find(x=>x.id===key&&!x.anchor);
+ const key=location.hash.slice(1),g=gameList().find(x=>x.id===key&&!x.anchor&&!gameRoute(x.id));
  if(!force&&current===(g?.id||""))return;
  cleanup();cleanup=()=>{};serial++;current=g?.id||"";$("screen").hidden=!g;$("catalog").hidden=!!g;$("game").textContent="";say("");
  if(g){$("gameTitle").textContent=g[lang][0];$("gameIcon").textContent=g.icon;$("gameIntro").textContent=g[lang][1];run[g.id]();$("gameTitle").focus();}
@@ -180,7 +183,7 @@ function space(){
 const run={maze,slide,sequence,tic,space};
 $("feature").addEventListener("click",()=>{
  const g=gameList()[0];if(!g)return;
- if(g.anchor)location.assign(loc("/club-play.html")+"#"+g.anchor);else go(g.id);
+ if(gameRoute(g.id))location.assign(loc(gameRoute(g.id)));else if(g.anchor)location.assign(loc("/club-play.html")+"#"+g.anchor);else go(g.id);
 });
 $("back").addEventListener("click",closeGame);$("search").addEventListener("input",catalog);
 $("lang").addEventListener("click",()=>{
