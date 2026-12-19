@@ -208,7 +208,17 @@ export async function createBikoCpuRenderer({onLost}={}){
    for(const [x,y,theta,spin] of [[mx,my-rad,0,0],[mx+rad,my,TAU/4,-TAU/4],[mx,my+rad,TAU/2,TAU/2],[mx-rad,my,-TAU/4,TAU/4]]){
     core.raster({...base,x0:Math.round(x-tile/2),y0:Math.round(y-tile/2),tileW:tile,tileH:tile,theta,spin,dist:3.85,center:.94});
    }
-  }else {const z=c(zoom,.55,1.05);core.raster({...base,theta:yaw,dist:(compact?4.95:4.38)/z,center:.99/z});}
+  }else {
+   const z=c(zoom,.55,1.05);
+   // Keep feet above the room controls, even when the buttons wrap.
+   // The projection already leaves a small floor margin. Use 4% of it
+   // for overlap and resize the projection only, never the pixel buffer.
+   const bar=mode==='room'&&!compact&&host.parentElement?.querySelector('.stage-controls');
+   const rect=bar&&bar.getBoundingClientRect();
+   const overlap=rect?.height?c((box.bottom-rect.top)/box.height-.04,0,.45):0;
+   const tileH=Math.round(h*(1-overlap));
+   core.raster({...base,tileH,theta:yaw,dist:(compact?4.95:4.38)/z,center:.99/z});
+  }
   // Patch isolated one-pixel pinholes between nearby rig-split triangles, not the silhouette.
  const p=image.data;
  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
