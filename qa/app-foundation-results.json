@@ -1,0 +1,168 @@
+{
+  "manifest": {
+    "status": 200,
+    "contentType": "application/manifest+json",
+    "id": "/club.html",
+    "start": "/club.html",
+    "scope": "/",
+    "display": "standalone",
+    "icons": [
+      {
+        "src": "/pwa-icon/192",
+        "sizes": "192x192",
+        "type": "image/png",
+        "purpose": "any"
+      },
+      {
+        "src": "/pwa-icon/512",
+        "sizes": "512x512",
+        "type": "image/png",
+        "purpose": "any"
+      },
+      {
+        "src": "/pwa-icon/512",
+        "sizes": "512x512",
+        "type": "image/png",
+        "purpose": "maskable"
+      }
+    ]
+  },
+  "icons": [
+    {
+      "url": "/pwa-icon/192",
+      "status": 200,
+      "type": "image/png",
+      "width": 192,
+      "height": 192
+    },
+    {
+      "url": "/pwa-icon/512",
+      "status": 200,
+      "type": "image/png",
+      "width": 512,
+      "height": 512
+    }
+  ],
+  "routes": [
+    {
+      "url": "/",
+      "status": 200,
+      "final": "/club.html"
+    },
+    {
+      "url": "/club.html",
+      "status": 200,
+      "final": "/club.html"
+    },
+    {
+      "url": "/club-biko.html",
+      "status": 200,
+      "final": "/club-biko.html"
+    },
+    {
+      "url": "/club-watch.html",
+      "status": 200,
+      "final": "/club-watch.html"
+    },
+    {
+      "url": "/club-arcade.html",
+      "status": 200,
+      "final": "/club-arcade.html"
+    },
+    {
+      "url": "/club-stories.html",
+      "status": 200,
+      "final": "/club-stories.html"
+    },
+    {
+      "url": "/club-play.html",
+      "status": 200,
+      "final": "/club-play.html"
+    },
+    {
+      "url": "/club-family.html",
+      "status": 200,
+      "final": "/club-family.html"
+    },
+    {
+      "url": "/club-quests.html",
+      "status": 200,
+      "final": "/club-quests.html"
+    },
+    {
+      "url": "/club-install.html",
+      "status": 200,
+      "final": "/club-install.html"
+    }
+  ],
+  "frames": [
+    {
+      "width": 320,
+      "lang": "ar",
+      "actual": "ar",
+      "dir": "rtl",
+      "client": 305,
+      "scroll": 305,
+      "manifest": "/club.webmanifest",
+      "guideAndroid": true,
+      "guideIOS": true
+    },
+    {
+      "width": 375,
+      "lang": "ar",
+      "actual": "ar",
+      "dir": "rtl",
+      "client": 360,
+      "scroll": 360,
+      "manifest": "/club.webmanifest",
+      "guideAndroid": true,
+      "guideIOS": true
+    },
+    {
+      "width": 430,
+      "lang": "ar",
+      "actual": "ar",
+      "dir": "rtl",
+      "client": 430,
+      "scroll": 430,
+      "manifest": "/club.webmanifest",
+      "guideAndroid": true,
+      "guideIOS": true
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "actual": "en",
+      "dir": "ltr",
+      "client": 305,
+      "scroll": 305,
+      "manifest": "/club.webmanifest",
+      "guideAndroid": true,
+      "guideIOS": true
+    },
+    {
+      "width": 375,
+      "lang": "en",
+      "actual": "en",
+      "dir": "ltr",
+      "client": 360,
+      "scroll": 360,
+      "manifest": "/club.webmanifest",
+      "guideAndroid": true,
+      "guideIOS": true
+    },
+    {
+      "width": 430,
+      "lang": "en",
+      "actual": "en",
+      "dir": "ltr",
+      "client": 415,
+      "scroll": 415,
+      "manifest": "/club.webmanifest",
+      "guideAndroid": true,
+      "guideIOS": true
+    }
+  ],
+  "serviceWorkerCount": 0,
+  "pass": true
+}
