@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111949">
+<title>BIKO CLUB | صفحة بيكو</title><link rel="icon" href="/biko/front.webp"><link rel="stylesheet" href="/club-media/club.css"><script defer src="/club-media/club.js"></script>
+</head><body data-page="biko">
+<a class="skip" href="#main" data-ar="انتقل للمحتوى" data-en="Skip to content">انتقل للمحتوى</a>
+<header class="top"><nav class="nav" aria-label="BIKO CLUB">
+<a class="brand" href="/club.html"><svg aria-hidden="true" viewBox="45 5 278 135"><image href="/club-media/map.webp" width="1672" height="941"/></svg><span class="sr-only">BIKO CLUB</span></a>
+<div class="nav-links"><a href="/club.html" data-ar="خريطة النادي" data-en="Club map">خريطة النادي</a><a href="/club-biko.html" aria-current="page" data-ar="قابل بيكو" data-en="Meet Biko">قابل بيكو</a></div>
+<div class="utilities"><button class="small" type="button" data-parents data-ar="للأهل" data-en="Parents">للأهل</button><button class="small lang" type="button" data-lang>English</button></div>
+</nav></header>
+<main id="main" class="main room">
+<a class="back" href="/club.html" data-ar="‹ رجوع لخريطة النادي" data-en="‹ Back to the club map">‹ رجوع لخريطة النادي</a>
+<div class="room-grid">
+<div class="room-art">
+<svg viewBox="950 611 421 407" preserveAspectRatio="xMidYMid slice" role="img" aria-label="بيكو في بيت الشجرة"><image href="/club-media/world-sheet.webp" width="1536" height="1024"/></svg>
+<div class="room-tag"><i aria-hidden="true"></i><span data-ar="غرفة بيكو · بيت الشجرة" data-en="BIKO’S ROOM · TREEHOUSE">غرفة بيكو · بيت الشجرة</span></div>
+<video id="move-video" hidden playsinline muted preload="none"></video>
+<button id="close-move" class="close-move small" type="button" hidden data-ar="رجوع للغرفة" data-en="Back to the room">رجوع للغرفة</button>
+</div>
+<div class="room-copy">
+ <p class="overline" data-ar="مرشدك في النادي" data-en="YOUR CLUB GUIDE">مرشدك في النادي</p>
+ <h1 data-ar="أهلًا، أنا بيكو!" data-en="Hi, I’m Biko!">أهلًا، أنا بيكو!</h1>
+ <p class="lead" data-ar="تعال أعرفك على النادي، نحكي حكاية، أو نحل لغز سوا." data-en="Let’s explore the club, share a story, or solve a puzzle together.">تعال أعرفك على النادي، نحكي حكاية، أو نحل لغز سوا.</p>
+ <div class="speech">
+  <img src="/biko/front.webp" width="48" height="48" alt="">
+  <div><span class="speaker" data-ar="بيكو بيقول" data-en="BIKO SAYS">بيكو بيقول</span><p id="reply" dir="auto" aria-live="polite">مرحبًا! أنا بيكو، مرشدك في النادي. ماذا نجرّب اليوم؟</p></div>
+ </div>
+ <div class="actions" aria-label="Biko’s activities">
+ <button type="button" class="choice gold" data-act="intro"><span aria-hidden="true">◉</span><span data-ar="اسمع بيكو" data-en="Hear Biko">اسمع بيكو</span></button>
+ <button type="button" class="choice" data-act="guide"><span aria-hidden="true">⌖</span><span data-ar="عرّفني بالنادي" data-en="Show me the club">عرّفني بالنادي</span></button>
+ <button type="button" class="choice pink" data-act="story"><span aria-hidden="true">▣</span><span data-ar="احكيلي حكاية" data-en="Tell me a story">احكيلي حكاية</span></button>
+ <button type="button" class="choice cyan" data-act="game"><span aria-hidden="true">◇</span><span data-ar="ساعدني في لعبة" data-en="Help me play">ساعدني في لعبة</span></button>
+ <button type="button" class="choice" data-act="dance"><span aria-hidden="true">♫</span><span data-ar="ارقص يا بيكو" data-en="Dance, Biko">ارقص يا بيكو</span></button>
+ <button type="button" class="choice" data-act="encourage"><span aria-hidden="true">✦</span><span data-ar="شجّعني يا بيكو" data-en="Cheer me on">شجّعني يا بيكو</span></button>
+ </div>
+ <audio id="voice-player" preload="none"></audio><small id="audio-state" class="audio-status" role="status"></small>
+</div></div>
+<section class="activity-area" id="activity" hidden aria-labelledby="activity-title"></section>
+</main>
+<footer class="footer"><span dir="ltr">BIKO CLUB</span><small data-ar="ردود وحكايات مختارة مسبقًا · لا ميكروفون في الصفحة" data-en="Curated stories and replies · no microphone on this page">ردود وحكايات مختارة مسبقًا · لا ميكروفون في الصفحة</small></footer>
+<dialog id="parents" aria-labelledby="parents-title"><button type="button" class="close" data-close aria-label="Close">×</button><h2 id="parents-title" data-ar="عن التجربة للأهل" data-en="About this preview">عن التجربة للأهل</h2><p data-ar="بيكو مرشد بأزرار وردود جاهزة، مش شات مفتوح. الصوت يبدأ بالضغط، ومفيش حساب طفل أو ميكروفون أو رفع تسجيلات في الصفحة دي." data-en="Biko is a guide with curated controls, not an open chat. Audio starts after a tap. There is no child account, microphone, or voice upload on this page.">بيكو مرشد بأزرار وردود جاهزة، مش شات مفتوح. الصوت يبدأ بالضغط، ومفيش حساب طفل أو ميكروفون أو رفع تسجيلات في الصفحة دي.</p><p class="credits">Motion adapted for the Meshy-generated Biko character. Arabic voice demo: <a href="https://www.clartts.com/" rel="noopener">ClArTTS</a> (CC BY 4.0), generated locally with Piper.</p></dialog>
+</body></html>

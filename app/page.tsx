@@ -53,7 +53,7 @@ export default function Page(){
  function toggle3D(){setEnable3d(v=>!v);setRender(enable3d?"fallback":"loading");}
  const status=listening?tr("Listening","بيسمعك"):talk?tr("Speaking","بيتكلم"):acting&&mood==="happy"?tr("Expressing reply","بيعبّر عن الرد"):emotion[mood][ar?1:0];
  return <main className="v13" dir={ar?"rtl":"ltr"}>
-  <header className="v13-header"><div className="v13-brand"><img src="/biko/front.webp" alt=""/><div><strong>BIKO <span>CLUB</span></strong><small>MAGIC COMPANION</small></div></div><div className="v13-actions"><button className="v13-icon" onClick={changeLang}>{ar?"EN":"عربي"}</button><button className="v13-icon" aria-label={tr("Settings","الإعدادات")} onClick={()=>setSettings(true)}><Settings size={20}/></button></div></header>
+  <header className="v13-header"><div className="v13-brand"><img src="/biko/front.webp" alt=""/><div><strong>BIKO <span>CLUB</span></strong><small>MAGIC COMPANION</small></div></div><div className="v13-actions"><a href="/club.html" style={{color:"#ffdf8d",fontWeight:750,whiteSpace:"nowrap",fontSize:13}}>{tr("BIKO Club map","خريطة النادي")}</a><button className="v13-icon" onClick={changeLang}>{ar?"EN":"عربي"}</button><button className="v13-icon" aria-label={tr("Settings","الإعدادات")} onClick={()=>setSettings(true)}><Settings size={20}/></button></div></header>
   <div className="v13-wrap">
    <div className="v13-intro"><span className="v13-eyebrow"><Sparkles size={15}/>{tr("Interactive story guide","مرشد المغامرات التفاعلي")}</span><h1>{tr("Meet Biko!","أهلاً، أنا بيكو!")}</h1><p>{tr("Explore our world, tell stories and play together.","اكتشف عالمنا، اسمع الحكايات وجرب الفوازير.")}</p></div>
    <div className="v13-layout">
