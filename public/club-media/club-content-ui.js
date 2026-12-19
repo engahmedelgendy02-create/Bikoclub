@@ -51,7 +51,7 @@
   function watchList(){
     if(!watch)return;
     const starter={id:'intro',titleAr:'قابل بيكو',titleEn:'Meet Biko',local:true};
-    const items=[starter,...(content.videos||[]).filter(v=>safe(v.url)&&prop(v,'title'))];watch.replaceChildren();
+    const items=[starter,...(content.videos||[]).filter(v=>v.visible!==false&&safe(v.url)&&prop(v,'title'))];watch.replaceChildren();
     const list=node('div',null,'dest-grid');
     for(const v of items){
       const b=node('button',prop(v,'title'),'dest-card watch-choice');b.type='button';

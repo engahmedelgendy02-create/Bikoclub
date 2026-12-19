@@ -13,7 +13,7 @@ const kinds: Record<string,readonly string[]> = {
  arcade:['titleAr','titleEn','descriptionAr','descriptionEn','visible'],
  replies:['qAr','qEn','aAr','aEn','audioAr','audioEn'],
  products:['nameAr','nameEn','descriptionAr','descriptionEn','url','imageUrl','contextId','placements'],
- videos:['titleAr','titleEn','url','posterUrl','productId'],
+ videos:['titleAr','titleEn','url','posterUrl','productId','visible'],
  plans:['titleAr','titleEn','descriptionAr','descriptionEn','url'],
  promos:['titleAr','titleEn','descriptionAr','descriptionEn','url'],
  stories:['titleAr','titleEn','summaryAr','summaryEn','visible'],
@@ -71,6 +71,9 @@ export function normalize(input:unknown, fallback=false):ClubState {
  return result;
 }
 function decode(raw:string){try{return normalize(JSON.parse(raw),true)}catch{return defaults}}
+function publicState(state:ClubState):ClubState {
+ return {...state,videos:state.videos.filter(video=>video.visible!==false)};
+}
 function requireOwner(req:Request){
  const id=req.headers.get('oai-authenticated-user-id');
  if(!id)return 401;
@@ -89,9 +92,9 @@ export async function clubContent(req:Request,env:Cloudflare.Env,path:string):Pr
  const admin=path==='/api/club-admin';
  if(admin){const allowed=requireOwner(req);if(allowed!==200)return j({error:allowed===401?'Sign in with the owner account.':'Only the club owner can manage content.'},allowed);}
  if(req.method==='GET'){
-  if(!env.DB)return admin?j({error:'The content database is unavailable.'},503):j({state:defaults});
-  try{const row=await stored(env.DB);if(admin)return row?j(view(row)):j({error:'The content database has not been initialized.'},503);return j({state:row?decode(row.published):defaults,revision:row?.revision??null});}
-  catch{return admin?j({error:'Could not load the content database.'},503):j({state:defaults});}
+  if(!env.DB)return admin?j({error:'The content database is unavailable.'},503):j({state:publicState(defaults)});
+  try{const row=await stored(env.DB);if(admin)return row?j(view(row)):j({error:'The content database has not been initialized.'},503);return j({state:publicState(row?decode(row.published):defaults),revision:row?.revision??null});}
+  catch{return admin?j({error:'Could not load the content database.'},503):j({state:publicState(defaults)});}
  }
  if(!admin||req.method!=='PUT')return j({error:'Method not allowed.'},405);
  const url=new URL(req.url);
