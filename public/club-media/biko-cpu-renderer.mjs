@@ -177,25 +177,66 @@ async function load(){
   ctx.drawImage(bmp,0,0);bmp.close?.();return {model:decodeBikoCpuMesh(buffer,bones),texture:ctx.getImageData(0,0,cv.width,cv.height),levels,visemes};
  }).catch(err=>{dataPromise=null;throw err});
 }
+// Room only. A faster phone may earn one sharpness upgrade; a slow device
+// returns to the old cap (or below), with no repeated retry this session.
+export function roomQuality(state,ms,dpr){
+ const {cap,raised,fast,slow}=state;
+ let nextCap=cap, nextRaised=raised, nextFast=ms<=12?fast+1:Math.max(0,fast-2);
+ let nextSlow=ms>23?slow+1:Math.max(0,slow-1);
+ if(cap===560&&!raised&&dpr>=2&&nextFast>=22){nextCap=700;nextRaised=true;nextFast=nextSlow=0;}
+ else if(nextSlow>=(cap>560?3:6)&&cap>400){
+  nextCap=cap>560?560:cap===560?480:400;
+  nextRaised=true;nextFast=nextSlow=0;
+ }
+ return {cap:nextCap,raised:nextRaised,fast:nextFast,slow:nextSlow};
+}
+// Mesh-split pinholes may span two pixels. Fill a one/two pixel gap only
+// when it's bracketed on both axes and the opposing depths agree. Queue
+// writes so a synthetic pixel cannot grow the repair in the same frame.
+export function repairRoomGaps(p,w,h,depth,changes,twoPixels=false){
+ let n=0;const step=w*4;
+ for(let y=2;y<h-2;y++)for(let x=2;x<w-2;x++){
+  const j=y*w+x,o=j*4;
+  if(p[o+3])continue;
+  let a=-1,b=1,up=-w,down=w;
+  if(twoPixels){
+   if(!p[o-4+3])a=-2;if(!p[o+4+3])b=2;
+   if(!p[o-step+3])up=-2*w;if(!p[o+step+3])down=2*w;
+   if(b-a>3||down-up>3*w)continue;
+  }
+  if(!p[o+a*4+3]||!p[o+b*4+3]||!p[o+up*4+3]||!p[o+down*4+3])continue;
+  const da=depth[j+a],db=depth[j+b],dc=depth[j+up],dd=depth[j+down];
+  if(Math.max(da,db,dc,dd)-Math.min(da,db,dc,dd)>.006||n+3>changes.length)continue;
+  changes[n++]=j;changes[n++]=(b-a<=(down-up)/w)?a:up;changes[n++]=(b-a<=(down-up)/w)?b:down;
+ }
+ for(let k=0;k<n;k+=3){
+  const o=changes[k]*4,a=o+changes[k+1]*4,b=o+changes[k+2]*4;
+  for(let ch=0;ch<3;ch++)p[o+ch]=(p[a+ch]+p[b+ch])>>1;
+  p[o+3]=255;
+ }
+ return n/3;
+}
 export async function createBikoCpuRenderer({onLost}={}){
  const {model,texture,levels,visemes}=await load(), core=createBikoCpuCore(model,texture);
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{alpha:true});
  if(!ctx)throw Error('Canvas2D unavailable');
  const contextLost=()=>onLost?.();canvas.addEventListener('contextlost',contextLost);
  canvas.className='stage-gl stage-cpu';canvas.dataset.bikoRenderer='cpu';canvas.style.cssText='height:100%;width:100%;display:block;object-fit:contain;';
- let image,depth,disposed=false,last=-Infinity,yaw=0,lastMode,cap=560,slow=0;
+ let image,depth,changes,disposed=false,last=-Infinity,yaw=0,lastMode;
+ let quality={cap:560,raised:false,fast:0,slow:0};
  function render({mode,host,time=0,audio,orbit=0,gesture,reduced=false,size=.91,compact=false,zoom=1}){
   if(disposed||!host||mode==='off'||document.hidden)return;
   const newHost=canvas.parentElement!==host;
   if(newHost)host.replaceChildren(canvas);
-  const box=host.getBoundingClientRect(),limit=compact?280:mode==='portal'?340:cap;
-  const fit=Math.min(compact?1.4:2.1,limit/Math.max(1,box.width,box.height));
+  const highRoom=mode==='room'&&!compact, dpr=globalThis.devicePixelRatio||1;
+  const box=host.getBoundingClientRect(),limit=compact?280:mode==='portal'?340:quality.cap;
+  const fit=Math.min(compact?1.4:highRoom&&quality.cap>560?Math.min(2.5,Math.max(dpr,2.1)):2.1,limit/Math.max(1,box.width,box.height));
   const w=Math.max(2,Math.round(box.width*fit)),h=Math.max(2,Math.round(box.height*fit));
   if(w<4||h<4)return;
   let changed=newHost||mode!==lastMode||w!==canvas.width||h!==canvas.height||!image;
   if(!changed&&time>=last&&time-last<(mode==='portal'?.09:compact?.065:.048))return;
   const began=performance.now();
-  if(changed||!image){canvas.width=w;canvas.height=h;image=ctx.createImageData(w,h);depth=new Float32Array(w*h);}
+  if(changed||!image){canvas.width=w;canvas.height=h;image=ctx.createImageData(w,h);depth=new Float32Array(w*h);changes=new Int32Array(12288);}
   last=time;lastMode=mode;
   // Always react to keyboard/pointer orbit before painting; eased yaw persists across requests.
   const aim=mode==='room'&&Number.isFinite(orbit)?orbit:0;
@@ -221,7 +262,8 @@ export async function createBikoCpuRenderer({onLost}={}){
   }
   // Patch isolated one-pixel pinholes between nearby rig-split triangles, not the silhouette.
  const p=image.data;
- for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+ if(highRoom)repairRoomGaps(p,w,h,depth,changes,quality.cap>560);
+ else for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
   const o=(y*w+x)*4;if(p[o+3])continue;
   const a=o-4,b=o+4,c=o-4*w,d=o+4*w;
   if(p[a+3]&&p[b+3]&&p[c+3]&&p[d+3]){
@@ -229,10 +271,7 @@ export async function createBikoCpuRenderer({onLost}={}){
   }
  }
  ctx.putImageData(image,0,0);
- if(mode==='room'&&!compact){
-  slow=performance.now()-began>23?slow+1:Math.max(0,slow-1);
-  if(slow>=6&&cap>400){cap=cap===560?480:400;slow=0;}
+ if(highRoom)quality=roomQuality(quality,performance.now()-began,dpr);
  }
- }
- return {kind:'cpu',render,dispose(){disposed=true;canvas.removeEventListener('contextlost',contextLost);canvas.remove();image=null;depth=null;}};
+ return {kind:'cpu',render,dispose(){disposed=true;canvas.removeEventListener('contextlost',contextLost);canvas.remove();image=null;depth=null;changes=null;}};
 }
