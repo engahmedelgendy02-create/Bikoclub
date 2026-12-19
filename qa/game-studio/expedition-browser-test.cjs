@@ -1,0 +1,9 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs');
+const url=process.env.BIKO_EXPEDITION_URL||'http://127.0.0.1:4380/game-studio/expedition.html',out=process.env.BIKO_EVIDENCE_DIR||__dirname;
+(async()=>{const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});try{for(const width of [320,375,430])for(const lang of ['ar','en']){
+ const page=await browser.newPage({viewport:{width,height:760},isMobile:true,hasTouch:true,deviceScaleFactor:1});const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.clock.install();await page.goto(url+'?lang='+lang);
+ assert.equal(await page.locator('html').getAttribute('dir'),lang==='ar'?'rtl':'ltr');
+ await page.locator('#profile').selectOption('junior');await page.locator('#primary').tap();await page.locator('#help').tap();assert.ok(await page.locator('#biko-help').isVisible());await page.locator('#continue').tap();await page.locator('body').click({position:{x:4,y:4}});await page.keyboard.down('ArrowRight');await page.clock.runFor(10500);await page.keyboard.up('ArrowRight');
+ assert.equal(await page.locator('#points').innerText(),'20');assert.equal(await page.locator('#medals span').count(),1);
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),await page.evaluate(()=>document.documentElement.clientWidth));await page.screenshot({path:path.join(out,'expedition-junior-'+width+'-'+lang+'.png'),fullPage:true});await page.locator('#profile').selectOption('master');await page.locator('#primary').tap();await page.clock.runFor(100);await page.screenshot({path:path.join(out,'expedition-master-'+width+'-'+lang+'.png'),fullPage:true});assert.deepEqual(errors,[]);await page.close();console.log('PASS',width,lang);
+ }}finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});

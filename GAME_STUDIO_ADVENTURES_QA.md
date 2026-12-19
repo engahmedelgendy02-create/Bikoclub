@@ -1,0 +1,12 @@
+# Three additional games — review only
+Ahmed explicitly requested further games after the initial approved Floating Island. Implemented solely in public/game-studio; existing Arcade, Store, Owner, Home and other team files unchanged. All characters are existing Biko artwork (/biko/front.webp), existing brand logo and scenery. Treat the additional modes as review candidates pending Dot approval and mobile verification, not live catalog entries.
+
+- Star Flight: continuous lane-based flight, collectible stars, storms, hit energy, time/distance progression, earned boost, finish requires six stars, loss/replay.
+- Valley Dash: separate faster lane race configuration, rocks, five crystal requirement, earned acceleration/temporary collision protection. It is a Biko dash, not a car simulator; no new character/vehicle asset fabricated.
+- Pearl Quest: 6×6 maze with reefs, limited oxygen, finite refill bubbles, three pearls and exit, loss/replay.
+- Local session badges earned from completion; gold aura on replay of a completed action game. No purchases, accounts, tracking, persistent scores or public rankings. Parent-labeled expandable link to existing shop interstitial, not authenticated identity check.
+- Arabic (simplified standard) and English, touch-compatible tap controls and keyboard arrows, pause for action games, language preserved on studio routes.
+- Stable paths /game-studio/adventures.html?game=flight, ?game=race, ?game=dive; optional &lang=en. Floating island links to this page only within Game Studio. Owner registry proposal: biko-star-flight, biko-valley-dash, biko-pearl-quest, allowlisted paths/assets, draft/publish, ordering, localized metadata; no live catalog registration yet.
+
+## Actual tests
+Node advances real engine state through both action games to winning condition and loss on collision; verifies bounds and boost, and breadth-first solves Pearl Quest with oxygen/refill/pearls/exit. PASS `node public/game-studio/adventures-engine.test.mjs`. The earlier three-puzzle island engine test also passed. JS syntax checked. Browser test and screenshot script is qa/game-studio/adventures-browser-test.cjs; run in a proper Chrome/Playwright environment with public served on loopback. Chromium executable is unavailable here; no successful mobile browser screenshots claimed. Tests must be run at 320/375/430 AR/EN, plus physical device checks before release. Not a 3D rigged game. No merge, deploy, production migration.
