@@ -1,0 +1,24 @@
+const {chromium}=require('playwright');const assert=require('node:assert/strict');const fs=require('node:fs');
+const url=process.env.BIKO_TEST_URL || 'http://127.0.0.1:4380/game-studio/index.html';const shots=process.env.BIKO_EVIDENCE_DIR||__dirname;
+(async()=>{const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});let cases=[];
+try{for(const [w,h] of [[320,568],[375,667],[430,932]])for(const lang of ['ar','en']){
+const page=await browser.newPage({viewport:{width:w,height:h},isMobile:true,hasTouch:true,deviceScaleFactor:1});const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+': '+r.url())});
+await page.goto(url+'?lang='+lang);await page.locator('#board .cell').last().waitFor();await page.locator('.hero-biko').evaluate(i=>i.decode());await page.locator('.hero-cell img').evaluate(i=>i.decode());assert.equal(await page.locator('html').getAttribute('dir'),lang==='ar'?'rtl':'ltr');
+const layout=()=>page.evaluate(()=>({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,target:Math.min(...[...document.querySelectorAll('#controls button,#reset,#lang')].filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect().height)),images:[...document.images].filter(i=>!i.complete||!i.naturalWidth).length}));
+const first=await layout();assert.equal(first.client,first.scroll);assert.ok(first.target>=44);assert.equal(first.images,0);
+if(w===375&&lang==='ar'||w===430&&lang==='en')await page.screenshot({path:shots+'/BIKO-floating-island-'+w+'-'+lang+'.jpg',type:'jpeg',quality:85,fullPage:true});
+await page.locator('[data-move=left]').tap();assert.equal(await page.locator('.hero-cell').getAttribute('data-cell'),'20');
+await page.keyboard.press('ArrowUp');assert.equal(await page.locator('.hero-cell').getAttribute('data-cell'),'15');
+await page.locator('#reset').tap();assert.equal(await page.locator('.hero-cell').getAttribute('data-cell'),'20');
+const moves='up up up up down down down down right right right right left left up up up up down down right right up up'.split(' ');
+for(const move of moves)await page.locator('[data-move='+move+']').tap();
+assert.equal(await page.locator('#gems').innerText(),'3 / 3');assert.ok(await page.locator('#next').isVisible());assert.equal(await page.locator('.reward.earned').count(),1);await page.locator('#next').tap();assert.equal(await page.locator('#progress').innerText(),'2 / 3');
+assert.equal(await page.locator('[data-glyph]').first().isDisabled(),true);await page.locator('.memory-ready').tap();await page.locator('[data-glyph="0"]').tap();assert.equal((await page.locator('.sequence').innerText()).replace(/\s/g,''),'••••');await page.locator('.memory-ready').tap();await page.locator('.memory-ready').tap();
+for(let i of [2,0,1,2])await page.locator('[data-glyph="'+i+'"]').tap();
+assert.ok(await page.locator('#next').isVisible());assert.equal(await page.locator('.reward.earned').count(),2);if(w===375&&lang==='ar')await page.screenshot({path:shots+'/BIKO-floating-island-memory.jpg',type:'jpeg',quality:85,fullPage:true});
+await page.locator('#next').tap();assert.equal(await page.locator('#progress').innerText(),'3 / 3');for(let i of [0,4,8])await page.locator('[data-lantern="'+i+'"]').tap();assert.equal(await page.locator('[data-lantern].lit').count(),9);assert.equal(await page.locator('.reward.earned').count(),3);assert.ok(await page.locator('body').evaluate(e=>e.classList.contains('golden-wing')));const final=await layout();assert.equal(final.client,final.scroll);
+if(w===430&&lang==='en')await page.screenshot({path:shots+'/BIKO-floating-island-earned.jpg',type:'jpeg',quality:85,fullPage:true});
+assert.equal(await page.locator('#shop').isVisible(),false);await page.locator('#parents').tap();assert.equal(await page.locator('#shop a').getAttribute('href'),'/club-shop.html');assert.equal(await page.locator('#shop').isVisible(),true);await page.locator('#parents').tap();assert.equal(await page.locator('#shop').isVisible(),false);await page.locator('#next').tap();assert.equal(await page.locator('#progress').innerText(),'1 / 3');assert.equal(await page.locator('.reward.earned').count(),0);
+const shopResponse=await page.request.get(new URL('/club-shop.html',url).href);assert.equal(shopResponse.status(),200);assert.deepEqual(errors,[]);
+cases.push({width:w,height:h,lang,first,final,completedAllThree:true,keyboardAndTouch:true,wrongSequenceRetry:true,earnedReward:true,replayReset:true,shopLinkHTTP:200,errors});console.log('PASS',w,lang);await page.close();}
+fs.writeFileSync(shots+'/results.json',JSON.stringify({browser:browser.version(),cases},null,2));}finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});
