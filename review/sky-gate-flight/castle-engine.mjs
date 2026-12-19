@@ -1,3 +1,4 @@
+import {pursuitTick,bait,dash,peek,awardCharge} from './castle-pursuit.mjs';
 import {enableInteractions,ring,decoy,crossBridge,bridgeTick,weather,initRoom,roomUse} from './castle-interactions.mjs';
 export const STAGES=[
  {name:'جسر الشلال',en:'Waterfall bridge',trap:145,fork:205,short:95,long:180,keys:[-1,0,1],theme:0},
@@ -19,7 +20,7 @@ function route(s){
  if(s.rules)s.bridge={z:s.merge-17,waiting:false,crossed:false,phase:-Math.PI/2};
  s.objects.push({z:s.c.fork+45,l:s.c.keys[1],kind:'key'},{z:s.merge-32,l:s.route==='short'?1:-1,kind:'log'},{z:s.merge+44,l:s.c.keys[2],kind:'key'});
  if(s.stage>=1)s.objects.push({z:s.c.fork+76,l:0,kind:'log'});
- if(s.stage>=1&&(!s.rules||s.rules.guard))s.objects.push({z:s.c.fork+64,l:s.c.keys[1]===1?-1:1,kind:'guard'});
+ if(s.stage>=1&&(!s.rules||s.rules.guard)&&!s.chase?.tricked)s.objects.push({z:s.c.fork+64,l:s.c.keys[1]===1?-1:1,kind:'guard'});
  if(s.mode==='challenge')s.objects.push({z:s.merge+75,l:0,kind:'log'});
  say(s,s.route);
 }
@@ -31,7 +32,7 @@ export function retry(s){
 }
 export function tick(s,dt){
  if(s.status!=='playing')return;
- dt=Math.max(0,Math.min(.05,dt));s.t+=dt;s.runTime+=dt;if(bridgeTick(s,dt))return;const old=s.z,c=s.c,w=weather(s,s.t);s.wind=w.wind;s.rain=w.rain;const v=23*SPEEDS[s.mode]*(s.rain ? .88 : 1);s.z+=v*dt;followPlan(s,old);s.x+=(s.target+s.wind-s.x)*Math.min(1,dt*(s.rain?6:10));s.x=Math.max(-1.2,Math.min(1.2,s.x));s.jump=Math.max(0,s.jump-dt);s.hit=Math.max(0,s.hit-dt);
+ dt=Math.max(0,Math.min(.05,dt));s.t+=dt;s.runTime+=dt;if(bridgeTick(s,dt))return;const old=s.z,c=s.c,w=weather(s,s.t);s.wind=w.wind;s.rain=w.rain;const v=23*SPEEDS[s.mode]*(s.rain ? .88 : 1)*(s.chase?.boost>0?1.24:1);s.z+=v*dt;followPlan(s,old);s.x+=(s.target+s.wind-s.x)*Math.min(1,dt*(s.rain?6:10));s.x=Math.max(-1.2,Math.min(1.2,s.x));s.jump=Math.max(0,s.jump-dt);s.hit=Math.max(0,s.hit-dt);
  const cross=z=>old<z&&s.z>=z;
  if(cross(c.trap-88))say(s,'lure');
  if(cross(c.trap-48)){s.lock=s.bellUsed?0:Math.round(s.x);say(s,'warning')}
@@ -41,9 +42,10 @@ export function tick(s,dt){
  if(cross(c.fork))route(s);
  if(s.rules?.autoJump&&s.stage>=0&&s.objects.some(a=>!a.done&&a.kind==='log'&&a.z-s.z<12&&a.z>s.z&&Math.abs(s.x-a.l)<.6))jump(s);
  for(const a of s.objects){if(a.done||!cross(a.z))continue;a.done=true;if(a.kind==='barrier'&&s.broken)continue;if(Math.abs(s.x-a.l)>.48)continue;
- if(a.kind==='key'){s.keys++;s.score+=250;say(s,'key')}else if(a.kind==='barrier'){hurt(s)}else if(a.kind==='guard'){if(s.mode!=='explore'&&s.keys>0){s.keys--;say(s,'stolen')}else say(s,'guardSafe')}else if(s.jump<.12||s.jump>.8){hurt(s)}else {s.score+=40;say(s,'jumped')}
+ if(a.kind==='key'){s.keys++;s.score+=250;awardCharge(s);say(s,'key')}else if(a.kind==='barrier'){hurt(s)}else if(a.kind==='guard'){if(s.mode!=='explore'&&s.keys>0){s.keys--;say(s,'stolen')}else say(s,'guardSafe')}else if(s.jump<.12||s.jump>.8){hurt(s)}else {s.score+=40;say(s,'jumped')}
  if(s.status!=='playing')return;
  }
+ const pursuitEvent=pursuitTick(s,dt,old);if(pursuitEvent){if(pursuitEvent==='chaseTricked'){for(const a of s.objects)if(a.kind==='guard')a.done=true}say(s,pursuitEvent)}
  if(s.bridge&&!s.bridge.crossed&&cross(s.bridge.z-12)){s.bridge.waiting=true;say(s,'bridgeWait')}
  if(s.merge&&cross(s.merge)){s.checkpoint={z:s.merge,keys:s.keys,score:s.score};say(s,'checkpoint')}
  if(s.stage===2&&s.merge){if(cross(s.merge+13)){s.extraLock=Math.round(s.x);say(s,'warning2')}if(cross(s.merge+65)&&Math.abs(s.x-s.extraLock)<.48)hurt(s)}
@@ -72,6 +74,9 @@ export function rescueAction(s,actor){
 }
 
 export function interact(s,action){
+ if(action==='bait'&&bait(s)){say(s,'baitPlaced');return true}
+ if(action==='dash'&&dash(s)){say(s,'dashUsed');return true}
+ if(action==='peek'&&peek(s)){say(s,'peekBack');return true}
  if(action==='bell'&&ring(s)){say(s,'bellRung');return true}
  if(action==='decoy'&&decoy(s)){say(s,'decoyPlaced');return true}
  if(action==='bridge'&&crossBridge(s)){say(s,'bridgeCrossed');return true}

@@ -1,0 +1,6 @@
+const {createCanvas,loadImage}=require('@napi-rs/canvas');const fs=require('fs'),path=require('path');
+(async()=>{const dir=path.resolve(__dirname,'..');const {create,tick,interact,setPlan}=await import(dir+'/castle-engine.mjs'),{draw}=await import(dir+'/castle-renderer.mjs'),{bellReady}=await import(dir+'/castle-interactions.mjs'),{baitReady}=await import(dir+'/castle-pursuit.mjs');const img={};for(const [k,v] of Object.entries({biko:'biko-rear',castle:'castle',biso:'biso',bisoRear:'biso-rear',koko:'koko',biki:'biki'}))img[k]=await loadImage(dir+'/'+v+'.webp');const s=create(1,'normal','adventurer'),c=s.c;setPlan(s,[c.keys[0],1,-1,-1,c.keys[1],c.keys[2]]);
+let shot=false;function snap(name){const canvas=createCanvas(390,620);draw(canvas.getContext('2d'),390,620,s,img,s.t,'ar');fs.writeFileSync(path.join(__dirname,name+'.jpg'),canvas.toBuffer('image/jpeg'))}
+for(let n=0;n<4000&&s.status==='playing';n++){if(bellReady(s))interact(s,'bell');if(baitReady(s))interact(s,'bait');tick(s,.025);if(s.chase.baitLane!==null&&!shot&&s.z>c.trap-18){shot=true;snap('pursuit')}if(s.chase.tricked){snap('tricked');break}}
+if(!s.chase.tricked||!shot)throw Error('Missing chase capture')
+})().catch(e=>{console.error(e);process.exitCode=1});

@@ -55,3 +55,22 @@ for(const profile of ['junior','explorer','adventurer','master'])for(let i=0;i<3
 const env=create(2,'normal','master');env.route='long';env.merge=env.c.fork+env.c.long;env.z=env.c.fork+50;assert(weather(env,1).rain);assert.notEqual(weather(env,1).wind,0);
 assert.equal(ending(['short','short','short']),'endingHidden');assert.equal(ending(['long','long','long']),'endingSafe');assert.equal(ending(['short','long','long']),'endingMixed');
 console.log('Weather and three campaign outcomes PASS');
+
+import {baitReady,dashReady,pursuitPose} from '../castle-pursuit.mjs';
+for(const stage of [1,2]){
+ const s=create(stage,'normal','adventurer'),c=s.c;
+ setPlan(s,[c.keys[0],1,-1,-1,c.keys[1],c.keys[2]]);
+ let baited=false,peeked=false;
+ for(let n=0;n<8000&&s.status==='playing';n++){
+  if(bellReady(s))interact(s,'bell');
+  if(baitReady(s)){assert(interact(s,'bait'));assert(!interact(s,'bait'));baited=true;assert.equal(hintFor(s),'helpDodge')}
+  if(s.chase.active&&!peeked){assert(interact(s,'peek'));assert.equal(pursuitPose(s).biko.animation,'lookBack');peeked=true}
+  if(s.bridge?.waiting&&bridgeReady(s))interact(s,'bridge');
+  for(const o of s.objects)if(o.kind==='log'&&!o.done&&Math.abs(s.x-o.l)<.65&&o.z-s.z<10&&o.z-s.z>4)jump(s);
+  tick(s,.025)
+ }
+ assert(baited&&peeked&&s.chase.tricked);assert(s.events.includes('chaseTricked'));assert(!s.objects.some(o=>o.kind==='guard'&&!o.done));assert(s.keys>=2);
+ if(s.status==='rescue'){selectActor(s,'biki');roomMove(s,1);roomMove(s,1);interact(s,'room');selectActor(s,'biko');roomMove(s,1);roomMove(s,1);interact(s,'room')}
+ assert.equal(s.status,'won');console.log('Biso decoy + rock trap, stage',stage+1,'PASS');
+}
+const boost=create(1,'normal','master');lane(boost,1);while(boost.z<80)tick(boost,.05);assert(dashReady(boost));const before=boost.chase.gap;assert(interact(boost,'dash'));assert(!interact(boost,'dash'));let start=boost.z;for(let i=0;i<10;i++)tick(boost,.05);assert(boost.z-start>23*.5);assert(boost.chase.gap>before);assert.equal(pursuitPose(boost).biko.animation,'dash');console.log('Earned dash increases speed and gap, one use PASS');

@@ -1,3 +1,4 @@
+import {initPursuit,baitReady,dashReady} from './castle-pursuit.mjs';
 // Four selectable play styles. These are labels for difficulty, not collection of age data.
 export const PROFILES={
   junior:{autoBridge:true,autoJump:true,weather:false,room:false,guard:false},
@@ -7,11 +8,11 @@ export const PROFILES={
 };
 export function enableInteractions(s,profile='adventurer'){
  if(!PROFILES[profile])throw new Error('Invalid profile');
- s.profile=profile;s.rules=PROFILES[profile];s.bellUsed=false;s.decoyUsed=false;s.bridge=null;s.wind=0;s.rain=false;s.flag=null;s.room=null;return s;
+ s.profile=profile;s.rules=PROFILES[profile];s.bellUsed=false;s.decoyUsed=false;s.bridge=null;s.wind=0;s.rain=false;s.flag=null;s.room=null;if(s.rules.guard&&s.stage>=1)initPursuit(s);return s;
 }
 export function bellReady(s){return !!s.rules&&s.status==='playing'&&!s.bellUsed&&s.z>=s.c.trap-88&&s.z<s.c.trap-48}
 export function ring(s){if(!bellReady(s))return false;s.bellUsed=true;return true}
-export function decoyReady(s){return !!s.rules?.guard&&s.status==='playing'&&s.stage>=1&&!!s.route&&!s.decoyUsed&&s.z>=s.c.fork+32&&s.z<s.c.fork+55}
+export function decoyReady(s){return !!s.rules?.guard&&s.status==='playing'&&s.stage>=1&&!!s.route&&!s.decoyUsed&&s.z>=s.c.fork+32&&s.z<s.c.fork+55&&s.objects.some(o=>o.kind==='guard'&&!o.done)}
 export function decoy(s){if(!decoyReady(s))return false;const guard=s.objects.find(o=>o.kind==='guard'&&!o.done);if(!guard)return false;s.decoyUsed=true;guard.l=s.target===1?-1:1;guard.decoy=true;return true}
 export function bridgeOpen(s){return !!s.bridge&&Math.sin(s.bridge.phase)>.22}
 export function bridgeReady(s){return !!s.bridge?.waiting&&bridgeOpen(s)}
@@ -25,7 +26,9 @@ export function hintFor(s){
  if(s.status==='rescue')return !s.room?'leverClue':s.room.actor==='biki'?'helpBiki':'helpBiko';
  if(s.bridge?.waiting)return 'helpBridge';
  if(bellReady(s))return 'helpBell';
+ if(baitReady(s))return 'helpBait';
  if(s.lock!==null&&s.z<s.c.trap)return 'helpDodge';
+ if(dashReady(s)&&s.chase.gap<14)return 'helpDash';
  if(!s.route&&s.z>=s.c.fork-38)return s.broken?'helpFork':'helpDetour';
  if(decoyReady(s))return 'helpDecoy';
  const upcoming=s.objects.filter(a=>!a.done&&a.z>s.z).sort((a,b)=>a.z-b.z)[0];

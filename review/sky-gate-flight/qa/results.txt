@@ -50,3 +50,6 @@ Interactive master 2 long PASS
 Interactive master 3 short PASS
 Interactive master 3 long PASS
 Weather and three campaign outcomes PASS
+Biso decoy + rock trap, stage 2 PASS
+Biso decoy + rock trap, stage 3 PASS
+Earned dash increases speed and gap, one use PASS
