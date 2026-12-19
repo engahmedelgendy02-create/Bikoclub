@@ -104,6 +104,7 @@ function render(focusTarget) {
  $("progress").max=story.pages.length;
  $("progress").value=index+1;
  if (index+1<story.pages.length) warm(picture(book,index+1));
+ try{localStorage.setItem("biko-pocket-last-story-v1",JSON.stringify({book,page:index+1}));}catch{}
  if (focusTarget) $("chapter").focus({preventScroll:true});
 }
 function selectBook(book, index=0, push=true, focus=true) {

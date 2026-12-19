@@ -1,0 +1,47 @@
+.pocket-nav,.pocket-actions,#pocket-progress,.pocket-kicker{display:none}
+.club-pocket-link{font-size:.9rem;color:#ffe69e;margin:.35rem 0;display:inline-flex;align-items:center;min-height:44px}
+@media (max-width:700px){
+  body:has(.pocket-nav){padding-block-end:calc(76px + env(safe-area-inset-bottom,0px))}
+  .pocket-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;position:fixed;z-index:45;inset-inline:0;bottom:0;background:#121b3ef5;color:#eeeaff;border-top:1px solid #6d70afa8;padding:5px max(8px,env(safe-area-inset-left,0px)) max(6px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-right,0px));box-shadow:0 -8px 28px #06081870;backdrop-filter:blur(10px)}
+  .pocket-nav a{display:grid;place-items:center;align-content:center;gap:0;text-decoration:none;color:inherit;min-width:0;min-height:54px;border-radius:12px;font-size:.84rem;font-weight:760;line-height:1.18;touch-action:manipulation}
+  .pocket-nav a:focus-visible{outline:2px solid #fff2a8;outline-offset:-2px}
+  .pocket-nav a[aria-current=page]{background:#ffdf79;color:#281c3d;box-shadow:inset 0 0 0 1px #fff1b5}
+  .pocket-icon{font-size:1.3rem;line-height:1.1}
+  body[data-page=club] .top .nav-links,body[data-page=biko] .top .nav-links{display:none}
+  body[data-page=club] .top .nav,body[data-page=biko] .top .nav{grid-template-columns:auto 1fr;min-height:58px}
+  body[data-page=club] .utilities,body[data-page=biko] .utilities{justify-self:end}
+  .utilities button{font-size:.87rem;min-height:44px;padding:0 .65rem}
+  body[data-page=club] .main,body[data-page=biko] .main{width:calc(100% - 18px)}
+  body[data-page=club] .land-art{max-height:clamp(138px,26vh,232px);aspect-ratio:1.9}
+  body[data-page=club] .land-caption{display:grid;gap:8px;padding:10px 12px 12px}
+  body[data-page=club] .land-caption h1{font-size:clamp(1.65rem,8vw,2.35rem)}
+  .desktop-start,#desktop-resume{display:none}
+  .pocket-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .pocket-actions .cta{min-width:0;width:100%;align-self:auto;min-height:48px;border-radius:12px;font-size:clamp(.84rem,3.7vw,1rem);white-space:normal;text-align:center;padding:6px 4px}
+  #pocket-progress:not([hidden]){display:block;font-size:.79rem;color:#ffe5a2;margin:0}
+  body[data-page=club] .land-caption #biko-tour-start{width:fit-content;min-height:44px;border-radius:10px;font-size:.88rem;padding:5px 9px;justify-self:start}
+  .biko-tour{bottom:calc(70px + env(safe-area-inset-bottom,0px));inset-inline-end:8px;inline-size:calc(100% - 16px)}
+  .tour-controls .small,.tour-close{min-height:44px}
+  .dest-card{min-height:82px;gap:13px;padding:12px 14px}
+  .footer{flex-wrap:wrap}
+  body[data-page=biko] .back{padding:2px 2px;line-height:1.4;margin-bottom:7px}
+  body[data-page=biko] .room-art{min-height:0;aspect-ratio:auto;height:clamp(174px,32svh,272px);overflow:hidden}
+  body[data-page=biko] .room-grid{gap:11px;display:flex;flex-direction:column}
+  .room-art .stage-controls{bottom:8px;inset-inline:8px;gap:4px}.room-art .stage-button{min-height:43px;font-size:.74rem;padding:4px 8px;min-width:44px}
+  .room-art .stage-status{bottom:52px;font-size:.71rem}
+  .room-art .room-tag{top:8px;inset-inline-start:8px;font-size:.69rem}
+  .room-copy h1{font-size:clamp(1.5rem,6vw,2.3rem)!important}
+  .room-copy .lead{font-size:.94rem;margin:0 0 7px}
+  .room-copy .speech{min-height:63px;padding:7px 8px;align-items:center;line-height:1.36}
+  .room-copy .speech img{width:37px;height:37px}.room-copy .speech p{font-size:.92rem}
+  .room-copy .actions .choice,.room-explore .small,.choreo-set .small{min-height:46px}
+  .book-controls{position:sticky;bottom:calc(66px + env(safe-area-inset-bottom,0px));z-index:4;background:#181735f5;padding:6px 5px;border-radius:13px}
+  .book-controls button{min-height:46px}
+}
+@media (max-width:360px){
+ .room-art .stage-button{font-size:.71rem;padding-inline:5px}
+ .room-copy .actions .choice span:first-child{flex-basis:18px;width:18px;height:18px}
+ .pocket-nav a{font-size:.78rem}
+}
+
+@media(max-width:700px){.land-caption>.pocket-actions{width:100%;margin-inline:0}.land-caption>div:first-child{margin-inline:0}}

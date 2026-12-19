@@ -1,5 +1,6 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>سينما بيكو</title><link rel="stylesheet" href="/club-media/club.css"><script src="/club-media/club-content-ui.js" defer></script><link rel="stylesheet" href="/club-media/club-commerce.css"><link rel="stylesheet" href="/club-media/club-brand.css">
 <link rel="icon" href="/club-media/club-logo-3d.webp">
+<link rel="stylesheet" href="/club-media/club-mobile.css"><script src="/club-media/club-mobile.js" defer></script>
 </head>
 <body data-page="watch">
 <header class="top"><nav class="nav" aria-label="BIKO CLUB"><a class="brand biko-shared-emblem" href="/club.html" aria-label="BIKO CLUB"><img src="/club-media/club-logo-3d.webp" width="320" height="310" alt="BIKO CLUB"></a><div class="nav-links"><a href="/club.html" data-ar="خريطة النادي" data-en="Club map">خريطة النادي</a><a href="/club-biko.html" data-ar="غرفة بيكو" data-en="Biko’s room">غرفة بيكو</a></div><button type="button" class="small" id="watch-lang">English</button></nav></header>
@@ -20,4 +21,5 @@
  document.getElementById('club-screen').addEventListener('ended',()=>{document.getElementById('watch-next').hidden=false;});
  document.getElementById('club-screen').addEventListener('play',()=>{document.getElementById('watch-next').hidden=true;});
  b.addEventListener('click',()=>{lang=lang==='en'?'ar':'en';try{localStorage.setItem('biko-club-language',lang)}catch{}adapt();});adapt();
-</script></body></html>
+</script><nav id="club-pocket-nav" class="pocket-nav" aria-label="تنقّل سريع في النادي"><a href="/club.html"><span class="pocket-icon" aria-hidden="true">⌂</span><span class="pocket-label">النادي</span></a><a href="/club-biko.html"><span class="pocket-icon" aria-hidden="true">◉</span><span class="pocket-label">بيكو</span></a><a href="/club-stories.html"><span class="pocket-icon" aria-hidden="true">▤</span><span class="pocket-label">حكايات</span></a><a href="/club-play.html"><span class="pocket-icon" aria-hidden="true">◇</span><span class="pocket-label">العب</span></a></nav>
+</body></html>
