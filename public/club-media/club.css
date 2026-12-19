@@ -67,7 +67,7 @@ dialog{width:min(520px,calc(100% - 30px));background:#2c2050;border:1px solid #a
 .club-stamp img{display:block;width:72px;height:72px;object-fit:contain;object-position:center;border-radius:15px;background:#efeee0;box-shadow:0 3px 18px #f9d99558}
 #club-opening{padding:0;max-width:min(94vw,880px);width:100%;border:1px solid #f6d183;border-radius:22px;color:#fff;background:#171b48;margin:auto;overflow:hidden}
 #club-opening::backdrop{background:#0b1023ec}
-.opening-visual{aspect-ratio:16/9;background:#efeee0;display:grid;place-items:center}
+.opening-visual{aspect-ratio:16/9;background:#10183d;display:grid;place-items:center}
 .opening-visual video{width:100%;height:100%;object-fit:contain}
 .opening-controls{display:flex;justify-content:space-between;gap:8px;padding:12px}
 @media(max-width:540px){.club-stamp img{width:51px;height:53px;border-radius:11px}.nav .utilities #club-brand-replay{display:none}}

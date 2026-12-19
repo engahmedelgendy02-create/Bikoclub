@@ -10,9 +10,9 @@
  function play(manual=false){
   if(intro.open)return;
   prior=document.activeElement;
-  try{sessionStorage.setItem('biko-logo-seen-v1','1');}catch{}
+  try{sessionStorage.setItem('biko-logo-seen-v2','1');}catch{}
   video.muted=true;sound.textContent=tr('تشغيل الصوت','Play sound');
-  video.src='/club-media/club-brand-intro.mp4';
+  video.src='/club-media/club-brand-intro-3d.mp4';
   intro.showModal();skip.focus({preventScroll:true});
   timer=setTimeout(close,6600);
   if(!manual&&reduced.matches){close();return;}
@@ -22,6 +22,6 @@
  skip.addEventListener('click',close);
  sound.addEventListener('click',()=>{video.muted=!video.muted;if(video.paused)video.play().catch(()=>{});sound.textContent=video.muted?tr('تشغيل الصوت','Play sound'):tr('كتم الصوت','Mute');});
  first?.addEventListener('click',()=>play(true));
- let unseen=false;try{unseen=!sessionStorage.getItem('biko-logo-seen-v1');}catch{}
+ let unseen=false;try{unseen=!sessionStorage.getItem('biko-logo-seen-v2');}catch{}
  if(unseen&&!reduced.matches)play();
 })();

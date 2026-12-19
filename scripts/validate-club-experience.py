@@ -22,7 +22,7 @@ tracks=json.loads((lib/'club-levels.json').read_text())
 vis=json.loads((lib/'club-visemes.json').read_text())
 assert len(tracks)>=28 and len(vis)==16 and all(len(x)>4 for x in vis.values())
 assert len(list((root/'club-stories-media').glob('**/*.webp')))>=20
-assert (lib/'club-brand-intro.mp4').stat().st_size>10000
+assert (lib/'club-brand-intro-3d.mp4').stat().st_size>10000
 assert all((lib/f'biko-move-{x}.mp4').stat().st_size>10000 for x in ['wave','bow','look','cheer','ready'])
 for lang in ('ar','en'):
     f=lib/f'room-story-intro-{lang}.mp4'

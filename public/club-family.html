@@ -1,10 +1,19 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>بيكو للعائلة</title><link rel="stylesheet" href="/club-media/club.css"><link rel="stylesheet" href="/club-media/club-commerce.css"></head>
-<body><header class="top"><nav class="nav"><a class="brand club-stamp" href="/club.html"><img width="260" height="238" src="/club-media/club-logo.webp" alt="BIKO CLUB"></a><a class="small" href="/club.html" data-ar="النادي" data-en="Club">النادي</a><button type="button" id="lang" class="small">English</button></nav></header>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>بيكو للعائلة</title><link rel="stylesheet" href="/club-media/club.css"><link rel="stylesheet" href="/club-media/club-commerce.css"><link rel="stylesheet" href="/club-media/club-brand.css">
+<link rel="icon" href="/club-media/club-logo-3d.webp">
+<style>.local-name-label{display:inline-flex;align-items:center;gap:.45rem;margin:.5rem .2rem}.local-name-label input{max-width:9rem;padding:.55rem;border:1px solid #8a8fc8;border-radius:.5rem;background:#0b143b;color:#fff;font:inherit}#local-name-form h3{margin:.7rem 0 .4rem}#badge-select [aria-pressed=true]{border-color:#ffd576;color:#ffd576}</style></head>
+<body><header class="top"><nav class="nav"><a class="brand biko-shared-emblem" href="/club.html" aria-label="BIKO CLUB"><img src="/club-media/club-logo-3d.webp" width="320" height="310" alt="BIKO CLUB"></a><a class="small" href="/club.html" data-ar="النادي" data-en="Club">النادي</a><button type="button" id="lang" class="small">English</button></nav></header>
 <main class="main"><p class="overline" data-ar="مساحتان لنفس العائلة" data-en="TWO SPACES FOR ONE FAMILY">مساحتان لنفس العائلة</p><h1 data-ar="أهلًا بالعائلة" data-en="Welcome, family">أهلًا بالعائلة</h1>
 <div class="dest-grid">
  <section class="club-merch"><h2 data-ar="أنا مستكشف" data-en="I’m an explorer">أنا مستكشف</h2><p data-ar="اختَر شارة ودخل المغامرة. اختيارك والتقدّم يُحفَظان على هذا الجهاز، من غير اسم أو بريد أو حساب." data-en="Choose a badge and start exploring. Your choice and progress stay here, with no name, email or account.">اختَر شارة وادخل المغامرة. اختيارك والتقدّم يُحفَظان على هذا الجهاز، من غير اسم أو بريد أو حساب.</p>
  <div class="club-merch-links" id="badge-select"><button class="small" type="button" aria-pressed="false" data-avatar="star" data-ar="نجمة" data-en="Star">نجمة</button><button class="small" type="button" aria-pressed="false" data-avatar="leaf" data-ar="ورقة شجر" data-en="Leaf">ورقة شجر</button><button class="small" type="button" aria-pressed="false" data-avatar="owl" data-ar="بومة" data-en="Owl">بومة</button></div>
- <p id="profile-status" role="status"></p><div class="club-merch-links"><a class="small" href="/club-quests.html" data-ar="ادخل مسار المغامرة" data-en="Start the adventure trail">ادخل مسار المغامرة</a></div></section>
+ <form id="local-name-form" aria-labelledby="local-name-title">
+ <h3 id="local-name-title" data-ar="لقب للمستكشف يختاره وليّ الأمر" data-en="An explorer nickname chosen by a grown-up">لقب للمستكشف يختاره وليّ الأمر</h3>
+ <p data-ar="لا تكتب الاسم الكامل. اللقب محفوظ على هذا الجهاز فقط." data-en="Don’t enter a full name. This nickname stays on this device.">لا تكتب الاسم الكامل. اللقب محفوظ على هذا الجهاز فقط.</p>
+ <label class="local-name-label"><span data-ar="اللقب" data-en="Nickname">اللقب</span> <input id="local-name" type="text" maxlength="22" dir="auto" autocomplete="off" spellcheck="false"></label>
+ <button class="small" type="submit" data-ar="احفظ اللقب" data-en="Save nickname">احفظ اللقب</button>
+ <button class="small" type="button" id="local-name-clear" data-ar="امسح اللقب" data-en="Clear nickname">امسح اللقب</button>
+ <p id="local-name-status" role="status"></p>
+ </form><p id="profile-status" role="status"></p><div class="club-merch-links"><a class="small" href="/club-quests.html" data-ar="ادخل مسار المغامرة" data-en="Start the adventure trail">ادخل مسار المغامرة</a></div></section>
  <section class="club-merch"><h2 data-ar="أنا وليّ أمر" data-en="I’m a grown-up">أنا وليّ أمر</h2><p data-ar="تسجيل الدخول للأهل مطلوب لإرسال ملاحظة خاصة. لا تُنشر الرسائل ولا تُعرض للطفل." data-en="Grown-ups sign in to send private feedback. Messages are not published or shown to children.">تسجيل الدخول للأهل مطلوب لإرسال ملاحظة خاصة. لا تُنشر الرسائل ولا تُعرض للطفل.</p><div class="club-merch-links"><a class="small" href="/club-feedback.html" data-ar="تسجيل دخول الأهل والملاحظات" data-en="Grown-up sign-in and feedback">تسجيل دخول الأهل والملاحظات</a><a class="small" href="/club-shop.html" data-ar="متجر الأهل" data-en="Shop for grown-ups">متجر الأهل</a></div></section>
 </div></main>
 <script>
@@ -12,6 +21,14 @@
  const buttons=[...document.querySelectorAll('[data-avatar]')],lang=document.getElementById('lang'),st=document.getElementById('profile-status');
  function render(){document.documentElement.lang=l;document.documentElement.dir=l==='en'?'ltr':'rtl';lang.textContent=l==='ar'?'English':'عربي';document.querySelectorAll('[data-ar]').forEach(n=>{n.textContent=n.dataset[l];});buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.avatar===picked)));st.textContent=picked?(l==='ar'?'شارة المستكشف جاهزة.':'Your explorer badge is ready.'):'';}
  lang.addEventListener('click',()=>{l=l==='ar'?'en':'ar';try{localStorage.setItem('biko-club-language',l)}catch{}render();});
+ const name=document.getElementById('local-name'),msg=document.getElementById('local-name-status');
+ try{name.value=localStorage.getItem('biko-explorer-nickname-v1')||'';}catch{}
+ document.getElementById('local-name-form').addEventListener('submit',e=>{
+    e.preventDefault();let n=name.value.normalize('NFC').trim();
+    if(!/^\p{L}[\p{L}\p{M}'’-]{0,21}$/u.test(n)){msg.textContent=l==='ar'?'اختَر لقبًا واحدًا قصيرًا، من غير أرقام أو مسافات.':'Choose one short nickname without spaces or numbers.';return;}
+    try{localStorage.setItem('biko-explorer-nickname-v1',n);msg.textContent=l==='ar'?'اتحفظ اللقب على هذا الجهاز.':'Nickname saved on this device.';}catch{msg.textContent=l==='ar'?'المتصفح لا يسمح بالحفظ.':'This browser blocked saving.';}
+ });
+ document.getElementById('local-name-clear').addEventListener('click',()=>{try{localStorage.removeItem('biko-explorer-nickname-v1')}catch{}name.value='';msg.textContent=l==='ar'?'اتمسح اللقب.':'Nickname cleared.';});
  buttons.forEach(b=>b.addEventListener('click',()=>{picked=b.dataset.avatar;try{localStorage.setItem('biko-local-avatar-v1',picked)}catch{}render();}));render();
 </script>
 </body></html>

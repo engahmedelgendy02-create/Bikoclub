@@ -19,8 +19,28 @@ parents?.addEventListener("click",e=>{if(e.target===parents){const r=parents.get
 const v=$("#move-video"),vclose=$("#close-move"),audio=$("#voice-player"),area=$("#activity");
 const say=(a,e)=>{if($("#reply"))$("#reply").textContent=tr(a,e)};
 let voiceJob=0;
-const ready=()=>say("مرحبًا! أنا بيكو، مرشدك في النادي. ماذا نجرّب اليوم؟","Hello! I’m Biko, your club guide. What shall we try today?");
-function stopAudio(){if(!audio)return;voiceJob++;audio.pause();$("#audio-state").textContent="";}
+function localNick(){
+ try{const n=localStorage.getItem('biko-explorer-nickname-v1')||'';return /^\p{L}[\p{L}\p{M}'’-]{0,21}$/u.test(n)?n:'';}catch{return '';}
+}
+function localGreeting(n){return ["أهلًا يا "+n+"! أنا بيكو. هيّا نلعب!","Hello, "+n+"! I’m Biko. Let’s play!"];}
+const ready=()=>{
+ const n=localNick(),b=$('#local-welcome');if(b)b.hidden=!n;
+ if(n)say(...localGreeting(n));else say("مرحبًا! أنا بيكو، مرشدك في النادي. ماذا نجرّب اليوم؟","Hello! I’m Biko, your club guide. What shall we try today?");
+};
+$('#local-welcome')?.addEventListener('click',()=>{
+ const n=localNick();if(!n)return;stopAudio();closeMove();const lines=localGreeting(n);say(...lines);
+ const language=ar?'ar':'en',speech=window.speechSynthesis;
+ const voice=speech?.getVoices().find(v=>v.localService===true&&v.lang.toLowerCase().startsWith(language));
+ if(!voice){speak('intro');return;}
+ speech.cancel();
+ const job=voiceJob;const u=new SpeechSynthesisUtterance(tr(...lines));u.voice=voice;u.lang=voice.lang;u.rate=1.02;
+ u.onend=()=>{if(job===voiceJob)$('#audio-state').textContent='';};
+ u.onerror=e=>{if(job===voiceJob&&e.error!=='canceled'&&e.error!=='interrupted')speak('intro');};
+ $('#audio-state').textContent=tr('صوت من جهازك','Voice from your device');
+ speech.speak(u);
+ document.dispatchEvent(new CustomEvent('biko-gesture',{detail:'wave'}));
+});
+function stopAudio(){if(!audio)return;voiceJob++;window.speechSynthesis?.cancel();audio.pause();$("#audio-state").textContent="";}
 function closeMove(){if(!v)return;v.pause();v.hidden=true;vclose.hidden=true;}
 function speak(key){
  if(!audio)return;const lang=tr("ar","en"),job=++voiceJob;
