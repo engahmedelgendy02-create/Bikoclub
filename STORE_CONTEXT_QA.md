@@ -1,0 +1,7 @@
+# Store handoff review
+
+- Child surface: one same-origin 'اعرضها على ولي الأمر' link, with no catalog names, images or price in that placement. The public content API is still read to decide eligibility.
+- Adult storefront retains existing visitor prompt. Only after continuation does it fetch the catalog and highlight eligible single/group IDs. The interstitial is not authenticated parent verification. No payment/checkout is implemented. Existing admin publication state and placement mapping remain authoritative.
+- Stories: match the active story plus explicitly global entries. Play: match the selected public game only; legacy paint/memory use existing activity section hashes. Cinema: exact selected episode product with Watch placement on base v16. Room retains generic placements.
+- Game Island activation: separately add the shared script and existing commerce CSS to the published Arcade markup in the game-design review branch, then test the actual in-game IDs and hidden-state transitions. This branch intentionally does not change Arcade or Cinema HTML; separately verify against the later Cinema refactor.
+- Isolated Node fixture from design review covered story-switch, game-reset and hidden game, separate legacy coloring/memory, episode match, unsafe-link rejection, no adult catalog fetch before continuation, grouped sorting/focus and merchant links only on the adult storefront. Import verification: both modified scripts parse. Real browser integration, authenticated parent eligibility and all production checks remain pending. No publishing/merging.

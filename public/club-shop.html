@@ -68,7 +68,9 @@ en:{skip:'Skip to content',club:'Club map',forParents:'For parents',gateTitle:'B
 };
 const q=(id)=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
-const wanted=params.get('product')?.slice(0,100)||'';
+const validID=id=>/^[a-z0-9][a-z0-9_-]{0,47}$/i.test(id);
+const solo=params.get('product');
+const wanted=[...new Set((solo?[solo]:(params.get('products')||'').slice(0,390).split(',')).filter(validID))].slice(0,8);
 let lang=params.get('lang')==='en'?'en':'ar',opened=false,state=null,loading=false,loadError=false,focusPending=true;
 if(!params.has('lang'))try{lang=localStorage.getItem('biko-club-language')==='en'?'en':'ar'}catch{}
 const tx=k=>L[lang][k];
@@ -83,7 +85,7 @@ function empty(kind){const card=node('article','empty');const p=node('p','empty-
 const types={products:['name','product'],plans:['title','plan'],promos:['title','promo']};
 function offer(item,kind){const [base,badge]=types[kind],card=node('article','offer');
  const title=localName(item,base),desc=localName(item,'description');
- const active=kind==='products'&&wanted&&item.id===wanted;
+ const active=kind==='products'&&wanted.includes(item.id);
  if(active){card.tabIndex=-1;card.setAttribute('data-highlighted','');}
  card.append(node('span','badge',active?tx('featured'):tx(badge)));
  const image=kind==='products'?secureURL(item.imageUrl):'';
@@ -105,11 +107,12 @@ function render(){
   const listing=q(kind+'-list');const rows=Array.isArray(state[kind])?state[kind].filter(item=>item&&typeof item==='object'&&typeof localName(item,types[kind][0])==='string'&&localName(item,types[kind][0]).trim()):[];
   listing.replaceChildren();
   if(!rows.length){listing.append(empty(kind));continue}
+  if(kind==='products'&&wanted.length)rows.sort((a,b)=>{const ia=wanted.indexOf(a.id),ib=wanted.indexOf(b.id);return (ia<0?Infinity:ia)-(ib<0?Infinity:ib)||0;});
   for(const item of rows){
-    const card=offer(item,kind);listing.append(card);if(card.hasAttribute('data-highlighted'))highlighted=card;
+    const card=offer(item,kind);listing.append(card);if(!highlighted&&card.hasAttribute('data-highlighted'))highlighted=card;
   }
  }
- if(wanted&&!highlighted){q('missing').textContent=tx('missing');q('missing').hidden=false;}
+ if(wanted.length&&!highlighted){q('missing').textContent=tx('missing');q('missing').hidden=false;}
  if(highlighted&&focusPending){focusPending=false;highlighted.focus({preventScroll:true});highlighted.scrollIntoView({block:'center'});}
 }
 async function load(){

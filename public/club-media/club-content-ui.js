@@ -7,7 +7,23 @@
   function node(tag,text,cls){
     const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;
   }
-  const where=document.querySelector('[data-club-placement]');
+  const arcade=/^\/club-arcade(?:\.html)?\/?$/.test(location.pathname)&&document.getElementById('screen');
+  const where=document.querySelector('[data-club-placement]')||(arcade&&(() => {
+    const el=node('aside',null,'club-merch');el.dataset.clubPlacement='play';el.hidden=true;
+    document.querySelector('main')?.append(el);return el;
+  })());
+  const gameIDs=new Set(['maze','space','slide','sequence','tic','paint','memory']);
+  const validID=id=>typeof id==='string'&&/^[a-z0-9][a-z0-9_-]{0,47}$/i.test(id);
+  const canonGame=id=>id==='coloring'?'paint':id;
+  function activeGame(){
+    const hash=location.hash.slice(1);
+    if(arcade){
+      if(arcade.hidden||!gameIDs.has(hash))return '';
+      const row=content.arcade?.find?.(entry=>entry.id===hash);
+      return row?.visible===false?'':hash;
+    }
+    return ({'paint-title':'paint','match-title':'memory'})[hash]||'';
+  }
   const shelf=document.getElementById('published-qas');
   const watch=document.getElementById('club-video-list');
   let content;
@@ -15,19 +31,18 @@
   function storeLinks(){
     if(!where)return;
     const scope=where.dataset.clubPlacement;
-    const story=new URLSearchParams(location.search).get('book')||'';
+    const context=scope==='stories'?new URLSearchParams(location.search).get('book')||'':scope==='play'?activeGame():'';
     const video=currentVideo?.productId;
-    const items=(content.products||[]).filter(x=>Array.isArray(x.placements)&&x.placements.includes(scope)&&safe(x.url)&&
-      (scope==='watch' ? video===x.id : !x.contextId||scope==='play'&&['coloring','memory'].includes(x.contextId)||scope==='stories'&&x.contextId===story));
-    where.hidden=items.length===0;where.replaceChildren();
-    if(!items.length)return;
-    where.append(node('h2',trans('للأهل: من المغامرة إلى المتجر','For grown-ups: from the adventure to the shop')));
-    where.append(node('p',trans('روابط اختيارية. لا يؤثّر الشراء على اللعب أو القراءة.','Optional links. No purchase is needed to play or read.')));
-    const list=node('div',null,'club-merch-links');
-    for(const p of items){
-      const a=node('a',prop(p,'name')||trans('عرض للأهل','For grown-ups'),'small');a.href='/club-shop.html?product='+encodeURIComponent(p.id);list.append(a);
-    }
-    where.append(list);
+    const ids=[...new Set((Array.isArray(content.products)?content.products:[]).filter(x=>x&&validID(x.id)&&safe(x.url)&&Array.isArray(x.placements)&&x.placements.includes(scope)&&
+      (scope==='watch'?video===x.id:scope==='play'?(context?canonGame(x.contextId)===context:!x.contextId):!x.contextId||scope==='stories'&&x.contextId===context)).map(x=>x.id))].slice(0,8);
+    where.hidden=ids.length===0;where.replaceChildren();
+    if(!ids.length)return;
+    const link=node('a',trans('اعرضها على ولي الأمر','Show a grown-up'),'small');
+    const query=new URLSearchParams();
+    if(ids.length===1)query.set('product',ids[0]);else query.set('products',ids.join(','));
+    if(getLang()==='en')query.set('lang','en');
+    link.href='/club-shop.html?'+query;
+    where.append(link);
   }
   function responses(){
     if(!shelf)return;
@@ -70,6 +85,9 @@
   if(!where&&!shelf&&!watch)return;
   fetch('/api/club-content').then(r=>r.ok?r.json():null).then(d=>{content=d?.state||{};render();}).catch(()=>{content={};render();});
   new MutationObserver(render).observe(kid,{attributes:true,attributeFilter:['lang']});
-  addEventListener('popstate',()=>{if(content)storeLinks();});
+  const refreshContext=()=>{if(content)storeLinks();};
+  addEventListener('popstate',refreshContext);
+  addEventListener('hashchange',refreshContext);
+  if(arcade)new MutationObserver(refreshContext).observe(arcade,{attributes:true,attributeFilter:['hidden']});
   document.addEventListener('club-book-changed',()=>{if(content)storeLinks();});
 })();
