@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>BIKO mobile home — responsive QA</title>
+<style>body{font:16px system-ui;background:#edf1f8;color:#182240;margin:16px}h1{font-size:24px;margin:0 0 8px}p{margin:8px 0}#matrix{display:flex;flex-wrap:wrap;gap:15px;align-items:flex-start}section{margin:8px 0}h2{font-size:14px;margin:4px 0;color:#172746}iframe{border:0;border-radius:12px;background:#19294c;display:block;box-shadow:0 3px 12px #202b492c}table{border-collapse:collapse;background:#fff;margin-top:12px}td,th{padding:5px 8px;border:1px solid #9aa8bd;text-align:left}#status{font-weight:700}button{padding:8px 12px;cursor:pointer;margin:5px}details{margin:10px 0}pre{white-space:pre-wrap}</style>
+<h1>BIKO CLUB — responsive browser check</h1><p>Original artwork, first-screen door visibility, real fixed routes and 44px targets. Actual Chrome iframe viewports, not physical phone tests.</p>
+<p id="status">Running…</p><button id="download" disabled>Download JSON report</button><button onclick="location.reload()">Run again</button>
+<table><thead><tr><th>Viewport</th><th>Language</th><th>Scroll width</th><th>Cards visible</th><th>Touch targets</th><th>Routes</th><th>Result</th></tr></thead><tbody id="results"></tbody></table>
+<details><summary>JSON measurements</summary><pre id="json"></pre></details>
+<div id="matrix"></div>
+<script>
+const sizes=[[320,568],[360,640],[375,667],[390,844],[412,915],[430,932]],routes=['/club-biko.html','/club-watch.html','/club-arcade.html','/club-stories.html'];
+const labels={ar:['قابل بيكو','اتفرّج','العب','اقرأ'],en:['Meet Biko','Watch','Play','Read']};
+const results=[];const status=document.getElementById('status'),matrix=document.getElementById('matrix');
+sessionStorage.setItem('biko-logo-seen-v3','1');
+function readFrame(frame,w,h,lang){
+ const d=frame.contentDocument,v=frame.contentWindow;
+ const cards=[...d.querySelectorAll('.home-gates a')],dock=d.querySelector('#home-pocket-nav'),dockR=dock.getBoundingClientRect();
+ const box=a=>{const r=a.getBoundingClientRect();return {href:a.getAttribute('href'),x:r.x,y:r.y,w:r.width,h:r.height,bottom:r.bottom,hit:d.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('a')===a}};
+ const measured=cards.map(a=>({...box(a),label:a.querySelector('strong').innerText}));
+ const dockTargets=[...dock.querySelectorAll('a')].map(box);
+ const scrollWidth=d.documentElement.scrollWidth,clientWidth=d.documentElement.clientWidth;
+ const cardVisible=measured.every(a=>a.x>=0&&a.x+a.w<=v.innerWidth+1&&a.bottom<=dockR.top&&a.hit);
+ const targets=[...measured,...dockTargets].every(a=>a.w>=44&&a.h>=44);
+ const links=JSON.stringify(measured.map(x=>x.href))===JSON.stringify(routes)&&JSON.stringify(dockTargets.map(x=>x.href))===JSON.stringify(routes);
+ const translation=d.documentElement.lang===lang&&d.documentElement.dir===(lang==='ar'?'rtl':'ltr')&&JSON.stringify(measured.map(x=>x.label))===JSON.stringify(labels[lang]);
+ const artwork=[...d.querySelectorAll('.home-gates img,.world-stage-art img')].every(i=>i.complete&&i.naturalWidth>0);
+ return {width:w,height:h,language:lang,innerWidth:v.innerWidth,clientWidth,scrollWidth,cardVisible,targets,links,translation,artwork,dockTop:dockR.top,cards:measured,dock:dockTargets,pass:v.innerWidth===w&&scrollWidth<=clientWidth&&cardVisible&&targets&&links&&translation&&artwork};
+}
+async function run(){
+ const original=localStorage.getItem('biko-club-language');
+ const routeStatus=await Promise.all(routes.map(async r=>({route:r,status:(await fetch(r)).status})));
+ for(const lang of ['ar','en']) for(const [w,h] of sizes){
+  localStorage.setItem('biko-club-language',lang);
+  const section=document.createElement('section');const header=document.createElement('h2');header.textContent=w+' × '+h+' · '+lang.toUpperCase();section.append(header);
+  const f=document.createElement('iframe');f.width=w;f.height=h;f.title=w+' × '+h+' '+lang;f.id='frame-'+w+'-'+lang;
+  const loaded=new Promise(resolve=>f.addEventListener('load',resolve,{once:true}));f.src='/club.html';section.append(f);matrix.append(section);await loaded;
+  await f.contentDocument.fonts.ready;
+  await Promise.all([...f.contentDocument.querySelectorAll('.home-gates img,.world-stage-art img')].map(i=>i.decode().catch(()=>{})));
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  const m=readFrame(f,w,h,lang);m.routeStatus=routeStatus;m.pass=m.pass&&routeStatus.every(x=>x.status===200);results.push(m);
+  const row=document.createElement('tr');
+  for (const value of [w+'×'+h,lang,m.scrollWidth+' / '+m.clientWidth,m.cardVisible?'PASS':'FAIL',m.targets?'PASS':'FAIL',m.links&&routeStatus.every(x=>x.status===200)?'PASS':'FAIL',m.pass?'PASS':'FAIL']) {const td=document.createElement('td');td.textContent=value;row.append(td)}
+  document.querySelector('#results').append(row);
+ }
+ if(original===null)localStorage.removeItem('biko-club-language');else localStorage.setItem('biko-club-language',original);
+ status.textContent=results.filter(x=>x.pass).length+' / '+results.length+' viewport-language checks passed';
+ document.querySelector('#json').textContent=JSON.stringify({results},null,2);
+ const b=document.getElementById('download');b.disabled=false;b.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({results},null,2)],{type:'application/json'}));a.download='test-results.json';a.click()};
+}
+run().catch(e=>status.textContent='Test error: '+String(e));
+</script></html>

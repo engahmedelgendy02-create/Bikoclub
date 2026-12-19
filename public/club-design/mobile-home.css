@@ -1,0 +1,79 @@
+/* Club map only. Original scene and shared component styles remain untouched. */
+body.mobile-home .club-world {max-width:1120px}
+body.mobile-home .world-stage {min-height:0;display:grid;grid-template-rows:auto auto}
+body.mobile-home .world-stage-art {position:relative;inset:auto;display:block;aspect-ratio:2.25;height:auto;overflow:hidden}
+body.mobile-home .world-stage-art img {object-position:50% 60%}
+body.mobile-home .world-stage::after {display:none}
+body.mobile-home .world-caption {position:relative;inset:auto;min-height:0;padding:8px 10px;background:linear-gradient(105deg,#382a80,#1c285e);display:block}
+body.mobile-home .world-welcome p {font-size:clamp(.8rem,2.5vw,1.14rem);line-height:1.4;margin:0}
+.mobile-home .world-ports {padding:18px 0 10px}
+.mobile-home .world-section-heading {margin:0 0 10px}
+.mobile-home .world-section-heading h2 {font-size:clamp(1.15rem,3.2vw,1.85rem);line-height:1.3}
+.mobile-home .home-gates {grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.mobile-home .home-gates .world-gate {display:grid;grid-template-rows:minmax(0,1fr) auto;aspect-ratio:1.18;min-height:0;align-items:stretch;border-radius:18px;isolation:isolate;overflow:hidden;box-shadow:0 3px 0 #140d39,0 4px 12px #0d123c55}
+.mobile-home .home-gates .gate-art {position:relative;inset:auto;min-height:0;z-index:auto;overflow:hidden}
+.mobile-home .home-gates .gate-art img {display:block;width:100%;height:100%;object-position:center 51%;object-fit:cover}
+.mobile-home .home-gates .world-gate::after {display:none}
+.mobile-home .gate-copy {position:relative;min-width:0;text-align:start;padding:8px 31px 8px 9px;background:linear-gradient(125deg,var(--shade),color-mix(in srgb,var(--shade),#11173a 45%));border-top:1px solid var(--flare)}
+.mobile-home:dir(rtl) .gate-copy {padding:8px 9px 8px 31px}
+.mobile-home .gate-copy strong {font-size:clamp(1rem,2.2vw,1.4rem);line-height:1.15;color:#fff;font-weight:900}
+.mobile-home .gate-copy small {font-size:.75rem;line-height:1.2;color:#fff2d8;margin-top:2px}
+.mobile-home .home-gate-arrow {display:grid;place-items:center;position:absolute;inset-inline-end:8px;top:50%;margin-top:-12px;width:24px;height:24px;border-radius:50%;background:#ffffff20;color:#fff;font-size:1.4rem;line-height:1}
+.mobile-home:dir(rtl) .home-gate-arrow {scale:-1 1}
+.mobile-home .home-extras {padding:10px 0 0}
+.mobile-home .home-extra-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mobile-home .home-extra-actions .cta {min-width:0;min-height:44px;white-space:normal;text-align:center;font-size:.9rem;padding:8px 9px;font-weight:800;justify-self:stretch;align-self:stretch}
+.mobile-home .home-extra-actions #biko-tour-start {background:linear-gradient(#7052b5,#3d327d);border-color:#ddc9ff}
+.mobile-home .home-extra-actions .cta-icon {flex-shrink:0;width:24px;height:24px}
+.mobile-home #pocket-progress:not([hidden]) {display:block;margin:6px 0;font-size:.82rem}
+.mobile-home #desktop-resume {display:none}
+.mobile-home .home-quest {margin-top:12px;aspect-ratio:auto;height:110px;min-height:0}
+.mobile-home .home-quest .gate-art img {object-position:center 56%}
+.mobile-home .home-quest .gate-copy {background:linear-gradient(90deg,#153b36e8,#153b36a6);border-top:none}
+.mobile-home .world-parent {padding:18px 0 6px}
+.mobile-home .world-gate:focus-visible {outline-offset:2px}
+.mobile-home #parents .close {width:44px;height:44px}
+@media (max-width:700px) {
+ body.mobile-home .top .nav {min-height:54px;padding:3px 10px;gap:5px}
+ body.mobile-home .top .brand {inline-size:100px;block-size:49px}
+ body.mobile-home .top .utilities {gap:5px}
+ body.mobile-home .top .utilities button {min-height:44px;padding:0 10px;font-size:.82rem}
+ body.mobile-home .club-world {width:auto;margin:0}
+ body.mobile-home .world-stage {margin:0;border-radius:0 0 18px 18px;border-inline:0;border-top:0}
+ body.mobile-home .world-stage-art {aspect-ratio:auto;height:clamp(148px,29svh,224px)}
+ body.mobile-home .world-stage-art img {object-position:center 65%}
+ body.mobile-home .world-caption {padding:6px 8px;min-height:0}
+ .mobile-home .world-ports {padding:9px 10px 6px}
+ .mobile-home .world-section-heading {margin:0 0 7px}
+ .mobile-home .world-section-heading h2 {font-size:1.13rem}
+ .mobile-home .home-gates {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .mobile-home .home-gates .world-gate {grid-column:auto;aspect-ratio:auto;height:clamp(100px,18svh,147px);border-radius:14px}
+ .mobile-home .home-gates .world-gate:first-child .gate-copy {padding:6px 30px 6px 9px}
+ .mobile-home:dir(rtl) .home-gates .world-gate:first-child .gate-copy {padding:6px 9px 6px 30px}
+ .mobile-home .home-gates .gate-copy {padding-block:5px 6px;min-height:44px}
+ .mobile-home .gate-copy strong {font-size:1.08rem}
+ .mobile-home .gate-copy small {font-size:.65rem}
+ .mobile-home .home-extras,.mobile-home .world-parent {padding-inline:10px}
+ .mobile-home .home-extra-actions {gap:8px}
+ .mobile-home .home-extra-actions .cta {font-size:.83rem}
+ .mobile-home .home-quest {height:96px;border-radius:15px}
+ .mobile-home #home-pocket-nav {background:linear-gradient(#253773,#182650);border-top:1px solid #afadff88;box-shadow:0 -3px 16px #080d35aa}
+ .mobile-home #home-pocket-nav a {min-height:48px;font-size:.78rem}
+ .mobile-home #home-pocket-nav .pocket-icon {color:#ffe19b;font-size:1.1rem}
+ .mobile-home .footer {gap:8px}
+ .mobile-home .footer .small,.mobile-home .world-parent .small {white-space:normal;min-height:44px;display:inline-flex;align-items:center}
+}
+@media (max-width:350px) {
+ .mobile-home .world-welcome p {font-size:.75rem}
+ .mobile-home .home-gates .gate-copy small {font-size:.61rem}
+ .mobile-home .home-extra-actions .cta {font-size:.75rem}
+}
+@media (prefers-reduced-motion:reduce) {
+ .mobile-home .world-gate {transition:none}
+}
+/* Smallest phone: make both rows fit above the thumb dock even when
+   the English welcome wraps onto two lines. */
+@media (max-width:350px) and (max-height:610px) {
+ body.mobile-home .world-stage-art {height:140px;object-position:center}
+ .mobile-home .home-gates .world-gate {height:98px}
+}
