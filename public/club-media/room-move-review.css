@@ -1,0 +1,13 @@
+/* Three easy-to-find live motions; keyboard-operable disclosure for the full existing set. */
+.room-controls-card .move-header{align-items:flex-start;flex-wrap:wrap;margin:0 0 7px}
+.room-feature-moves{display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.room-feature-move{justify-content:center;min-height:48px;min-width:0;font-size:.94rem;padding:4px 2px;white-space:normal;text-align:center}
+.room-feature-move:nth-child(1){background:linear-gradient(#57459a,#322463)}
+.room-feature-move:nth-child(2){background:linear-gradient(#126277,#123952)}
+.room-feature-move:nth-child(3){background:linear-gradient(#964666,#53264f)}
+.room-feature-move.selected-motion{background:linear-gradient(#ffde88,#f8b83d);color:#311f40}
+.room-all-moves{margin-block:5px 7px}
+.room-all-moves summary{cursor:pointer;min-height:44px;padding:8px 3px;color:#ffe8aa;font-weight:800}
+.room-all-moves .room-expanded-moves{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,115px),1fr));overflow:visible}
+.room-all-moves .move-chip{display:block;text-align:center;min-width:0;white-space:normal}
+.room-all-moves summary:focus-visible{outline:2px solid #fff8cc;outline-offset:2px}

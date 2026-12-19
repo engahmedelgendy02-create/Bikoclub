@@ -59,7 +59,7 @@ function lost(){
  const was=mode;const old=engine;engine=null;modeSet('off');old?.dispose();
  if(old&&old.kind!=='cpu'){preferCpu=true;if(was==='portal'&&dialog.open){allow('portal');return;}if(wantedRoom&&!dialog.open){allow('room');return;}}
  if(was==='portal'||dialog.open)msg(portalFeedback,'التشغيل المباشر مش متاح هنا. ده عرض ثابت للهرم.','Live 3D isn’t available here. Showing a still pyramid preview.');
- else {roomFailed=true;roomIntro.hidden=false;msg(roomFeedback,'المجسّم وقف على المتصفح ده. الحكاية واللعبة شغّالين.','3D stopped in this browser. The story and game still work.');}
+ else {roomFailed=true;roomIntro.hidden=false;msg(roomFeedback,'توقّف المجسّم في هذا المتصفح. ما زالت الحكاية واللعبة متاحتين.','3D stopped in this browser. The story and game still work.');}
 }
 async function getEngine(){
  if(engine)return engine;
@@ -95,7 +95,7 @@ async function allow(target){
   else {
    wantedRoom=false;
    roomFailed=true;roomIntro.hidden=false;
-   msg(roomFeedback,'3D مش متاح على المتصفح ده. فيديو التعريف والحركات متاحين.','Live 3D isn’t available in this browser. The intro and recorded moves still work.');
+   msg(roomFeedback,'العرض الثلاثي الأبعاد غير متاح في هذا المتصفح. يمكنك مشاهدة فيديو التعريف أو الحركات المسجّلة.','Live 3D isn’t available in this browser. The intro and recorded moves still work.');
    if(gesture?.recorded)motionFallback(gesture.name);
   }
  }finally{clearTimeout(timer);}
@@ -130,7 +130,7 @@ document.addEventListener('biko-gesture',e=>{
  if(!dialog.open)showStage();
  document.querySelectorAll('[data-gesture]').forEach(b=>b.classList.toggle('selected-motion',b.dataset.gesture===e.detail));
  gesture={name:e.detail,start:performance.now(),recorded};
- if(!dialog.open&&roomFailed){if(recorded)motionFallback(e.detail);else msg(roomFeedback,'الحركة دي تحتاج تشغيل بيكو 3D.','This move requires live 3D.');return;}
+ if(!dialog.open&&roomFailed){if(recorded)motionFallback(e.detail);else msg(roomFeedback,'تحتاج هذه الحركة إلى تشغيل مجسّم بيكو.','This move requires live 3D.');return;}
  if(!dialog.open&&mode==='off'){wantedRoom=true;allow('room');}
 });
 document.querySelector('[data-act="intro"]')?.addEventListener('click',()=>{
