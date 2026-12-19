@@ -4,7 +4,7 @@ export const GAME_IDS=Object.freeze({flight:'star-flight',race:'valley-dash',div
 const approved=/^\/(?:biko|club-stories-media|club-scene|game-art)\/[a-zA-Z0-9_-]+\.(?:webp|png|jpe?g)$/i;
 export function artFor(state,mode){
  const row=Array.isArray(state?.arcade)?state.arcade.find(x=>x?.id===GAME_IDS[mode]):null;
- const art={...DEFAULT_ART};
+ const art={...DEFAULT_ART};if(mode==='expedition')art.backgroundUrl='/game-art/expedition-sky.webp';
  for(const key of Object.keys(art))if(typeof row?.[key]==='string'&&approved.test(row[key]))art[key]=row[key];
  // If a new front is provided, never mix it with old Biko angles.
  if(art.characterFront!==DEFAULT_ART.characterFront){

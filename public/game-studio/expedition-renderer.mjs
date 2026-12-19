@@ -5,15 +5,15 @@ const TAU=Math.PI*2;
 export function renderer(canvas,art){
  const ctx=canvas.getContext('2d');let dpr=0,imgs={},latest;
  function load(a){for(const [k,v] of Object.entries(a)){const i=new Image();imgs[k]=i;i.onload=()=>{if(latest)draw(latest);};i.onerror=()=>{i.onerror=null;if(k!=='backgroundUrl')i.src='/biko/front.webp';};i.src=v;}}
- load(art);for(const [k,src] of Object.entries({forest:'/club-scene/treehouse-wide.webp',crystal:'/club-scene/gate-quest.webp'})){const i=new Image();imgs[k]=i;i.onload=()=>{if(latest)draw(latest);};i.src=src;}
+ load(art);for(const [k,src] of Object.entries({terrain:'/game-art/expedition-terrain.webp'})){const i=new Image();imgs[k]=i;i.onload=()=>{if(latest)draw(latest);};i.src=src;}
  const poly=(points,color)=>{ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=color;ctx.fill();};
  const rect=(x,y,w,h,fill)=>{ctx.fillStyle=fill;ctx.fillRect(x,y,w,h);};
  const ellipse=(x,y,rx,ry,fill)=>{ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,TAU);ctx.fillStyle=fill;ctx.fill();};
  const linear=(x,y,x2,y2,a,b)=>{const g=ctx.createLinearGradient(x,y,x2,y2);g.addColorStop(0,a);g.addColorStop(1,b);return g;};
  const radial=(x,y,r,a,b)=>{const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,a);g.addColorStop(1,b);return g;};
- function cover(im,offset=0){if(!im?.complete||!im.naturalWidth)return;const scale=Math.max(W/im.naturalWidth,H/im.naturalHeight)*1.15,w=im.naturalWidth*scale,h=im.naturalHeight*scale;ctx.drawImage(im,(W-w)/2-offset,(H-h)/2,w,h);}
+ function cover(im,progress=.5){if(!im?.complete||!im.naturalWidth)return;const scale=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*scale,h=im.naturalHeight*scale;ctx.drawImage(im,(W-w)*progress,(H-h)/2,w,h);}
  function island(x,y,w,p,ground=false){if(x+w<0||x>W)return;
-  const depth=ground?77:39,bevel=ground?9:7;
+  const depth=ground?77:39,bevel=ground?9:7;const terrain=imgs.terrain;if(terrain?.complete&&terrain.naturalWidth){ctx.drawImage(terrain,x,y-8,w,depth+8);return;}
   // Rock mass with irregular strata and a softly shaded grassy crown.
   poly([[x,y],[x+w,y],[x+w-10,y+depth*.65],[x+w*.79,y+depth*.82],[x+w*.58,y+depth],[x+w*.34,y+depth*.8],[x+w*.12,y+depth*.66],[x+3,y+depth*.35]],linear(x,y,x,y+depth,p[4],p[5]));
   for(let i=8;i<w-8;i+=23){const h=depth*(.35+.22*Math.sin(i*2.6));poly([[x+i,y+6],[x+i+17,y+12],[x+i+22,y+h],[x+i+5,y+h+5]],i%2?'#ffffff10':'#16112a20');poly([[x+i+1,y+9],[x+i+15,y+13],[x+i+7,y+h]],'#fff4d917');}
@@ -42,7 +42,7 @@ export function renderer(canvas,art){
   const w=worldFor(s.profile,s.chapter),p=palettes[w.name],camera=Math.max(0,Math.min(w.width-W,s.x-135)),t=s.time;
   rect(0,0,W,H,linear(0,0,0,H,p[0],p[1]));
   const custom=imgs.backgroundUrl?.src&&!imgs.backgroundUrl.src.endsWith('/club-scene/hero-wide.webp');
-  if(custom){ctx.globalAlpha=.85;cover(imgs.backgroundUrl,Math.sin(camera*.001)*22);ctx.globalAlpha=1;}
+  if(custom&&imgs.backgroundUrl?.naturalWidth){cover(imgs.backgroundUrl,.14+.72*camera/Math.max(1,w.width-W));if(w.name==='forest')rect(0,0,W,H,'#225c3822');if(w.name==='crystal')rect(0,0,W,H,'#5b368a33');rect(0,210,W,H-210,linear(0,210,0,H,'#112a4200','#16304838'));}
   else{
    const sunX=w.name==='crystal'?322:65,sunY=60;
    ellipse(sunX,sunY,102,102,radial(sunX,sunY,102,'#fff5c9a6','#fff4d700'));
@@ -56,7 +56,7 @@ export function renderer(canvas,art){
   }
   const shift=x=>x-camera;
   // draw rear foliage / rock silhouettes, terrain faces, collectibles and interactive props
-  for(const [a,b] of w.ground){island(shift(a),GROUND,b-a,p,true);for(let x=a+40;x<b-20;x+=113){const sx=shift(x);if(sx<-35||sx>W+35)continue;tree(sx,GROUND-7,p,.72);}}
+  for(const [a,b] of w.ground){island(shift(a),GROUND,b-a,p,true);for(let x=a+40;x<b-20;x+=113){const sx=shift(x);if(sx<-35||sx>W+35||imgs.terrain?.naturalWidth)continue;tree(sx,GROUND-7,p,.72);}}
   for(const [x,y,width] of w.platforms)island(shift(x),y,width,p);
   for(const [i,[x,y]] of w.gems.entries())if(!s.gems.includes(i))gem(shift(x),y,t,i);
   const cx=shift(w.check[0]);rect(cx-2,GROUND-48,4,45,'#daddcb');poly([[cx,GROUND-45],[cx+29,GROUND-37],[cx,GROUND-26]],s.checkpoint?'#ffd680':'#7dc5c3');
@@ -65,7 +65,7 @@ export function renderer(canvas,art){
   for(const [i,h] of w.hazards.entries()){const x=shift(hazardX(h,t,i)),y=h[2];ellipse(x,y+16,20,4,'#10213180');ctx.save();ctx.shadowColor='#b89bfa';ctx.shadowBlur=9;ellipse(x-7,y,16,12,'#5c487e');ellipse(x+6,y-7,16,15,'#9181b2');poly([[x+4,y-7],[x-9,y+7],[x,y+4],[x-4,y+19],[x+10,y+1],[x+1,y+3]],'#ffe2a0');ctx.restore();}
   const bx=shift(s.x),by=s.y;const surface=[...w.ground.map(([a,b])=>[a,GROUND,b-a]),...w.platforms].filter(([a,y,wide])=>s.x>=a&&s.x<=a+wide&&y>=s.y).sort((a,b)=>a[1]-b[1])[0];if(surface)ellipse(bx,surface[1]+1,20,4,'#091a3655');
   const key=s.vx<0?'characterLeft':s.vx>0?'characterRight':'characterFront',im=imgs[key]?.naturalWidth?imgs[key]:imgs.characterFront;
-  if(im?.complete&&im.naturalWidth){const height=55,width=height*im.naturalWidth/im.naturalHeight;ctx.save();ctx.translate(bx,by);ctx.rotate(s.vx?Math.sin(t*12)*.055:0);if(s.invincible&&Math.floor(t*9)%2)ctx.globalAlpha=.5;ctx.drawImage(im,-width/2,-height,width,height);ctx.restore();}
+  if(im?.complete&&im.naturalWidth){const height=61,width=height*im.naturalWidth/im.naturalHeight;ctx.save();ctx.translate(bx,by);ctx.rotate(s.vx?Math.sin(t*12)*.055:0);if(s.invincible&&Math.floor(t*9)%2)ctx.globalAlpha=.5;ctx.drawImage(im,-width/2,-height,width,height);ctx.restore();}
   else {ellipse(bx,by-15,12,14,'#f4d168');}
   // Traversal mini-map, no fake scoring.
   rect(12,10,W-24,5,'#142740b8');rect(12,10,(W-24)*s.x/w.width,5,'#ffdf9d');ellipse(12+(W-24)*s.x/w.width,12,4,4,'#fff4bc');
