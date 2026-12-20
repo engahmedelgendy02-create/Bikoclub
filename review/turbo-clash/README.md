@@ -24,3 +24,41 @@
 
 ## Rebuild optional Three bundle
 `esbuild assets/three-renderer.mjs --bundle --format=esm --minify --outfile=assets/three-renderer.bundle.mjs --legal-comments=inline`. MIT license in assets/THREE-LICENSE.txt.
+
+## Visual polish V4 — proportion, track and lighting review
+- Shared `assets/track-visual.mjs` provides review proportions: Koko at 48% of
+  Biko's body height (same as Castle review), a raised seat position for Koko,
+  92% Bika, 88% Biki, 90% Biso. Kart dimensions and physics unchanged. The
+  trailing-camera visibility rule avoids large cropped rivals blocking the
+  view; standings/AI/physics unchanged.
+- Distinct coast/desert/snow/valley palettes, road and shoulder material
+  definition, continuous curb edges, world-anchored grain and haze, softer
+  transition to existing background art, less repetitive scenery placement.
+  Ground shadow follows the actual road under jumps; sprite brake lights
+  attach to the car rear, lighting tint affects body/driver before light glow.
+- Sky Lane now follows its true entry/exit and authoritative lane positions
+  at projected segment endpoints. Both renderers clear the route's rail
+  corridor, keep props out of the branch and show an uninterrupted ribbon.
+- Optional Three.js renderer uses matching palette, world-space repeatable
+  asphalt texture with UVs, buffered road ribbons and bounded instanced rails;
+  share driver scale and seating with software renderer. Bundle rebuilt from
+  installed Three dependency. No external texture downloads or private model
+  uploads. WebGL runtime remains unverified because no browser executable.
+- `node --test qa/test-track-visual.mjs` passes four renderer contract tests
+  (material palettes, precise sky geometry and rail/prop clearance, texture
+  determinism, actual software draw sizes and no state mutation). Existing
+  65 baseline + 37 V2 + 8 driving checks still pass. Native render scripts:
+  `node qa/render-v2.cjs`, `node qa/render-driving.cjs`, and
+  `node qa/render-polish.cjs` (Koko driving coast, desert sunset, snow night,
+  valley). These are actual native canvas frames, NOT WebGL or phone captures.
+- Current quality is still software 2.5D with optional 3D review geometry and
+  existing candidate rigs, not the final commercial graphics. World imagery
+  remains the existing painted backdrops with lighting tint (not new night
+  environments). True closed-loop geometry, rig/vehicle accuracy, animations,
+  sustained mobile performance and final camera/lighting QA remain open.
+  No merge, deployment, gameplay rule or production account changes.
+- Native render-only 35-frame local sample after distance-based detail trimming:
+  median 11.8 ms / p95 17.4 ms (earlier untrimmed sample 15.5 / 31.0 ms).
+  Historical V2 local sample was 7.1 / 15.8 ms, so the richer renderer is not
+  proven faster overall; these short shared-host measurements are variable,
+  exclude input/browser/GPU work, and do not establish mobile FPS.
