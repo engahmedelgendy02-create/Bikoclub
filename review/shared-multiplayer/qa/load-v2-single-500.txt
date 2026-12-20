@@ -1,0 +1,54 @@
+Connected 1000 WebSocket clients in 500 rooms across 4 generator processes / 1 room worker(s)
+{
+  "rooms": 500,
+  "connectedPeers": 1000,
+  "activeRooms": 500,
+  "workers": 4,
+  "shardCount": 1,
+  "setupMs": 4901,
+  "elapsedMs": 15207,
+  "inputs": 292750,
+  "expectedInputs": 300000,
+  "inputsPerPeerPerSecond": 19.52,
+  "states": 114000,
+  "compactFrames": 114000,
+  "receivedBytes": 14408032,
+  "sampledInputAckRtt": {
+    "count": 68403,
+    "p50Ms": 118,
+    "p95Ms": 298,
+    "p99Ms": 419,
+    "lastBucketCappedMs": 2000
+  },
+  "snapshotInterval": {
+    "count": 113000,
+    "p50Ms": 113,
+    "p95Ms": 252,
+    "p99Ms": 309,
+    "lastBucketCappedMs": 2000
+  },
+  "serverTicks": 272,
+  "expectedTicks": 310,
+  "server": {
+    "frames": 117000,
+    "frameBytes": 14748366,
+    "states": 0,
+    "stateBytes": 0,
+    "cpuSeconds": 16.05,
+    "rssMiB": 132.3,
+    "eventLoopP95Ms": 194.77,
+    "skippedTicks": 39,
+    "maxTickIntervalMs": 614.52,
+    "rejected": 0,
+    "dropped": 0
+  },
+  "generators": {
+    "cpuSeconds": 12.95,
+    "rssMiB": 235,
+    "maxEventLoopP95Ms": 27.26,
+    "maxElapsedMs": 15203.61
+  },
+  "errorsCount": 0,
+  "errors": [],
+  "peakPending": 5
+}

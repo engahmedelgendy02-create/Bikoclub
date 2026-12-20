@@ -1,0 +1,94 @@
+Connected 1000 WebSocket clients in 500 rooms across 4 generator processes / 4 room worker(s)
+{
+  "rooms": 500,
+  "connectedPeers": 1000,
+  "activeRooms": 500,
+  "workers": 4,
+  "shardCount": 4,
+  "setupMs": 10013,
+  "elapsedMs": 15425,
+  "inputs": 285500,
+  "expectedInputs": 300000,
+  "inputsPerPeerPerSecond": 19.03,
+  "states": 150806,
+  "compactFrames": 150806,
+  "receivedBytes": 19064217,
+  "sampledInputAckRtt": {
+    "count": 53474,
+    "p50Ms": 301,
+    "p95Ms": 508,
+    "p99Ms": 606,
+    "lastBucketCappedMs": 2000
+  },
+  "snapshotInterval": {
+    "count": 149806,
+    "p50Ms": 0,
+    "p95Ms": 333,
+    "p99Ms": 430,
+    "lastBucketCappedMs": 2000
+  },
+  "serverTicks": 1251,
+  "expectedTicks": 1256,
+  "perShard": [
+    {
+      "shard": "00",
+      "rooms": 125,
+      "ticks": 313,
+      "rssMiB": 70.8,
+      "eventLoopP95Ms": 40.4,
+      "offline": false
+    },
+    {
+      "shard": "01",
+      "rooms": 125,
+      "ticks": 313,
+      "rssMiB": 72.6,
+      "eventLoopP95Ms": 30.41,
+      "offline": false
+    },
+    {
+      "shard": "02",
+      "rooms": 125,
+      "ticks": 312,
+      "rssMiB": 70.9,
+      "eventLoopP95Ms": 39.71,
+      "offline": false
+    },
+    {
+      "shard": "03",
+      "rooms": 125,
+      "ticks": 313,
+      "rssMiB": 71.3,
+      "eventLoopP95Ms": 41.19,
+      "offline": false
+    }
+  ],
+  "edge": {
+    "rejected": 0,
+    "rssMiB": 104.4921875,
+    "cpuSeconds": 15.39,
+    "eventLoopP95Ms": 73.662463
+  },
+  "server": {
+    "frames": 156750,
+    "frameBytes": 19765920,
+    "states": 0,
+    "stateBytes": 0,
+    "cpuSeconds": 22.26,
+    "rssMiB": 285.6,
+    "eventLoopP95Ms": 41.19,
+    "skippedTicks": 0,
+    "maxTickIntervalMs": 189.56,
+    "rejected": 0,
+    "dropped": 0
+  },
+  "generators": {
+    "cpuSeconds": 20.41,
+    "rssMiB": 231.5,
+    "maxEventLoopP95Ms": 41.29,
+    "maxElapsedMs": 15203.66
+  },
+  "errorsCount": 0,
+  "errors": [],
+  "peakPending": 5
+}

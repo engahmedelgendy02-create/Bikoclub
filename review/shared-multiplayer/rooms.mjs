@@ -1,25 +1,28 @@
 import {randomBytes,createHash} from 'node:crypto';
+import {compactFrame} from './protocol.mjs';
 import {createRace,tickRace,raceSnapshot,EMPTY_INPUT,COURSES,CHARACTERS} from './race-adapter.mjs';
 export const VERSION=1;
 const send=(peer,message)=>peer.send(message);
 const hash=token=>createHash('sha256').update(token).digest('hex');
 const id=()=>randomBytes(16).toString('hex');
-const roomCode=()=>randomBytes(5).toString('hex').toUpperCase();
+const roomCode=prefix=>prefix+randomBytes(5).toString('hex').toUpperCase();
 const token=()=>randomBytes(32).toString('base64url');
 const charIds=new Set(CHARACTERS.map(r=>r.id)),courseIds=new Set(COURSES.map(r=>r.id));
 const profiles=new Set(['junior','explorer','adventurer','master']);
 // Explicit adapter registry. Castle uses the same lobby/transport lifecycle
 // only when its server-authoritative cooperative simulation is supplied.
-export const DEFAULT_ADAPTERS=Object.freeze({'turbo-clash':Object.freeze({courses:courseIds,profiles,characters:charIds,create:createRace,tick:tickRace,snapshot:raceSnapshot})});
+export const DEFAULT_ADAPTERS=Object.freeze({'turbo-clash':Object.freeze({courses:courseIds,profiles,characters:charIds,create:createRace,tick:tickRace,snapshot:raceSnapshot,frame:compactFrame})});
 export const PRESETS=Object.freeze(['hello','ready','nice','thanks','again']);
 const isObject=x=>x&&typeof x==='object'&&!Array.isArray(x);
 const keys=(x,allowed)=>Object.keys(x).every(k=>allowed.includes(k));
 const error=(peer,code)=>send(peer,{type:'error',code});
-const validCode=x=>typeof x==='string'&&/^[A-F0-9]{10}$/.test(x);
+const validCode=x=>typeof x==='string'&&/^(?:[A-F0-9]{10}|[A-F0-9]{12})$/.test(x);
 const validToken=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{43}$/.test(x);
+const STOP_INPUT=Object.freeze({...EMPTY_INPUT,brake:true});
 const validInput=m=>keys(m,['type','seq','steer','brake','drift'])&&Number.isSafeInteger(m.seq)&&m.seq>=0&&typeof m.steer==='number'&&Number.isFinite(m.steer)&&Math.abs(m.steer)<=1&&typeof m.brake==='boolean'&&typeof m.drift==='boolean';
 export class Rooms {
- constructor({maxRooms=2000,maxPlayers=8000,lobbyMs=120000,resumeMs=30000,finishedMs=60000,now=()=>Date.now(),adapters=DEFAULT_ADAPTERS}={}){
+ constructor({maxRooms=2000,maxPlayers=8000,lobbyMs=120000,resumeMs=30000,finishedMs=60000,now=()=>Date.now(),adapters=DEFAULT_ADAPTERS,shardPrefix=''}={}){
+  if(!/^(?:[A-F0-9]{2})?$/.test(shardPrefix))throw Error('invalid shard prefix');this.shardPrefix=shardPrefix;this.publishCount=0;
   this.rooms=new Map();this.tokens=new Map();this.adapters=new Map(Object.entries(adapters));this.maxRooms=maxRooms;this.maxPlayers=maxPlayers;this.lobbyMs=lobbyMs;this.resumeMs=resumeMs;this.finishedMs=finishedMs;this.now=now;this.tickCount=0;this.metrics={created:0,joined:0,resumed:0,rejected:0,expired:0,ticks:0};
  }
  newPeer(write,close=()=>{}){return {id:id(),send:write,close,room:null,seat:null,closed:false,budget:50,budgetAt:this.now(),lastPreset:-Infinity,violations:0}}
@@ -33,8 +36,8 @@ export class Rooms {
    const game=m.game??'turbo-clash',adapter=this.adapters.get(game);
    if(p.room||!adapter||!keys(m,['type','game','course','profile','capacity','character'])||!adapter.courses.has(m.course)||!adapter.profiles.has(m.profile)||!adapter.characters.has(m.character)||!Number.isInteger(m.capacity)||m.capacity<2||m.capacity>4)return this.reject(p,'bad_create');
    if(this.rooms.size>=this.maxRooms||this.tokens.size>=this.maxPlayers)return this.reject(p,'capacity');
-   let code;do{code=roomCode()}while(this.rooms.has(code));
-   const room={code,phase:'lobby',game,adapter,course:m.course,profile:m.profile,capacity:m.capacity,seats:new Map(),created:now,touched:now,race:null,finishedAt:null};
+   let code;do{code=roomCode(this.shardPrefix)}while(this.rooms.has(code));
+   const room={code,phase:'lobby',game,adapter,course:m.course,profile:m.profile,capacity:m.capacity,seats:new Map(),controls:new Map(),created:now,touched:now,race:null,finishedAt:null};
    this.rooms.set(code,room);this.attach(p,room,m.character);this.metrics.created++;this.broadcast(room);return;
   }
   if(m.type==='join'){
@@ -95,12 +98,12 @@ export class Rooms {
     for(const seat of room.seats.values())if(!seat.peer&&seat.disconnectedAt!==null&&now-seat.disconnectedAt>this.resumeMs){this.tokens.delete(seat.digest);room.seats.delete(seat.slot)}
     if(!room.seats.size||now-room.created>this.lobbyMs){this.remove(room);continue}
    }else if(room.phase==='running'){
-    const controls=new Map();
+    const controls=room.controls;controls.clear();
     for(const seat of room.seats.values()){
      if(!seat.peer&&seat.disconnectedAt!==null&&now-seat.disconnectedAt>this.resumeMs){this.tokens.delete(seat.digest);seat.forfeited=true}
      // Disconnected or stale input slows to a safe stop. No invisible bot
      // finishes a player's race or earns rewards for them.
-     controls.set(seat.slot,seat.peer&&now-seat.lastInput<=500?seat.input:{...EMPTY_INPUT,brake:true});
+     controls.set(seat.slot,seat.peer&&now-seat.lastInput<=500?seat.input:STOP_INPUT);
     }
     room.adapter.tick(room.race,dt,controls);
     if(![...room.seats.values()].some(s=>s.peer||!s.forfeited)){this.remove(room);continue}
@@ -109,6 +112,6 @@ export class Rooms {
    if(publish&&this.tickCount%2===0)this.broadcast(room);
   }
  }
- publish(){for(const room of this.rooms.values())this.broadcast(room)}
+ publish(){this.publishCount++;for(const room of this.rooms.values()){if(room.phase==='running'&&room.adapter.frame){this.broadcast(room,room.adapter.frame(room.race,room.seats));}else if(room.phase==='running'||this.publishCount%10===0){this.broadcast(room)}}}
  counts(){return {...this.metrics,rooms:this.rooms.size,players:this.tokens.size,running:[...this.rooms.values()].filter(r=>r.phase==='running').length}}
 }

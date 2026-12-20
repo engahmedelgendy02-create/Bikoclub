@@ -1,5 +1,5 @@
 // Local-only review gateway. Dedicated production TLS, identity authorization,
-// edge throttling, persistence and horizontal room assignment are NOT present.
+// edge throttling and persistence are NOT production features.
 import {createServer} from 'node:http';
 import {performance} from 'node:perf_hooks';
 import {readFile} from 'node:fs/promises';
@@ -10,26 +10,30 @@ import {Rooms,VERSION} from './rooms.mjs';
 import {COURSES,CHARACTERS} from './race-adapter.mjs';
 const here=dirname(fileURLToPath(import.meta.url));
 const SAFE_HOST='127.0.0.1';
-export async function startGateway({port=0,maxRooms=2000,maxPlayers=8000,maxSockets=9000,handshakesPerMinute=1500}={}){
- const rooms=new Rooms({maxRooms,maxPlayers});const clients=new Set();let sent=0,dropped=0,peakSockets=0,closing=false,skippedTicks=0,maxTickLagMs=0;const ipBudget=new Map(),encoded=new WeakMap();
- const route=new Map([['/','index.html'],['/client.mjs','client.mjs']]);
- const server=createServer(async(req,res)=>{
-  if(req.method!=='GET'){res.writeHead(405).end();return}
+export function createReviewHandler({shards=[],endpoints=null,metrics=async()=>({}),serve=true}={}){
+ const route=new Map([['/','index.html'],['/client.mjs','client.mjs'],['/protocol.mjs','protocol.mjs']]);
+ return async(req,res)=>{
+  if(!serve||req.method!=='GET'){res.writeHead(serve?405:404).end();return}
   let path;try{path=new URL(req.url,'http://127.0.0.1').pathname}catch{res.writeHead(400).end();return}
   res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
-  if(path==='/config'){res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({version:VERSION,courses:COURSES,characters:CHARACTERS}));return}
-  if(path==='/health'){res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({...rooms.counts(),sockets:clients.size,peakSockets,sent,dropped,skippedTicks,maxTickLagMs}));return}
+  if(path==='/config'){res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({version:VERSION,courses:COURSES,characters:CHARACTERS,shards,...(endpoints?{endpoints}: {})}));return}
+  if(path==='/health'){try{res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(await metrics()))}catch{res.end('{}')}return}
   let file=route.get(path);
   if(/^\/art\/(biko|bika|biki|biso|koko)\.webp$/.test(path))file='../turbo-clash/assets/'+basename(path);
   if(!file){res.writeHead(404).end();return}
   try{const body=await readFile(resolve(here,file));res.writeHead(200,{'Content-Type':file.endsWith('.mjs')?'text/javascript; charset=utf-8':file.endsWith('.webp')?'image/webp':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' ws://127.0.0.1:*; img-src 'self'; frame-ancestors 'none'; base-uri 'none'"}).end(body)}catch{res.writeHead(404).end()}
- });
+ };
+}
+export async function startGateway({port=0,maxRooms=2000,maxPlayers=8000,maxSockets=9000,handshakesPerMinute=1500,shardPrefix='',allowedOrigin=null,internalKey=null,serveReview=true,requireOrigin=false}={}){
+ const rooms=new Rooms({maxRooms,maxPlayers,shardPrefix});const clients=new Set();let sent=0,dropped=0,peakSockets=0,closing=false,skippedTicks=0,maxTickLagMs=0,bytesSent=0,frameBytes=0,framesSent=0,stateBytes=0,statesSent=0;const ipBudget=new Map(),encoded=new WeakMap();
+ const metrics=()=>({...rooms.counts(),sockets:clients.size,peakSockets,sent,dropped,skippedTicks,maxTickLagMs,bytesSent,frameBytes,framesSent,stateBytes,statesSent});
+ const server=createServer(createReviewHandler({metrics,serve:serveReview&&!internalKey}));
  const wss=new WebSocketServer({noServer:true,maxPayload:1024,perMessageDeflate:false});
  server.on('upgrade',(req,socket,head)=>{
   const now=Date.now(),ip=req.socket.remoteAddress,origin=req.headers.origin;
-  const expected='http://'+SAFE_HOST+':'+server.address().port;
+  const expected=allowedOrigin??'http://'+SAFE_HOST+':'+server.address().port;
   const budget=ipBudget.get(ip)||{start:now,count:0};if(now-budget.start>60000){budget.start=now;budget.count=0}budget.count++;ipBudget.set(ip,budget);
-  if(closing||req.url!=='/ws'||ip!==SAFE_HOST||(origin&&origin!==expected)||clients.size>=maxSockets||budget.count>handshakesPerMinute){socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');return}
+  if(closing||req.url!=='/ws'||ip!==SAFE_HOST||(internalKey&&req.headers['x-biko-internal']!==internalKey)||((requireOrigin||origin)&&origin!==expected)||clients.size>=maxSockets||budget.count>handshakesPerMinute){socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');return}
   wss.handleUpgrade(req,socket,head,ws=>wss.emit('connection',ws));
  });
  wss.on('connection',ws=>{
@@ -37,7 +41,7 @@ export async function startGateway({port=0,maxRooms=2000,maxPlayers=8000,maxSock
   const peer=rooms.newPeer(message=>{
    if(ws.readyState!==WebSocket.OPEN)return;
    if(ws.bufferedAmount>65536){dropped++;if(ws.bufferedAmount>262144)ws.close(1013,'slow connection');return}
-   let payload=encoded.get(message);if(payload===undefined){payload=JSON.stringify(message);encoded.set(message,payload)}ws.send(payload);sent++;
+   let entry=encoded.get(message);if(entry===undefined){const payload=JSON.stringify(message);entry={payload,bytes:Buffer.byteLength(payload)};encoded.set(message,entry)}ws.send(entry.payload);sent++;bytesSent+=entry.bytes;if(message.type==='frame'){frameBytes+=entry.bytes;framesSent++}else if(message.type==='state'){stateBytes+=entry.bytes;statesSent++}
   },(code,reason)=>ws.close(code,reason));record.peer=peer;
   ws.on('message',(raw,binary)=>{
    if(binary){ws.close(1003,'text only');return}
@@ -63,7 +67,7 @@ export async function startGateway({port=0,maxRooms=2000,maxPlayers=8000,maxSock
  },5000);
  await new Promise((ok,fail)=>{server.once('error',fail);server.listen(port,SAFE_HOST,ok)});
  const address=server.address(),url='http://'+SAFE_HOST+':'+address.port;
- return {url,wsUrl:url.replace('http:','ws:')+'/ws',rooms,metrics:()=>({...rooms.counts(),sockets:clients.size,peakSockets,sent,dropped,skippedTicks,maxTickLagMs}),async stop(){
+ return {url,wsUrl:url.replace('http:','ws:')+'/ws',rooms,metrics,async stop(){
   closing=true;clearInterval(clock);clearInterval(heartbeat);for(const r of clients)r.ws.terminate();
   await new Promise(ok=>wss.close(ok));await new Promise(ok=>server.close(ok));
  }};

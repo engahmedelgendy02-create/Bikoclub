@@ -24,12 +24,13 @@ function open(){
   ws.on('message',raw=>{
    const m=JSON.parse(raw);if(m.type==='error')errors.push(m.code);
    if(m.type==='welcome'){welcome=m;p.slot=m.slot}
-   if(m.type==='state'){state=m;if(sending&&m.phase==='running'){
+   if(m.type==='state')state=m;
+   if(sending&&(m.type==='frame'||(m.type==='state'&&m.phase==='running'))){
     recvStates++;const now=performance.now();if(lastReceived)intervals.push(now-lastReceived);lastReceived=now;
-    const ack=m.seats.find(s=>s.slot===p.slot)?.ack??-1;let last=null;
+    const ack=(m.type==='frame'?m.r.find(s=>s[0]===p.slot)?.[7]:m.seats.find(s=>s.slot===p.slot)?.ack)??-1;let last=null;
     for(const [seq,at] of p.pending){if(seq<=ack){last=at;p.pending.delete(seq)}else break}
     if(last!==null)samples.push(now-last);
-   }}
+   }
    for(const w of waiters.filter(w=>w.fn(m))){clearTimeout(w.t);w.resolve(m);waiters.splice(waiters.indexOf(w),1)}
   });
  });
