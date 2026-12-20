@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "characters": {
+    "biko": {"status":"review","model":"../../public/biko/expressive-rig-v14.glb","source":"existing BIKO expressive rig; face not final","boneMap":{"Head":"Head","Body":"Body","Wing_L":"Wing_L","Wing_R":"Wing_R","WingTip_L":"WingTip_L","WingTip_R":"WingTip_R","Cape":"Cape","CapeTip":"CapeTip","Thigh_L":"Thigh_L","Thigh_R":"Thigh_R","Foot_L":"Foot_L","Foot_R":"Foot_R"},"forward":0,"maxBytes":4500000},
+    "bika":{"status":"awaiting-approved-rig"},
+    "biki":{"status":"awaiting-approved-rig"},
+    "biso":{"status":"awaiting-approved-rig"},
+    "koko":{"status":"awaiting-approved-rig"},
+    "petra":{"status":"awaiting-approved-rig"}
+  }
+}
