@@ -33,7 +33,7 @@ export function createThreeRenderer(canvas,art,{manifestURL=new URL("../../share
   const shadow=new Mesh(plane,shadows);shadow.rotation.x=-Math.PI/2;shadow.scale.set(2.8,3.5,1);scene.add(shadow);
   const shield=new Mesh(shieldGeo,shieldMat);shield.position.y=.85;g.add(shield);
   const boosts=[];for(let side of [-1,1]){let m=smooth(g,glowMat,side*.3,.35,-1.75,.13,.14,.55);boosts.push(m)}
-  const parcel=new Group();box(parcel,parcelMat,0,0,0,.52,.48,.52);box(parcel,parcelRibbon,0,.25,0,.15,.035,.54);box(parcel,parcelRibbon,0,.25,0,.54,.035,.15);parcel.position.set(0,2.55,.12);g.add(parcel);scene.add(g);return {id:d.id,g,wheels,shadow,shield,boosts,parcel,driverSprite,lamps};
+  const parcel=new Group();box(parcel,parcelMat,0,0,0,.52,.48,.52);box(parcel,parcelRibbon,0,.25,0,.15,.035,.54);box(parcel,parcelRibbon,0,.25,0,.54,.035,.15);parcel.position.set(0,Math.max(2.55,1.015+1.35*driverScale(d.id)+driverSeatLift(d.id)+.38),.12);g.add(parcel);scene.add(g);return {id:d.id,g,wheels,shadow,shield,boosts,parcel,driverSprite,lamps};
  });
  // One real shadow-free spotlight for the controlled vehicle, plus cheap
  // surface beam meshes for the visible rival karts. No separate render pass.

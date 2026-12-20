@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createState,RACERS,turboLane} from '../assets/engine.mjs';
-import {TRACK_STYLE,driverScale,driverSeatLift,chaseVisibility,mixColor,skySection,railAllowed,propDistance,asphaltPixels} from '../assets/track-visual.mjs';
+import {TRACK_STYLE,driverScale,driverSeatLift,kartDriverPlacement,SEATED_DRIVER,chaseVisibility,mixColor,skySection,railAllowed,propDistance,asphaltPixels} from '../assets/track-visual.mjs';
 import {makeRenderer} from '../assets/render.mjs';
 test('all worlds have distinct valid material palettes',()=>{
  assert.equal(Object.keys(TRACK_STYLE).length,4);assert.equal(new Set(Object.values(TRACK_STYLE).map(x=>x.road)).size,4);
@@ -31,14 +31,32 @@ test('repeatable bounded asphalt texture has no transparency',()=>{
  assert(min>=224&&max<=255&&max>min);
  assert.throws(()=>asphaltPixels(1000));
 });
-test('actual software draw uses consistent Koko driver proportion, unchanged kart scale and game state',()=>{
- const calls=[];const art=Object.fromEntries(RACERS.map(r=>[r.id,{rear:{id:r.id+'-driver',width:100,height:100},front:{width:100,height:100},kart:{id:r.id+'-kart',width:200,height:100}}]));
+test('per-character seat measurements retain visible natural proportions at the same distance',()=>{
+ const specs={biko:[295,300,222,250],bika:[296,300,227,250],biki:[300,297,171,250],biso:[292,300,147,250],koko:[300,296,165,250]};
+ assert.deepEqual(Object.keys(SEATED_DRIVER),Object.keys(specs));
+ const fits={};
+ for(const [id,[w,h,sw,sh]] of Object.entries(specs)){
+  const carW=120,carH=carW*h/w*.75,fit=kartDriverPlacement(id,carW,carH,sw/sh);fits[id]=fit;
+  assert(fit.width>carW*.30&&fit.width<carW*.67,id+' proportional width');
+  assert(fit.visibleHeight>=carW*.38&&fit.visibleHeight<=carW*.58,id+' readable seated height');
+  assert(fit.y<-carH&&fit.y+fit.height>-carH*.66,id+' head above cockpit, body inside');
+  assert(fit.visibleHeight/fit.height>.64&&fit.visibleHeight/fit.height<.95,id+' body partially occluded');
+  assert(fit.lip.every(([x,y])=>x>=-carW*.5&&x<=carW*.5&&y>=-carH&&y<=0));
+ }
+ assert(fits.koko.visibleHeight/fits.biko.visibleHeight>=.75);
+ assert(fits.koko.visibleHeight/fits.biko.visibleHeight<=1);
+ assert(driverScale('koko')/driverScale('biko')>.75);assert(driverSeatLift('koko')<.2);
+});
+test('actual software draw seats all five drivers in kart coordinates, preserves dimensions and state',()=>{
+ const calls=[];const art=Object.fromEntries(RACERS.map(r=>[r.id,{rear:{id:r.id+'-driver',width:165,height:250},front:{width:100,height:100},kart:{id:r.id+'-kart',width:200,height:100}}]));
  const g=new Proxy({}, {get:(_obj,k)=>k==='drawImage'?(im,...args)=>calls.push({id:im.id,args}):k==='createLinearGradient'||k==='createRadialGradient'?()=>({addColorStop(){}}):()=>{},set:()=>true});
  const state=createState({world:'coast'});for(const r of state.racers){r.z=state.player.z;r.lane=0}
  const before=JSON.stringify(state);makeRenderer({width:390,height:680,getContext:()=>g},art).draw(state);assert.equal(JSON.stringify(state),before);
- const height=id=>calls.find(c=>c.id===id).args.at(-1);
- assert(Math.abs(height('koko-driver')/height('biko-driver')-driverScale('koko'))<1e-9);
- assert.equal(height('koko-kart'),height('biko-kart'));
- assert(driverSeatLift('koko')>driverSeatLift('biko'));
- assert.equal(chaseVisibility(-8),0);assert.equal(chaseVisibility(-4),1);assert(chaseVisibility(-6)<.5);
+ for(const r of RACERS){
+  const car=calls.find(c=>c.id===r.id+'-kart'),d=calls.find(c=>c.id===r.id+'-driver');
+  const [,,w,h]=car.args,fit=kartDriverPlacement(r.id,w,h,165/250);
+  assert.deepEqual(d.args,[fit.x,fit.y,fit.width,fit.height]);
+  assert.equal(car.args[2],calls.find(c=>c.id==='biko-kart').args[2]);
+ }
+ assert.equal(chaseVisibility(-6.45),0);assert.equal(chaseVisibility(-3.5),1);assert(chaseVisibility(-5)<.5);
 });

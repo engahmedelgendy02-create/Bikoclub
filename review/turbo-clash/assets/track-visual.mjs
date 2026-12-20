@@ -1,12 +1,30 @@
 // Presentation only: no changes to racing physics, collision widths or rewards.
 import {turboLane} from './engine.mjs';
-export const DRIVER_SCALE=Object.freeze({biko:1,bika:.92,biki:.88,biso:.90,koko:.48});
-export const driverScale=id=>DRIVER_SCALE[id]??1;
-// Smaller Koko needs a raised seating position to see over the kart spoiler.
-export const driverSeatLift=id=>id==='koko'?.48:0;
+// Racing-specific seated proportions, not standing-character height ratios.
+// Image coordinates measured against the five original rear-kart artworks.
+// h is relative to kart width; seat and occlusion y are fractions of kart height.
+// Each driver is partly hidden by the actual cockpit/spoiler, never standing on it.
+const seated=(h,seat,lip,rig,lift)=>Object.freeze({h,seat,lip:Object.freeze(lip),rig,lift});
+export const SEATED_DRIVER=Object.freeze({
+ biko:seated(.66,.60,[.43,.40,.40,.40,.43],1.10,0),
+ bika:seated(.63,.58,[.41,.39,.39,.39,.41],1.05,0),
+ biki:seated(.62,.60,[.54,.44,.36,.44,.54],1.03,.02),
+ biso:seated(.61,.62,[.49,.49,.49,.49,.49],1.02,.03),
+ koko:seated(.54,.49,[.36,.34,.34,.34,.36],.90,.12)
+});
+const seating=id=>SEATED_DRIVER[id]??SEATED_DRIVER.biko;
+// Optional procedural 3D rigs/sprites have different body dimensions.
+export const driverScale=id=>seating(id).rig;
+export const driverSeatLift=id=>seating(id).lift;
+export function kartDriverPlacement(id,carW,carH,aspect){
+ const q=seating(id),height=carW*q.h,width=height*aspect;
+ const y=carH*(q.seat-1)-height;
+ return {x:-width*.5,y,width,height,visibleHeight:carH*(q.lip[2]-1)-y,
+  lip:q.lip.map((v,i)=>[carW*(i/4-.5),carH*(v-1)])};
+}
 // A trailing kart entering the chase camera must not fill/obscure the frame.
 // This is rendering only: its simulation, position and rank are unchanged.
-export const chaseVisibility=delta=>Math.max(0,Math.min(1,(delta+7.5)/3.5));
+export const chaseVisibility=delta=>Math.max(0,Math.min(1,(delta+6)/2.5));
 export const TRACK_STYLE=Object.freeze({
  coast:{ground:'#d8bc8a',verge:'#69ad8b',shoulder:'#a0ae97',road:'#384451',curb:'#de785d',line:'#f3ebd7',mist:'#a5d6cf',water:'#419ca8'},
  desert:{ground:'#c49564',verge:'#d3a974',shoulder:'#b6a28b',road:'#51494b',curb:'#c55b40',line:'#f6e4c4',mist:'#e7bb92'},

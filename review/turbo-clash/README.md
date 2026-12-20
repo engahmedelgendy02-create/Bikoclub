@@ -62,3 +62,26 @@
   Historical V2 local sample was 7.1 / 15.8 ms, so the richer renderer is not
   proven faster overall; these short shared-host measurements are variable,
   exclude input/browser/GPU work, and do not establish mobile FPS.
+
+## V5 — individual seated-driver fit, all five karts
+Owner feedback: the 48% standing-height ratio made Koko far too small in
+Turbo Clash. Castle's approved standing-character ratio remains untouched.
+- All five original rear sprites now use kart-width-derived seated height,
+  per-kart cockpit lip/seat coordinates and the same transform as the kart.
+  The cockpit lip occludes the lower body, so drivers appear behind the
+  spoiler rather than floating or standing on it. No character artwork,
+  kart dimensions, hitboxes, physics, gear, economy or progression changes.
+- Koko retains a narrower silhouette/crest but is not a miniature. All five
+  fits were reviewed at the same camera distance and scenery. Optional
+  procedural WebGL sprite/rig scales and parcel height adjusted independently;
+  WebGL/mobile runtime still needs device validation.
+- Rival-name/parcel anchors clear taller heads; the chase-camera fade
+  starts sooner so a close trailing opponent cannot ghost across the lower
+  screen. Player remains fully opaque.
+- Reproducible native Canvas comparison:
+  `NODE_PATH=... node qa/render-roster.cjs`. Five isolated actual game frames
+  (same pose/camera) plus labeled comparison. Running `qa/render-polish.cjs`
+  verifies active-race frames across day/sunset/night. These are native
+  Canvas game-render captures, not live browser/device/WebGL screenshots.
+- 65 baseline, 37 V2, 8 driving and 5 visual checks passed; original assets,
+  gameplay, branch-only review and no-deploy restriction retained.

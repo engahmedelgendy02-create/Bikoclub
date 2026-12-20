@@ -1,6 +1,6 @@
 import {RACERS,WORLDS,center as worldCenter,elevation as worldElevation,clamp,ITEMS,kartColor,turboLane,lampState} from './engine.mjs';
 import {WORLD_RULES,garagePaint} from './tuning.mjs';
-import {TRACK_STYLE,driverScale,driverSeatLift,chaseVisibility,mixColor,skySection,railAllowed,propDistance} from './track-visual.mjs';
+import {TRACK_STYLE,driverScale,driverSeatLift,kartDriverPlacement,chaseVisibility,mixColor,skySection,railAllowed,propDistance} from './track-visual.mjs';
 const TAU=Math.PI*2;
 const fract=n=>n-Math.floor(n),rnd=n=>fract(Math.sin(n*18.9898+7.233)*43758.5453);
 const rgba=(hex,a)=>{const v=parseInt(hex.slice(1),16);return 'rgba('+[v>>16,(v>>8)&255,v&255,a].join(',')+')'};
@@ -63,10 +63,20 @@ export function makeRenderer(c,art){
  function drawCar(s,r){
  const def=RACERS.find(x=>x.id===r.id),bodyColor=kartColor(s,r),ca={x:center(r.z)+r.lane,y:elevation(r.z)+Math.sin(Math.min(1,r.hop)*Math.PI)*1.35,z:r.z},p=proj(ca.x,ca.y,ca.z);if(!p||p.k<1)return;let k=p.k;const visibility=r.order===0?1:chaseVisibility(r.z-s.player.z);if(visibility<=0)return;g.save();g.globalAlpha=visibility;
  const ground=proj(ca.x,elevation(r.z),r.z);if(ground)oval(ground.x,ground.y,k*1.38,k*.27,r.hop>0?'#0a132b3b':'#0a132b77');
- const kart=art[r.id]?.kart;let carW=0,carH=0;
+ const kart=art[r.id]?.kart,im=art[r.id]?.rear;let carW=0,carH=0,driverTop=p.y-k*2.5;
  g.save();if(s.lighting==='night')g.filter='brightness(0.66) saturate(0.89)';else if(s.lighting==='sunset')g.filter='brightness(0.94) saturate(1.05)';
  if(kart){carW=k*3.03;carH=carW*kart.height/kart.width*.75;const lean=r.spin>0?Math.sin(s.time*12)*.25:-r.steer*.07+(r.order===0&&s.drifting?r.steer*.19:0);
-  g.save();g.translate(p.x,p.y-k*.12);g.rotate(lean);g.drawImage(kart,-carW/2,-carH,carW,carH);g.restore();
+  g.save();g.translate(p.x,p.y-k*.12);g.rotate(lean);g.drawImage(kart,-carW/2,-carH,carW,carH);
+  if(im){
+   const fit=kartDriverPlacement(r.id,carW,carH,im.width/im.height);
+   driverTop=p.y-k*.12+fit.y;
+   // The driver moves/leans with the kart. Occlude below each kart's own
+   // cockpit lip (including Biki's curved crown) to preserve foreground art.
+   g.save();g.beginPath();g.moveTo(-carW*.5,-carH-fit.height);g.lineTo(carW*.5,-carH-fit.height);
+   for(let i=fit.lip.length-1;i>=0;i--)g.lineTo(...fit.lip[i]);g.closePath();g.clip();
+   g.drawImage(im,fit.x,fit.y,fit.width,fit.height);g.restore();
+  }
+  g.restore();
  }else{
  let faces=[];for(let x of [-1.04,1.04])for(let z of [-.88,.86])wheel(ca,x,z,faces);
  mesh(ca,[[-1.23,.55,.82,.24],[-.97,.61,1.10,.40],[-.1,.63,1.03,.43],[.76,.62,.96,.39],[1.23,.55,.65,.25],[1.36,.54,.12,.12]],bodyColor,faces);
@@ -77,8 +87,9 @@ export function makeRenderer(c,art){
  mesh(ca,[[-1.35,1.18,.75,.05],[-1.22,1.23,1.12,.10],[-.89,1.23,1.04,.09],[-.77,1.22,.77,.04]],bodyColor,faces);
  box(ca,-.64,.61,-1.35,.4,.15,.055,'#ff5e73',faces);box(ca,.64,.61,-1.35,.4,.15,.055,'#ff5e73',faces);box(ca,0,.36,-1.38,.58,.12,.055,'#eef3f7',faces);
  faces.sort((a,b)=>b.depth-a.depth);for(let v of faces)path(v.a,v.c);}
- const dr=proj(ca.x,ca.y+(kart?1.38:1.13)+driverSeatLift(r.id),ca.z+.12),im=art[r.id]?.rear;
- if(dr&&im){let hh=k*(kart?1.12:1.3)*driverScale(r.id),ww=hh*im.width/im.height;g.save();g.translate(dr.x,dr.y-hh*.84);g.rotate(r.spin>0?Math.sin(s.time*12)*.22:r.steer*.09);g.drawImage(im,-ww/2,0,ww,hh);g.restore()}
+ if(!kart&&im){const dr=proj(ca.x,ca.y+1.13+driverSeatLift(r.id),ca.z+.12);
+  if(dr){let hh=k*1.3*driverScale(r.id),ww=hh*im.width/im.height;driverTop=dr.y-hh*.84;g.save();g.translate(dr.x,driverTop);g.rotate(r.spin>0?Math.sin(s.time*12)*.22:r.steer*.09);g.drawImage(im,-ww/2,0,ww,hh);g.restore()}
+ }
  g.restore();
  const lamps=lampState(s,r);for(const side of [-1,1]){
   // The image-derived karts already contain tail-lights. Only overlay real
@@ -89,8 +100,8 @@ export function makeRenderer(c,art){
  }
  if(r.boost>0){const glow=garagePaint(s.paint).color||'#77edff';for(let side of [-1,1]){let a=proj(ca.x+side*.29,ca.y+.34,ca.z-1.42),b=proj(ca.x+side*.29,ca.y+.27,ca.z-2.65-Math.sin(s.time*27)*.37);if(a&&b){g.save();g.shadowColor=glow;g.shadowBlur=Math.min(14,k*.28);path([{x:a.x-k*.14,y:a.y},{x:a.x+k*.14,y:a.y},{x:b.x,y:b.y}],glow+'c9');g.restore();path([{x:a.x-k*.065,y:a.y},{x:a.x+k*.065,y:a.y},{x:(a.x+b.x)/2,y:(a.y+b.y)/2}],'#fff4bf')}}}
  if(r.shield>0||r.ghost>0){g.beginPath();g.ellipse(p.x,p.y-k*.8,k*1.43,k*1.08,0,0,TAU);g.strokeStyle=r.shield>0?'#80eeffbb':'#e1d1ff99';g.lineWidth=Math.max(1,k*.055);g.stroke()}
- if(r.order!==0&&visibility>.65)labels.push({id:r.id,name:def.name,x:p.x,y:p.y-k*2.7,k,depth:p.d,quip:r.id===speaker?r.reaction?.text:null});
- if(s.mode==='hot'&&s.parcel===r.order){let y=p.y-k*2.48,bb=Math.max(8,k*.34),x=p.x;g.fillStyle='#ffb562';g.beginPath();g.roundRect(x-bb*.8,y-bb*.9,bb*1.6,bb*1.5,bb*.18);g.fill();g.fillStyle='#ab4b76';g.fillRect(x-bb*.14,y-bb*.9,bb*.28,bb*1.5);g.fillRect(x-bb*.8,y-bb*.25,bb*1.6,bb*.22);oval(x-bb*.30,y-bb*.97,bb*.32,bb*.20,'#f585cb');oval(x+bb*.30,y-bb*.97,bb*.32,bb*.20,'#f585cb')}
+ if(r.order!==0&&visibility>.65)labels.push({id:r.id,name:def.name,x:p.x,y:Math.min(p.y-k*2.7,driverTop-k*.24),k,depth:p.d,quip:r.id===speaker?r.reaction?.text:null});
+ if(s.mode==='hot'&&s.parcel===r.order){let y=Math.min(p.y-k*2.48,driverTop-k*.55),bb=Math.max(8,k*.34),x=p.x;g.fillStyle='#ffb562';g.beginPath();g.roundRect(x-bb*.8,y-bb*.9,bb*1.6,bb*1.5,bb*.18);g.fill();g.fillStyle='#ab4b76';g.fillRect(x-bb*.14,y-bb*.9,bb*.28,bb*1.5);g.fillRect(x-bb*.8,y-bb*.25,bb*1.6,bb*.22);oval(x-bb*.30,y-bb*.97,bb*.32,bb*.20,'#f585cb');oval(x+bb*.30,y-bb*.97,bb*.32,bb*.20,'#f585cb')}
  g.restore();
  }
  function drawPickup(s,q){
