@@ -27,6 +27,9 @@ function updateGarage(){updateCollection();$('worldName').textContent=WORLDS.fin
 let cameraLean=0, cameraMotion=true;
 const motionToggle=document.createElement('button');motionToggle.type='button';motionToggle.textContent='Camera motion: On';motionToggle.setAttribute('aria-pressed','true');$('sound').after(motionToggle);motionToggle.onclick=()=>{cameraMotion=!cameraMotion;motionToggle.textContent='Camera motion: '+(cameraMotion?'On':'Off');motionToggle.setAttribute('aria-pressed',String(cameraMotion))};
 function updateCamera(dt){const target=cameraMotion&&s?.started&&!s.paused&&!s.done?ctrl().steer*3:0;cameraLean+=(target-cameraLean)*Math.min(1,dt*8);for(const canvas of [track,gpuCanvas])canvas.style.transform='scale(1.07) rotate('+cameraLean.toFixed(2)+'deg)';}
+const lighting=document.createElement('select');lighting.setAttribute('aria-label','Race lighting');for(const [value,label] of [['day','Day'],['sunset','Sunset'],['night','Night']]){const o=document.createElement('option');o.value=value;o.textContent=label;lighting.append(o)}$('sound').after(lighting);
+function applyLighting(){const filters={day:'none',sunset:'sepia(.25) saturate(1.25) brightness(.85)',night:'brightness(.48) saturate(.7) hue-rotate(12deg)'};for(const canvas of [track,gpuCanvas,preview])canvas.style.filter=filters[lighting.value]||'none'}
+lighting.onchange=applyLighting;applyLighting();
 function clearInput(){keys.clear();holds={left:false,right:false,brake:false};drag=null;document.querySelectorAll('.pressed').forEach(b=>b.classList.remove('pressed'))}
 function resetGPU(){if(gpu){gpu.dispose();gpu=null}gpuCanvas.style.display='none';track.style.display='block';prefer3D=false;$('gfx').textContent='3D: Off';$('gfx').setAttribute('aria-pressed','false')}
 $('gfx').onclick=()=>{prefer3D=!prefer3D;$('gfx').setAttribute('aria-pressed',prefer3D);$('gfx').textContent=prefer3D?'3D: On':'3D: Off'};
