@@ -1,6 +1,6 @@
 import {Box3,Group,Vector3,Euler,Quaternion,AnimationMixer} from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {motionPose} from './poses.mjs';
+import {motionPose,createMotionClock} from './poses.mjs';
 export const MAX_MODEL_BYTES=8_000_000;
 export async function loadManifest(url){
  const r=await fetch(url,{cache:'no-cache'});if(!r.ok)throw Error('Avatar manifest unavailable');
@@ -31,15 +31,31 @@ export async function loadRig(entry,signal){
  const bones={},meshes=[],byName=new Map();gltf.scene.traverse(o=>{if(o.isBone)byName.set(o.name,o);if(o.isMesh){o.frustumCulled=false;if(o.morphTargetDictionary)meshes.push(o)}});
  for(const [name,real] of Object.entries(entry.boneMap)){const o=byName.get(real);if(o)bones[name]={o,base:o.quaternion.clone(),current:new Quaternion(0,0,0,1)}}
  if(!bones.Head||!bones.Body){disposeModel(root);throw Error('Missing required skeleton mapping')}
- const e=new Euler(0,0,0,'YXZ'),q=new Quaternion(),mixer=gltf.animations.length?new AnimationMixer(gltf.scene):null;let prevTime=null,yaw=0,lastClip=null;const morphValues={};
+ const e=new Euler(0,0,0,'YXZ'),q=new Quaternion(),mixer=gltf.animations.length?new AnimationMixer(gltf.scene):null;let yaw=0,lastClip=null;const morphValues={},clock=createMotionClock(),rootOffset=new Vector3(),goalOffset=new Vector3();
  function update(name,t,steer=0,opts={}){
-  const dt=prevTime===null?1/30:Math.max(0,Math.min(.1,t-prevTime));prevTime=t;
-  const blend=1-Math.exp(-dt*15),pose=motionPose(name,t,steer,opts),clipName=entry.clips?.[name],clip=clipName&&gltf.animations.find(x=>x.name===clipName);
-  if(clip&&mixer){if(lastClip!==clip){mixer.stopAllAction();mixer.clipAction(clip).reset().play();lastClip=clip}mixer.update(dt)}
-  else{if(lastClip&&mixer){mixer.stopAllAction();lastClip=null}for(const [k,b] of Object.entries(bones)){const d=pose.bones[k]||[0,0,0];q.setFromEuler(e.set(...d,'YXZ'));b.current.slerp(q,blend);b.o.quaternion.copy(b.base).multiply(b.current)}
+  const state=clock.update(name,t,opts),dt=state.dt;
+  const blend=1-Math.exp(-dt*15),pose=motionPose(state.name,state.elapsed,steer,{...opts,blinkTime:t}),clipName=entry.clips?.[state.name],clip=clipName&&gltf.animations.find(x=>x.name===clipName);
+  if(clip&&mixer){
+   if(lastClip!==clip||opts.restart){
+    const next=mixer.clipAction(clip).reset().play();
+    if(lastClip&&lastClip!==clip)next.crossFadeFrom(mixer.clipAction(lastClip),.18,true);
+    lastClip=clip;
+   }
+   mixer.update(dt);
+  }else{
+   if(lastClip&&mixer){
+    // Capture the final animated transforms before stopping the native action;
+    // resume procedural deltas from that pose instead of snapping to rest.
+    for(const b of Object.values(bones))b.current.copy(b.base).invert().multiply(b.o.quaternion);
+    for(const m of meshes)for(const [key,index] of Object.entries(m.morphTargetDictionary))morphValues[key]=m.morphTargetInfluences[index];
+    mixer.stopAllAction();lastClip=null;
+   }
+   for(const [k,b] of Object.entries(bones)){const d=pose.bones[k]||[0,0,0];q.setFromEuler(e.set(...d,'YXZ'));b.current.slerp(q,blend);b.o.quaternion.copy(b.base).multiply(b.current)}
    for(const [key,v] of Object.entries(pose.face)){morphValues[key]=(morphValues[key]??0)+(v-(morphValues[key]??0))*blend;for(const m of meshes){const index=m.morphTargetDictionary[key];if(index!==undefined)m.morphTargetInfluences[index]=morphValues[key]}}
   }
-  root.position.y=pose.offset[1];yaw+=(pose.yaw-yaw)*blend;pivot.rotation.y=(entry.forward||0)+yaw;
+  rootOffset.lerp(goalOffset.fromArray(pose.offset),blend);root.position.copy(rootOffset);
+  yaw+=(pose.yaw-yaw)*blend;pivot.rotation.y=(entry.forward||0)+yaw;
+  return state;
  }
  return {root,update,model:gltf.scene,stats:{bones:Object.keys(bones),morphs:[...new Set(meshes.flatMap(m=>Object.keys(m.morphTargetDictionary)))],clips:gltf.animations.map(x=>x.name)},dispose(){mixer?.stopAllAction();disposeModel(root);root.removeFromParent()}};
 }
