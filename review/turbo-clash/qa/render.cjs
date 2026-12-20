@@ -1,0 +1,3 @@
+const {createCanvas,loadImage}=require('@napi-rs/canvas'),path=require('path'),fs=require('fs');
+(async()=>{const assets=path.join(__dirname,'../assets');const {createState,start,step,useItem,WORLDS}=await import('../assets/engine.mjs');const {createArt,makeRenderer}=await import('../assets/render.mjs');const art=await createArt(n=>loadImage(path.join(assets,n)));
+for(const world of WORLDS){const s=createState({world:world.id,mode:'race',profile:'adventurer'});start(s);for(let i=0;i<200;i++){step(s,.025,{steer:0});if(i===160)useItem(s)}const c=createCanvas(390,680);makeRenderer(c,art).draw(s);fs.writeFileSync(path.join(__dirname,world.id+'.jpg'),c.toBuffer('image/jpeg',84))}})().catch(e=>{console.error(e);process.exitCode=1});

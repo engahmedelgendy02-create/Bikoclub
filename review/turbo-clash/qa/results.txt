@@ -1,0 +1,66 @@
+PASS coast / race / junior completes
+PASS coast / race / explorer completes
+PASS coast / race / adventurer completes
+PASS coast / race / master completes
+PASS coast / cops / junior completes
+PASS coast / cops / explorer completes
+PASS coast / cops / adventurer completes
+PASS coast / cops / master completes
+PASS coast / hot / junior completes
+PASS coast / hot / explorer completes
+PASS coast / hot / adventurer completes
+PASS coast / hot / master completes
+PASS desert / race / junior completes
+PASS desert / race / explorer completes
+PASS desert / race / adventurer completes
+PASS desert / race / master completes
+PASS desert / cops / junior completes
+PASS desert / cops / explorer completes
+PASS desert / cops / adventurer completes
+PASS desert / cops / master completes
+PASS desert / hot / junior completes
+PASS desert / hot / explorer completes
+PASS desert / hot / adventurer completes
+PASS desert / hot / master completes
+PASS snow / race / junior completes
+PASS snow / race / explorer completes
+PASS snow / race / adventurer completes
+PASS snow / race / master completes
+PASS snow / cops / junior completes
+PASS snow / cops / explorer completes
+PASS snow / cops / adventurer completes
+PASS snow / cops / master completes
+PASS snow / hot / junior completes
+PASS snow / hot / explorer completes
+PASS snow / hot / adventurer completes
+PASS snow / hot / master completes
+PASS valley / race / junior completes
+PASS valley / race / explorer completes
+PASS valley / race / adventurer completes
+PASS valley / race / master completes
+PASS valley / cops / junior completes
+PASS valley / cops / explorer completes
+PASS valley / cops / adventurer completes
+PASS valley / cops / master completes
+PASS valley / hot / junior completes
+PASS valley / hot / explorer completes
+PASS valley / hot / adventurer completes
+PASS valley / hot / master completes
+PASS functional rocket
+PASS functional bomb
+PASS functional tnt
+PASS functional oil
+PASS functional ink
+PASS functional dizzy
+PASS functional freeze
+PASS functional turbo
+PASS functional shield
+PASS functional ghost
+PASS fuel actually changes speed
+PASS brake, left and right change motion
+PASS pause prevents progress
+PASS parcel transfer requires actual nearby rival
+PASS item retained if no target
+PASS five original roster entries selectable
+PASS contextual Biko help reflects mode
+65 checks passed
