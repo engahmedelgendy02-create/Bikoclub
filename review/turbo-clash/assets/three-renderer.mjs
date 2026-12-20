@@ -1,7 +1,10 @@
 import {Scene,Color,Fog,PerspectiveCamera,WebGLRenderer,AmbientLight,DirectionalLight,Group,Mesh,MeshStandardMaterial,MeshBasicMaterial,BoxGeometry,CylinderGeometry,SphereGeometry,ConeGeometry,TorusGeometry,PlaneGeometry,BufferGeometry,Float32BufferAttribute,Texture,Sprite,SpriteMaterial,DoubleSide,SRGBColorSpace} from 'three';
 import {RACERS,WORLDS,center as worldCenter,elevation as worldElevation,turboLane} from './engine.mjs';
 import {WORLD_RULES,garagePaint} from './tuning.mjs';
-export function createThreeRenderer(canvas,art){
+import {raceMotion} from '../../shared-avatars/poses.mjs';
+import {loadManifest,modelEntry,loadRig} from '../../shared-avatars/rig.mjs';
+export function createThreeRenderer(canvas,art,{manifestURL=new URL("../../shared-avatars/manifest.json",import.meta.url),onAvatarStatus=()=>{}}={}){
+ const controller=new AbortController(),rigs=new Map();let dead=false,startedLoading=false,cameraMode="chase";
  const renderer=new WebGLRenderer({canvas,antialias:true,powerPreference:'low-power',alpha:false});renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio||1,1.25));renderer.outputColorSpace=SRGBColorSpace;
  const scene=new Scene(),camera=new PerspectiveCamera(61,1,.25,260);scene.add(new AmbientLight(0xe8f5ff,1.65));const light=new DirectionalLight(0xffe1bb,2.2);light.position.set(-50,80,-40);scene.add(light);
  const material=(c,roughness=.56,metalness=.03)=>new MeshStandardMaterial({color:c,roughness,metalness}), basic=(c,extra={})=>new MeshBasicMaterial({color:c,...extra});
@@ -24,11 +27,11 @@ export function createThreeRenderer(canvas,art){
   if(d.id==='biki'){for(let i=-2;i<=2;i++){let m=smooth(g,gold,i*.29,1.01+(2-Math.abs(i))*.12,-.88,.23,.13,.13);m.rotation.z=i*.1}}
   smooth(g,red,-.65,.66,-1.24,.22,.10,.08);smooth(g,red,.65,.66,-1.24,.22,.10,.08);box(g,silver,0,.46,-1.29,.65,.12,.08);
   for(let side of [-1,1]){let m=addShape(g,wheelGeom,silver,side*.23,.33,-1.4,.38,.28,.28);m.rotation.y=Math.PI/2}
-  let im=art[d.id]?.rear;if(im){let tex=new Texture(im);tex.colorSpace=SRGBColorSpace;tex.needsUpdate=true;const sprite=new Sprite(new SpriteMaterial({map:tex,transparent:true,depthWrite:false}));sprite.scale.set(1.35*im.width/im.height,1.35,1);sprite.position.set(0,1.69,.12);g.add(sprite)}
+  let driverSprite=null;let im=art[d.id]?.rear;if(im){let tex=new Texture(im);tex.colorSpace=SRGBColorSpace;tex.needsUpdate=true;const sprite=new Sprite(new SpriteMaterial({map:tex,transparent:true,depthWrite:false}));sprite.scale.set(1.35*im.width/im.height,1.35,1);sprite.position.set(0,1.69,.12);g.add(sprite);driverSprite=sprite}
   const shadow=new Mesh(plane,shadows);shadow.rotation.x=-Math.PI/2;shadow.scale.set(2.8,3.5,1);scene.add(shadow);
   const shield=new Mesh(shieldGeo,shieldMat);shield.position.y=.85;g.add(shield);
   const boosts=[];for(let side of [-1,1]){let m=smooth(g,glowMat,side*.3,.35,-1.75,.13,.14,.55);boosts.push(m)}
-  const parcel=new Group();box(parcel,parcelMat,0,0,0,.52,.48,.52);box(parcel,parcelRibbon,0,.25,0,.15,.035,.54);box(parcel,parcelRibbon,0,.25,0,.54,.035,.15);parcel.position.set(0,2.55,.12);g.add(parcel);scene.add(g);return {id:d.id,g,wheels,shadow,shield,boosts,parcel};
+  const parcel=new Group();box(parcel,parcelMat,0,0,0,.52,.48,.52);box(parcel,parcelRibbon,0,.25,0,.15,.035,.54);box(parcel,parcelRibbon,0,.25,0,.54,.035,.15);parcel.position.set(0,2.55,.12);g.add(parcel);scene.add(g);return {id:d.id,g,wheels,shadow,shield,boosts,parcel,driverSprite};
  });
  const N=65;let world=WORLDS[0],roadStart=NaN,activeChallenges=[];const center=z=>worldCenter(z,world),elevation=z=>worldElevation(z,world);
  // Combined ribbons: 8 draw calls for the road, dynamically rebuilt only after passing a segment.
@@ -52,16 +55,32 @@ export function createThreeRenderer(canvas,art){
  const effects=Array.from({length:24},()=>{let m=new Mesh(sphere,glowMat);scene.add(m);return m});
  const backgrounds={};for(let w of WORLDS){let im=art.worlds?.[w.id];if(im){let tx=new Texture(im);tx.colorSpace=SRGBColorSpace;tx.needsUpdate=true;backgrounds[w.id]=tx}}
  let sizeW=-1,sizeH=-1,worldId='';
- return {draw(s){
+ async function attachRigs(s){
+  if(startedLoading)return;startedLoading=true;
+  try{
+   const manifest=await loadManifest(manifestURL);if(dead)return;
+   // At most the selected driver is rigged per race: mobile memory remains bounded.
+   const id=s.player.id,entry=modelEntry(manifest,id),car=cars.find(c=>c.id===id);
+   if(!entry||!car){onAvatarStatus('sprite',id);return}
+   const rig=await loadRig(entry,controller.signal);if(dead){rig.dispose();return}
+   const holder=new Group();holder.position.set(0,.83,.12);holder.scale.setScalar(1.35);holder.add(rig.root);car.g.add(holder);
+   rigs.set(id,rig);if(car.driverSprite)car.driverSprite.visible=false;
+   onAvatarStatus(entry.status,id,rig.stats);
+  }catch(e){if(!dead)onAvatarStatus('fallback',s.player.id)}
+ }
+
+ return {setCamera(mode){cameraMode=['chase','side','front'].includes(mode)?mode:'chase'},draw(s){
+  attachRigs(s);
   world=s.world;const w=canvas.clientWidth||canvas.width,h=canvas.clientHeight||canvas.height;if(w!==sizeW||h!==sizeH){sizeW=w;sizeH=h;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
   if(world.id!==worldId){worldId=world.id;roadStart=NaN;scene.background=backgrounds[world.id]||new Color(world.sky);scene.fog=new Fog(world.horizon,105,238);roadMat.color.set(world.road);grassMat.color.set(world.grass);sandMat.color.set(world.land);gateMat.color.set(WORLD_RULES[world.id].gateColor);hazardMat.color.set(world.accent);decorations.forEach(({variants})=>Object.entries(variants).forEach(([id,g])=>{g.visible=id===world.id}))}
   activeChallenges=s.challenges;updateRoad(s.player.z);
   decorations.forEach(({group:g},i)=>{let z=roadStart+Math.floor(i/2)*18+6,sgn=i%2?-1:1;g.position.set(-center(z)-sgn*(12+(i%3)*3),elevation(z),z);g.scale.setScalar(.88+i%4*.15);g.rotation.y=i*.7});
-  cars.forEach(c=>{let r=s.racers.find(x=>x.id===c.id),visible=r.z>s.player.z-27&&r.z<s.player.z+200;c.g.visible=c.shadow.visible=visible;if(!visible)return;c.g.position.set(-center(r.z)-r.lane,elevation(r.z)+Math.sin(Math.min(1,r.hop)*Math.PI)*1.3,r.z);c.g.rotation.y=-Math.atan((center(r.z+1)-center(r.z-1))/2)-r.steer*.18+(r.spin>0?Math.sin(s.time*10)*.45:0);c.g.rotation.z=r.order===0&&s.drifting?r.steer*.09:0;c.wheels.forEach(m=>{m.rotation.x=r.z/.43});c.shadow.position.set(-center(r.z)-r.lane,elevation(r.z)+.04,r.z);c.shield.visible=r.shield>0||r.ghost>0;c.parcel.visible=s.mode==='hot'&&s.parcel===r.order;c.boosts.forEach(m=>{m.visible=r.boost>0;m.scale.z=.4+Math.sin(s.time*23)*.13})});
+  cars.forEach(c=>{let r=s.racers.find(x=>x.id===c.id),visible=r.z>s.player.z-27&&r.z<s.player.z+200;c.g.visible=c.shadow.visible=visible;if(!visible)return;c.g.position.set(-center(r.z)-r.lane,elevation(r.z)+Math.sin(Math.min(1,r.hop)*Math.PI)*1.3,r.z);c.g.rotation.y=-Math.atan((center(r.z+1)-center(r.z-1))/2)-r.steer*.18+(r.spin>0?Math.sin(s.time*10)*.45:0);c.g.rotation.z=r.order===0&&s.drifting?r.steer*.09:0;c.wheels.forEach(m=>{m.rotation.x=r.z/.43});rigs.get(c.id)?.update(raceMotion(s,r),s.time,r.steer);c.shadow.position.set(-center(r.z)-r.lane,elevation(r.z)+.04,r.z);c.shield.visible=r.shield>0||r.ghost>0;c.parcel.visible=s.mode==='hot'&&s.parcel===r.order;c.boosts.forEach(m=>{m.visible=r.boost>0;m.scale.z=.4+Math.sin(s.time*23)*.13})});
   const qs=s.pickups.filter(q=>!q.taken&&q.z>=s.player.z-15&&q.z<=s.player.z+205);items.forEach((m,i)=>{let q=qs[i];m.visible=!!q;if(!q)return;m.material=itemMats[q.type];m.position.set(-center(q.z)-q.lane,elevation(q.z)+(q.type==='pad'?.06:.85+Math.sin(q.z+s.time*4)*.14),q.z);m.rotation.y=s.time*1.2;m.scale.set(q.type==='pad'?2.1:1,q.type==='pad'?.1:1,1)});
   finishGates.forEach((g,i)=>{let z=world.length*(i+1);g.visible=(s.mode==='race'||i===0)&&z>s.player.z-20&&z<s.player.z+210;g.position.set(-center(z),elevation(z),z)});
   const cs=s.challenges.filter(q=>!q.resolved&&q.z>=s.player.z-15&&q.z<=s.player.z+205);challenges.forEach((g,i)=>{let q=cs[i];g.g.visible=!!q;if(!q)return;g.g.position.set(-center(q.z)-q.lane,elevation(q.z),q.z);g.arch.visible=q.kind==='gate'||q.kind==='sky';g.ramp.visible=q.kind==='ramp';g.hazard.visible=q.kind==='hazard'});
   effects.forEach((m,i)=>{const e=s.effects[Math.floor(i/3)];m.visible=!!e;if(!e)return;const r=s.racers.find(x=>x.id===e.racer),z=r?.z??e.z,t=(s.time-e.start)/(e.end-e.start),a=i*2.4+t;m.position.set(-center(z)-(r?.lane??e.lane)+Math.cos(a)*t*2,elevation(z)+.9+Math.sin(a)*t*2,z+Math.sin(a)*t*2);m.scale.setScalar(Math.max(.03,(1-t)*.10))});
-  const p=s.player,yaw=Math.atan((center(p.z+12)-center(p.z-12))/24);camera.position.set(-center(p.z)-p.lane*.84+Math.sin(yaw)*12,elevation(p.z)+6.6,p.z-Math.cos(yaw)*12);camera.lookAt(-center(p.z)-p.lane*.84-Math.sin(yaw)*27,elevation(p.z)+1.3,p.z+Math.cos(yaw)*27);renderer.render(scene,camera);
- },dispose(){const allG=new Set(),allM=new Set(),allT=new Set();scene.traverse(o=>{if(o.geometry)allG.add(o.geometry);for(const m of o.material?(Array.isArray(o.material)?o.material:[o.material]):[]){allM.add(m);if(m.map)allT.add(m.map)}});Object.values(backgrounds).forEach(t=>allT.add(t));allG.forEach(g=>g.dispose());allM.forEach(m=>m.dispose());allT.forEach(t=>t.dispose());renderer.dispose()}};
+  const p=s.player,yaw=Math.atan((center(p.z+12)-center(p.z-12))/24);if(cameraMode==='side'||cameraMode==='front'){const side=cameraMode==='side';camera.position.set(-center(p.z)-p.lane+(side?7:0),elevation(p.z)+3.1,p.z+(side?1:7));camera.lookAt(-center(p.z)-p.lane,elevation(p.z)+1.3,p.z)}else{camera.position.set(-center(p.z)-p.lane*.84+Math.sin(yaw)*12,elevation(p.z)+6.6,p.z-Math.cos(yaw)*12);camera.lookAt(-center(p.z)-p.lane*.84-Math.sin(yaw)*27,elevation(p.z)+1.3,p.z+Math.cos(yaw)*27)}renderer.render(scene,camera);
+ },dispose(){dead=true;controller.abort();for(const rig of rigs.values())rig.dispose();rigs.clear();const allG=new Set(),allM=new Set(),allT=new Set();scene.traverse(o=>{if(o.geometry)allG.add(o.geometry);for(const m of o.material?(Array.isArray(o.material)?o.material:[o.material]):[]){allM.add(m);if(m.map)allT.add(m.map)}});Object.values(backgrounds).forEach(t=>allT.add(t));allG.forEach(g=>g.dispose());allM.forEach(m=>m.dispose());allT.forEach(t=>t.dispose());renderer.dispose()}};
 }
+
