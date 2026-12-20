@@ -19,3 +19,23 @@ Test: `node qa/test.mjs` verifies 18 combinations (3 stages × 3 modes × 2 rout
 ## Live pursuit update
 Adventurer and Master, stages 2 and 3: Biso's x and following distance evolve from a delayed path trace. Biko can juke him by changing lanes, check behind (pose cue/2.5D lean and distance indicator), and use one earned dash per collected key (no payments), temporarily increasing forward speed and distance. While Koko targets a lane, a one-use decoy can lure Biso into the rock zone; the engine checks Biso's actual world-position crossing and lane. Successful trap causes a non-graphic comic stumble, bonus score and removes the upcoming guard. Failed or careless chase can lose a key (never in Explore); the road stays playable. A guard can still chase a separate later decoy if present.
 `pursuitPose(s)` exposes Biko/Biso/Koko world positions and action names for a future approved 3D renderer, without depending on any 3D assets. Existing approved sprite assets unchanged. This is still 2.5D; look-back only tilts Biko, not actual skeletal head turning. Native renderer captures in pursuit.jpg/tricked.jpg. The tests verify 2 stages' trap success and guard removal, plus actual increased dash speed/distance and charge consumption. Real-device touch/visual/audio validation pending. No merge/deploy.
+
+## Character proportions and grounded path review
+- Koko's proposed body scale is now 48% of Biko's at equal projected distance;
+  maintain a 28–65 world-unit lead even past the rock trap. The bird no longer
+  expands into a foreground-sized obstacle; motion selection uses the actual
+  fly/throw state. Biki and Biso have consistent proposed ratios (88% and 90%).
+  The sprite path and padded 3D-canvas path use the same requested body scale.
+  These exact ratios are review proposals (not owner-approved model dimensions).
+- Stone deck has depth faces, per-tile bevel/seam shading and consistent edge
+  highlights. Rail posts use the same route spans as the projected deck, skip
+  the unfixed bridge, and no longer follow an invisible centerline at a fork.
+- `node --test qa/test-render-scale.mjs` exercises ratio and lead bounds, actual
+  sprite draw and mocked rig-canvas draw calls, and locked/open/selected route
+  geometry. Native captures compare the same deterministic pursuit/trap state
+  before/after. Existing engine and action-motion tests still pass. No change
+  to collision, key, chase or stage rules; no new private assets committed.
+- This is still a 2.5D renderer with optional review rig. The native captures
+  are not mobile browser screenshots; actual WebGL rig silhouette, clip and
+  touch performance need review. Full 3D level geometry, consistent roster
+  fidelity, lighting and textures remain future work. No deployment.
