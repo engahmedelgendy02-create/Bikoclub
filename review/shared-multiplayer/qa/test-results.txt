@@ -1,0 +1,23 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> biko-shared-multiplayer-review@0.1.0 test
+> node --test qa/test-rooms.mjs qa/test-network.mjs
+
+✔ real WebSocket traffic: private two-player race, acknowledgement, reconnect (251.626753ms)
+✔ review page, config and assets are served locally; no room enumeration (194.975878ms)
+✔ private code, capacity, strict join; room starts only when all ready (11.036823ms)
+✔ server-authoritative per-racer movement, boundary and cheat rejection (20.507112ms)
+✔ same-room interaction, isolation, finishing (326.038878ms)
+✔ reconnect exact seat and sequence; invalid token and token hijack denied (7.083681ms)
+✔ expired room and token cleanup, no free-form child communication (6.031531ms)
+✔ room resource quota and configurable capacity 2–4 (0.337195ms)
+✔ stale/disconnect input brakes and explicit leave revokes token (11.618787ms)
+✔ unsupported/adapters: shared room lifecycle never pretends Castle is implemented (1.243917ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1215.513501

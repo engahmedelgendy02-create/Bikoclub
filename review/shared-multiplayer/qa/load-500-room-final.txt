@@ -1,0 +1,47 @@
+Connected 1000 WebSocket clients in 500 rooms across 4 generator processes
+{
+  "rooms": 500,
+  "connectedPeers": 1000,
+  "activeRooms": 500,
+  "workers": 4,
+  "setupMs": 6948,
+  "elapsedMs": 15244,
+  "inputs": 291500,
+  "expectedInputs": 300000,
+  "inputsPerPeerPerSecond": 19.43,
+  "states": 87090,
+  "sampledInputAckRtt": {
+    "count": 61859,
+    "p50Ms": 159,
+    "p95Ms": 361,
+    "p99Ms": 463,
+    "lastBucketCappedMs": 2000
+  },
+  "snapshotInterval": {
+    "count": 86090,
+    "p50Ms": 144,
+    "p95Ms": 378,
+    "p99Ms": 688,
+    "lastBucketCappedMs": 2000
+  },
+  "serverTicks": 232,
+  "expectedTicks": 310,
+  "server": {
+    "cpuSeconds": 16.87,
+    "rssMiB": 133,
+    "eventLoopP95Ms": 274.73,
+    "skippedTicks": 79,
+    "maxTickIntervalMs": 622.84,
+    "rejected": 0,
+    "dropped": 0
+  },
+  "generators": {
+    "cpuSeconds": 17.88,
+    "rssMiB": 260.8,
+    "maxEventLoopP95Ms": 39.49,
+    "maxElapsedMs": 15222.75
+  },
+  "errorsCount": 0,
+  "errors": [],
+  "peakPending": 5
+}

@@ -1,0 +1,44 @@
+Connected 50 WebSockets
+Connected 250 WebSockets
+Connected 450 WebSockets
+Connected 650 WebSockets
+Connected 850 WebSockets
+{
+  "rooms": 500,
+  "connectedPeers": 1000,
+  "activeRooms": 500,
+  "setupMs": 2392.6,
+  "elapsedMs": 15205.6,
+  "inputs": 200000,
+  "states": 152089,
+  "sampledInputAckRtt": {
+    "count": 50000,
+    "p50Ms": 124.89,
+    "p95Ms": 227.66,
+    "p99Ms": 314.7
+  },
+  "snapshotInterval": {
+    "p50Ms": 100.39,
+    "p95Ms": 183.54
+  },
+  "serverTicks": 305,
+  "expectedTicks": 304,
+  "loadGeneratorEventLoopP95Ms": 131.27,
+  "loadGeneratorRssMiB": {
+    "before": 76,
+    "after": 140.7
+  },
+  "loadGeneratorCpuSeconds": 15,
+  "serverProcess": {
+    "cpuSeconds": 8.13,
+    "rssMiB": 169.3,
+    "eventLoopP95Ms": 48.53,
+    "skippedTicks": 0,
+    "maxTickIntervalMs": 98.97
+  },
+  "serverRejected": 0,
+  "dropped": 0,
+  "errors": [],
+  "errorsCount": 0,
+  "peakPending": 1
+}
