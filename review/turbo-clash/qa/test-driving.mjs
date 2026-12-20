@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {createState,start,step,shiftGear,setSignal,lampState} from '../assets/engine.mjs';
+import {raceMotion} from '../../shared-avatars/poses.mjs';
+let checks=0;const check=(name,fn)=>{fn();console.log('PASS '+name);checks++};
+const build=(opts={})=>{const s=createState({profile:'master',...opts});start(s);s.pickups=[];s.challenges=[];for(const r of s.racers.slice(1)){r.z=-200-r.order*20;r.lane=3}return s};
+const run=(s,secs,ctrl={})=>{for(let i=0;i<secs*40;i++)step(s,.025,ctrl)};
+check('manual gear 1 limits speed and reports RPM',()=>{let s=build({transmission:'manual'});run(s,5);assert(s.player.v<25&&s.player.v>20);assert(s.rpm>6000)});
+check('4 gears increase physical speed, with limits and cut',()=>{let s=build({transmission:'manual'});run(s,4);let v=s.player.v;assert(!shiftGear(s,-1));for(let i=0;i<3;i++){assert(shiftGear(s,1));assert(s.shiftCut>0);run(s,3);assert(s.player.v>v);v=s.player.v}assert(!shiftGear(s,1));assert.equal(s.gear,4)});
+check('automatic changes gear through actual speed and junior cannot select manual',()=>{let s=build();run(s,6);assert.equal(s.gear,4);assert(!shiftGear(s,1));assert.equal(build({profile:'junior',transmission:'manual'}).transmission,'auto')});
+check('braking reduces speed, lights and animation respond',()=>{let s=build();run(s,4);let v=s.player.v;run(s,.5,{brake:true});assert(s.player.v<v*.45);assert(lampState(s).brake);assert.equal(raceMotion(s,s.player),'brake');step(s,.025);assert(!lampState(s).brake)});
+check('night and sunset headlights on; daytime manual light toggle',()=>{for(const lighting of ['day','sunset','night']){let s=build({lighting});assert.equal(lampState(s).headlights,lighting!=='day');s.headlights=true;assert(lampState(s).headlights)}});
+check('indicators actually flash, toggle off and cancel after 7 seconds',()=>{let s=build();assert(setSignal(s,-1));assert.equal(lampState(s).signal,-1);run(s,.45);assert.equal(lampState(s).signal,0);run(s,.4);assert.equal(lampState(s).signal,-1);setSignal(s,-1);assert.equal(s.signal,0);setSignal(s,1);run(s,7.1);assert.equal(s.signal,0)});
+check('skids generated only under motion, bounded and time-limited',()=>{let s=build();run(s,3);assert.equal(s.skids.length,0);run(s,.5,{brake:true});assert(s.skids.length>0);assert(s.skids.length<=70);s.player.v=0;run(s,13);assert.equal(s.skids.length,0)});
+check('AI steering gives independent character poses',()=>{let s=build();run(s,2);assert(s.racers.slice(1).some(r=>Math.abs(r.steer)>.25));assert(s.racers.slice(1).some(r=>raceMotion(s,r).startsWith('steer')))});
+console.log(checks+' driving checks passed');

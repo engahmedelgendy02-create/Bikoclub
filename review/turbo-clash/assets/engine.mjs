@@ -56,7 +56,22 @@ export function createState(opts={}){
  for(let z=260,i=0;z<target-55;z+=T.hazardSpacing,i++){// Keep enough space from gates so the safe route is always readable.
  if(challenges.some(e=>Math.abs(e.z-z)<36))continue;challenges.push({id:'h'+i,z,lane:[-3,0,3][Math.floor(rng(z+seed+118)*3)],kind:'hazard',resolved:false})}
  challenges.sort((a,b)=>a.z-b.z);
- return {world,mode,profile,driver,racers,player:racers[0],target,pickups,patches:[],time:0,fuel:100,stars:0,badges:0,inventory:'turbo',started:false,done:false,paused:false,steps:0,parcel:mode==='hot'?0:-1,parcelTimer:12,passes:0,pops:0,notice:null,events:[],lastHint:0,rank:3,result:null,seed,paint:garagePaint(opts.paint).id,challenges,effects:[],gatesHit:0,hazardsCleared:0,hazardsHit:0,driftCharge:0,drifting:false,driftBoosts:0,draftCharge:0,draftBoosts:0,prevRank:3,lastLap:1,lapTimes:[],lapStart:0,challengeAnnounced:null,skyLane:null,skyLanes:0};
+ return {world,mode,profile,driver,racers,player:racers[0],target,pickups,patches:[],time:0,fuel:100,stars:0,badges:0,inventory:'turbo',started:false,done:false,paused:false,steps:0,parcel:mode==='hot'?0:-1,parcelTimer:12,passes:0,pops:0,notice:null,events:[],lastHint:0,rank:3,result:null,seed,paint:garagePaint(opts.paint).id,challenges,effects:[],gatesHit:0,hazardsCleared:0,hazardsHit:0,driftCharge:0,drifting:false,driftBoosts:0,draftCharge:0,draftBoosts:0,prevRank:3,lastLap:1,lapTimes:[],lapStart:0,challengeAnnounced:null,skyLane:null,skyLanes:0,transmission:opts.transmission==='manual'&&opts.profile!=='junior'?'manual':'auto',gear:1,rpm:950,shiftCut:0,lighting:['day','sunset','night'].includes(opts.lighting)?opts.lighting:'day',headlights:false,signal:0,signalSince:0,skids:[],lastSkid:-100};
+}
+// Transmission and lighting are simulation state, shared by both renderers.
+export const GEAR_CAPS=[0,.38,.6,.8,1];
+export function shiftGear(s,delta){
+ if(!s||s.done||s.paused||s.transmission!=='manual'||![-1,1].includes(delta))return false;
+ const next=clamp(s.gear+delta,1,4);if(next===s.gear)return false;
+ s.gear=next;s.shiftCut=.18;emitFX(s,'shift',s.player,{duration:.24});return true;
+}
+export function setSignal(s,side){
+ if(!s||s.done||![-1,0,1].includes(side))return false;
+ s.signal=s.signal===side?0:side;s.signalSince=s.time;return true;
+}
+export function lampState(s,r=s.player){
+ const player=r.order===0;
+ return {headlights:s.lighting==='night'||s.lighting==='sunset'||(player&&s.headlights),brake:!!r.braking,signal:player&&Math.floor((s.time-s.signalSince)*2.5)%2===0?s.signal:0};
 }
 export function start(s){s.started=true;msg(s,'Go! The BIKO crew is off!','good')}
 export function place(s){return positionOrder(s).findIndex(r=>r.order===0)+1}
@@ -93,11 +108,21 @@ export function step(s,dt,control={}){
  if(lead&&p.v>14){s.draftCharge+=dt;if(s.draftCharge>=T.slipstreamSeconds){p.boost=Math.max(p.boost,T.slipstreamBoost);s.draftBoosts++;s.draftCharge=0;emitFX(s,'draft');msg(s,'Slipstream boost!','good')}}else s.draftCharge=Math.max(0,s.draftCharge-dt*2);
 
  const cap=s.profile.max*(s.fuel<=0?.64:1)*(p.slow>0?.6:1)+(p.boost>0?20:0)+(s.skyLane?12:0);
- const desired=control.brake?cap*.38:s.drifting?cap*.89:cap;
- p.v+=(desired-p.v)*Math.min(1,dt*(p.boost>0?1.9:.95));
+ // Automatic keeps the original pace; manual gives a meaningful change in
+ // acceleration and speed. Braking and drifting remain distinct actions.
+ if(s.transmission==='auto'){const ratio=p.v/Math.max(1,s.profile.max);const up=[0,.39,.61,.82,Infinity],down=[0,0,.30,.51,.72];const next=ratio>up[s.gear]?s.gear+1:ratio<down[s.gear]?s.gear-1:s.gear;if(next!==s.gear){s.gear=next;s.shiftCut=.12}}
+ s.shiftCut=Math.max(0,s.shiftCut-dt);p.braking=!!control.brake;
+ const gearCap=s.transmission==='manual'?cap*GEAR_CAPS[s.gear]:cap;
+ const desired=control.brake?0:s.drifting?gearCap*.89:gearCap;
+ const rate=control.brake?2.5:s.shiftCut>0?.25:p.boost>0?1.9:.95;
+ p.v+=(desired-p.v)*Math.min(1,dt*rate);
+ s.rpm=clamp(950+6100*p.v/Math.max(1,s.profile.max*GEAR_CAPS[s.gear]),950,7800);
+ if(s.signal&&s.time-s.signalSince>7)s.signal=0;
  p.lane=clamp(p.lane+p.steer*dt*(7+p.v*.075)*(s.drifting?1.3:1)-trackCurvature(p.z,s.world)*p.v*p.v*dt*.12*(1-auto),-5.6,5.6);
  if(!s.skyLane&&Math.abs(p.lane)>4.65&&auto<.85)p.v*=1-dt*.7;
  p.z+=p.v*dt;
+ if((s.drifting||p.braking)&&p.v>10&&!s.skyLane&&p.z-s.lastSkid>1.8){s.skids.push({z:p.z,lane:p.lane,steer:p.steer,time:s.time});s.lastSkid=p.z;}
+ s.skids=s.skids.filter(k=>s.time-k.time<12&&k.z>p.z-32).slice(-70);
  if(s.skyLane){let ch=s.skyLane,routeLane=turboLane(ch,p.z);p.lane=routeLane+clamp(p.steer*.58,-.58,.58);if(p.z>=ch.end){p.lane=ch.lane;s.skyLane=null;emitFX(s,'gate');msg(s,'Sky lane complete!','good')}}
  s.fuel=clamp(s.fuel-dt*(p.boost>0?1.35:.67)*(control.brake?.6:1),0,100);
  for(const q of s.pickups){if(q.taken||q.z<prev-3||q.z>p.z+2)continue;if(Math.abs(p.lane-q.lane)<(auto>.8?3.15:1.65))pickup(s,q)}
@@ -119,7 +144,7 @@ export function step(s,dt,control={}){
   if(next){if(next.kind==='hazard')laneGoal=next.lane>=0?-2.65:2.65;else if(tactic.style==='collector'||tactic.style==='racing-line'||tactic.style==='bouncy')laneGoal=next.lane}
   if(tactic.style==='mischief'&&Math.abs(r.z-p.z)<16)laneGoal=clamp(p.lane+(r.lane>p.lane?1:-1)*1.65,-4.1,4.1);
   const beat=Math.floor(r.z/(160+r.order*19));if(beat>r.aiBeat){r.aiBeat=beat;if(s.profile.assist<.85&&(Math.abs(r.z-p.z)<105)){if(tactic.style==='bouncy')r.hop=.9;else r.boost=1.25;r.reaction={text:tactic.quip,until:s.time+2.2};emitFX(s,tactic.style==='bouncy'?'ramp':'rival',r)}}
-  const delta=clamp(laneGoal-r.lane,-2,2);r.lane=clamp(r.lane+delta*dt*1.15,-4.1,4.1);
+  const delta=clamp(laneGoal-r.lane,-2,2);r.steer=clamp(delta/2,-1,1);r.braking=r.slow>0;r.lane=clamp(r.lane+delta*dt*1.15,-4.1,4.1);
   const skill=s.profile.ai*tactic.pace;const catchup=clamp((p.z-r.z)*.008,-5,5);
   const v=(s.profile.max*skill+catchup+(r.boost>0?12:0))*(r.slow>0?.55:1);
   r.v+=(v-r.v)*dt*.95;r.z+=r.v*dt;
