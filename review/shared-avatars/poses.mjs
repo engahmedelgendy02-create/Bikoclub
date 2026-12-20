@@ -36,7 +36,7 @@ export function raceMotion(s,r){
  if(r.hop>0)return 'jump';
  if(r.boost>0)return 'boost';
  if(!s.started||s.paused)return 'idle';
- if(r.slow>0||r.slip>0)return 'brake';
+ if(r.braking||r.slow>0||r.slip>0)return 'brake';
  if(Math.abs(r.steer)>.25)return (s.drifting&&r.order===0?'drift':'steer')+(r.steer<0?'Left':'Right');
  return 'drive';
 }
@@ -47,6 +47,7 @@ export function castleMotion(s,pose){
  if(s.bridge?.waiting||s.status==='rescue')return 'wait';
  if(['lookBack','dash','jump'].includes(pose?.animation))return pose.animation;
  if(s.status!=='playing')return 'idle';
+ if(s.motionCue&&s.t<s.motionCue.until)return s.motionCue.name;
  if(Math.abs(s.target-s.x)>.30)return s.target<s.x?'dodgeLeft':'dodgeRight';
  return 'run';
 }
@@ -135,3 +136,4 @@ export function motionPose(name,time,steer=0,{reduced=false,blinkTime=time}={}){
  for(const k in b)b[k]=b[k].map(v=>v*a);for(const k in f)f[k]=clamp(f[k]*a,0,1);
  return {bones:b,face:f,offset:off.map(v=>v*a),yaw:yaw*a};
 }
+

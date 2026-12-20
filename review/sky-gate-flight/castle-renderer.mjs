@@ -1,6 +1,6 @@
 import {pursuitPose} from './castle-pursuit.mjs';
 import {bridgeOpen} from './castle-interactions.mjs';
-export function draw(g,W,H,s,img,time=s.t,lang="ar"){
+export function draw(g,W,H,s,img,time=s.t,lang="ar",camera={}){
  const c=s.c, t=time, TAU=Math.PI*2, clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
  function poly(p,fill){g.beginPath();g.moveTo(...p[0]);for(const v of p.slice(1))g.lineTo(...v);g.closePath();g.fillStyle=fill;g.fill()}
  function ellipse(x,y,a,b,fill){g.beginPath();g.ellipse(x,y,Math.max(.1,a),Math.max(.1,b),0,0,TAU);g.fillStyle=fill;g.fill()}
@@ -9,8 +9,10 @@ export function draw(g,W,H,s,img,time=s.t,lang="ar"){
  function sprite(im,x,y,h,rot=0,sx=1,sy=1){if(!im?.width)return;const w=h*im.width/im.height;g.save();g.translate(x,y);g.rotate(rot);g.scale(sx,sy);g.drawImage(im,-w/2,-h,w,h);g.restore()}
  function character(id,im,x,y,h,motion,angle=0,rot=0){const c=img.rig?.drawOther(id,motion,time,angle);if(c){const q=h*1.54;g.drawImage(c,x-q/2,y-q*.83,q,q)}else sprite(im,x,y,h,rot)}
 
+ // Smooth camera bank during dodges, with optional reduced motion mode.
+ g.save();const bank=Number.isFinite(camera.bank)?camera.bank:0;if(bank){g.translate(W/2,H/2);g.scale(1.055,1.055);g.rotate(bank);g.translate(-W/2,-H/2)}
  g.fillStyle='#142c4b';g.fillRect(0,0,W,H);
- if(img.castle?.width)g.drawImage(img.castle,0,0,W,H);
+ if(img.castle?.width){const sway=Math.sin(s.z*.007)*W*.035;g.drawImage(img.castle,-W*.05+sway,-H*.025,W*1.10,H*1.05)}
  const grad=g.createLinearGradient(0,0,0,H);grad.addColorStop(0,'#09224408');grad.addColorStop(.6,'#1b536210');grad.addColorStop(1,'#051f32aa');g.fillStyle=grad;g.fillRect(0,0,W,H);
  // Streams in the original painting, clipped to its waterfall positions.
  for(const [x,y,w,h] of [[.19,.275,.09,.16],[.08,.40,.048,.22],[.925,.29,.069,.20],[.925,.48,.037,.20]]){
@@ -67,7 +69,7 @@ export function draw(g,W,H,s,img,time=s.t,lang="ar"){
   else if(a.kind==='log'){poly([[x-u*.105,y],[x+u*.105,y],[x+u*.095,y-u*.05],[x-u*.095,y-u*.05]],'#764629');line([[x-u*.082,y-u*.027],[x+u*.082,y-u*.027]],'#d2a16b',Math.max(1,3*k))}
   else {const h=u*.14;for(let j=-1;j<=1;j++){g.fillStyle='#7b492d';g.fillRect(x+j*u*.07-u*.035,y-h,u*.068,h);line([[x+j*u*.07-u*.025,y-h*.7],[x+j*u*.07+u*.025,y-h*.7]],'#d9aa65',2*k)}if(!s.chase)character("biso",img.biso,x,y-h*.75,u*.30,"idle",0,Math.sin(t*3)*.04)}
  }
- if(s.z<c.trap+25&&s.z>c.trap-150){let z=Math.min(c.trap,s.z+65),l=s.lock??s.x,[x,y,k]=P(z,l);character("koko",img.koko,x+Math.sin(t*5)*6,y-W*k*.42-Math.sin(t*6)*7,W*k*.36,"fly",Math.PI*.25,Math.sin(t*5)*.20)}
+ if(s.z<c.trap+25&&s.z>c.trap-150){let z=Math.min(c.trap,s.z+65),l=s.lock??s.x,[x,y,k]=P(z,l);character("koko",img.koko,x+Math.sin(t*5)*6,y-W*k*.42-Math.sin(t*6)*7,W*k*.36,"fly",Math.PI*.25+Math.sin(t*3)*.16,Math.sin(t*5)*.20)}
  function rock(z,l,start){if(l===null||s.z<start||s.z>z+8)return;const f=clamp((s.z-start)/(z-start),0,1),p=P(z,l),[x,y,k]=p;ellipse(x,y,W*k*.09,W*k*.025,'#161e35a6');g.strokeStyle='#ff9d44';g.lineWidth=2;g.beginPath();g.ellipse(x,y,W*k*.10,W*k*.035,0,0,TAU);g.stroke();let yy=y-(1-f)*H*.34;ellipse(x,yy,W*k*.055,W*k*.043,'#575658');ellipse(x-3*k,yy-3*k,W*k*.025,W*k*.017,'#a3a29e')}
  rock(c.trap,s.lock,c.trap-48);if(s.merge&&s.stage===2)rock(s.merge+65,s.extraLock,s.merge+13);
  if(s.broken&&Math.abs(s.z-c.trap)<34){let [x,y,k]=P(c.trap+25,0);for(let i=0;i<9;i++)line([[x+(i-4)*7*k,y-12*k-Math.abs(Math.sin(t*4+i))*20*k],[x+(i-4)*7*k+7*k,y-5*k]],'#e1a265',3*k)}
@@ -77,7 +79,8 @@ export function draw(g,W,H,s,img,time=s.t,lang="ar"){
  const x=W*.5+s.x*W*.235,ground=H*.87,bounce=s.status==='playing'&&!s.bridge?.waiting?Math.abs(Math.sin(t*12))*5:0,jh=Math.sin(s.jump/.9*Math.PI)*H*.15;
  const pose=pursuitPose(s);
  if(pose.biko.animation==='dash'){for(let i=0;i<6;i++){const xx=x+(i-2.5)*W*.028;line([[xx,ground+5],[xx+(i-2.5)*5,ground+40]],'#b4f8ff80',3)}}
- ellipse(x,ground,W*.105,W*.025,'#101f3365');g.save();if(s.hit&&Math.floor(s.hit*20)%2)g.globalAlpha=.6;const rendered=img.rig?.draw(s,pose.biko,time);if(rendered){const h=W*.45;g.drawImage(rendered,x-h/2,ground-bounce-jh-h*.83,h,h)}else if(img.biko?.width){const im=img.biko,h=W*.29,w=h*im.width/im.height,scale=h/im.height;g.translate(x,ground-bounce-jh);g.rotate(-(s.target-s.x)*.15+Math.sin(t*12)*.024+(pose.biko.animation==='lookBack'?Math.sin(t*6)*.08:0));const stride=s.bridge?.waiting?0:Math.sin(t*12)*4;for(let i=0;i<2;i++){let sx=i*170;g.drawImage(im,sx,287,170,68,-w/2+sx*scale,-h+287*scale+(i===0?stride:-stride),170*scale,68*scale)}g.drawImage(im,0,0,340,294,-w/2,-h,w,294*scale)}g.restore();
+ ellipse(x,ground,W*.105,W*.025,'#101f3365');g.save();if(s.hit&&Math.floor(s.hit*20)%2)g.globalAlpha=.6;const rendered=img.rig?.draw(s,pose.biko,time);if(rendered){const h=W*.45;g.drawImage(rendered,x-h/2,ground-bounce-jh-h*.83,h,h)}else if(img.biko?.width){const im=img.biko,h=W*.29,w=h*im.width/im.height;g.translate(x,ground-bounce-jh);g.rotate(-(s.target-s.x)*.15+Math.sin(t*12)*.024+(pose.biko.animation==='lookBack'?Math.sin(t*6)*.08:0));g.drawImage(im,-w/2,-h,w,h)}g.restore();
  if(pose.biso.visible){const p=s.chase,gap=p.gap,[px,py]=P(s.z-Math.min(18,gap*.5),p.x),h=W*(.16+(.07*(1-Math.min(1,gap/52))))*(p.peek>0?1.15:1);ellipse(px,py,h*.35,h*.07,'#10263c55');character("biso",img.bisoRear??img.biso,px,py-(p.dazed>0?0:Math.abs(Math.sin(t*13))*4),h,p.dazed>0?"stumble":"run",Math.PI,p.dazed>0?-.22:Math.sin(t*12)*.08);if(p.dazed>0){for(let j=0;j<3;j++){const xx=px+Math.cos(t*4+j*2.1)*h*.33,yy=py-h+Math.sin(t*4+j*2.1)*h*.09;ellipse(xx,yy,3,3,'#ffe577')}}}
+ g.restore();
 }
 
