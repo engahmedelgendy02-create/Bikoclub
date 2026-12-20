@@ -1,0 +1,9 @@
+coast 390x680 z=104 racers=4
+desert 390x680 z=100 racers=4
+snow 390x680 z=101 racers=4
+valley 390x680 z=101 racers=4
+gate-approach 390x680 z=88 racers=3
+sky-lane 390x680 z=479 racers=1
+drift-boost 430x760 z=189 racers=5
+hot-potato 320x568 z=86 racers=3
+Native canvas render-only median 7.1ms; p95 11.7ms. Not a phone/browser benchmark.

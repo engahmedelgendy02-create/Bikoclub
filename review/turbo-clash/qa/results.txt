@@ -64,3 +64,41 @@ PASS item retained if no target
 PASS five original roster entries selectable
 PASS contextual Biko help reflects mode
 65 checks passed
+PASS coast periodic lap geometry
+PASS desert periodic lap geometry
+PASS snow periodic lap geometry
+PASS valley periodic lap geometry
+PASS four courses really have different terrain
+PASS seed changes collectible and challenge arrangement
+PASS coast timed gate triggers actual boost
+PASS coast ramp gives a physical jump
+PASS coast hazard has distinct visual effect and consequence
+PASS coast clear lane succeeds without slowdown
+PASS coast alternate Sky Lane entry, physical lateral departure and rejoin
+PASS desert timed gate triggers actual boost
+PASS desert ramp gives a physical jump
+PASS desert hazard has distinct visual effect and consequence
+PASS desert clear lane succeeds without slowdown
+PASS desert alternate Sky Lane entry, physical lateral departure and rejoin
+PASS snow timed gate triggers actual boost
+PASS snow ramp gives a physical jump
+PASS snow hazard has distinct visual effect and consequence
+PASS snow clear lane succeeds without slowdown
+PASS snow alternate Sky Lane entry, physical lateral departure and rejoin
+PASS valley timed gate triggers actual boost
+PASS valley ramp gives a physical jump
+PASS valley hazard has distinct visual effect and consequence
+PASS valley clear lane succeeds without slowdown
+PASS valley alternate Sky Lane entry, physical lateral departure and rejoin
+PASS Junior hazard is forgiving
+PASS drift charges only during real steer motion and boost on release
+PASS short tap does not trigger drift boost
+PASS close trailing slipstream builds boost
+PASS completed rival remains ahead in rank, not moving beyond finish
+PASS race result awards mission/medal/stars exactly once per caller result
+PASS collection thresholds, no consumption and invalid values rejected
+PASS local storage fallback and malformed progress are safe
+PASS admin art manifest accepts only all approved known-roster local filenames
+PASS bounded effects pool survives dense interactions
+PASS missions report actual counters
+37 V2 checks passed
