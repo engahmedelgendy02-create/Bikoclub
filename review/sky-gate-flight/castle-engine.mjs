@@ -8,9 +8,11 @@ export const STAGES=[
 export const SPEEDS={explore:.8,normal:1,challenge:1.2};
 export function create(stage=0,mode='normal',profile=null){
  const c=STAGES[stage];
- const s={stage,mode,c,z:0,x:0,target:0,t:0,runTime:0,jump:0,hp:3,keys:0,score:0,hit:0,lock:null,broken:false,route:null,merge:null,end:null,checkpoint:null,status:'playing',notice:'start',serial:0,events:[],objects:[{z:65,l:c.keys[0],kind:'key'},{z:c.trap+25,l:0,kind:'barrier'}],extraLock:null};return profile?enableInteractions(s,profile):s;
+ const s={stage,mode,c,z:0,x:0,target:0,t:0,runTime:0,jump:0,hp:3,keys:0,score:0,hit:0,lock:null,broken:false,route:null,merge:null,end:null,checkpoint:null,status:'playing',notice:'start',serial:0,events:[],motionCue:null,objects:[{z:65,l:c.keys[0],kind:'key'},{z:c.trap+25,l:0,kind:'barrier'}],extraLock:null};return profile?enableInteractions(s,profile):s;
 }
-function say(s,n){s.notice=n;s.serial++;s.events.push(n)}
+const CUES={key:['reach',.55],bellRung:['point',.65],baitPlaced:['throw',.78],decoyPlaced:['throw',.78],bridgeCrossed:['cheer',.60],broken:['surprised',.65],guardSafe:['cheer',.6],chaseTricked:['cheer',.75],jumped:['land',.32]};
+function say(s,n){s.notice=n;s.serial++;s.events.push(n);if(CUES[n]){const [name,duration]=CUES[n];s.motionCue={name,until:s.t+duration};}}
+export function actionMotion(s){return s.motionCue&&s.t<s.motionCue.until?s.motionCue.name:null}
 export function move(s,d){if(s.status==='playing')s.target=Math.max(-1,Math.min(1,s.target+d))}
 export function lane(s,l){if(s.status==='playing')s.target=Math.max(-1,Math.min(1,Math.round(l)))}
 export function jump(s){if(s.status==='playing'&&s.jump===0)s.jump=.9}
@@ -26,7 +28,7 @@ function route(s){
 }
 export function retry(s){
  if(!s.checkpoint||s.checkpoint.keys<1){const n=create(s.stage,s.mode,s.profile);if(s.plan)setPlan(n,s.plan);return n;}
- const p=s.checkpoint;s.z=p.z;s.x=s.target=0;s.keys=p.keys;s.score=p.score;s.hp=3;s.status='playing';s.hit=0;s.jump=0;s.extraLock=null;
+ const p=s.checkpoint;s.z=p.z;s.x=s.target=0;s.keys=p.keys;s.score=p.score;s.hp=3;s.status='playing';s.hit=0;s.jump=0;s.motionCue=null;s.extraLock=null;
  for(const a of s.objects)if(a.z>p.z)a.done=false;
  say(s,'checkpoint');return s;
 }

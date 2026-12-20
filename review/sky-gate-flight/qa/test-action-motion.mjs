@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {create,tick,interact,actionMotion} from '../castle-engine.mjs';
+import {castleMotion} from '../../shared-avatars/poses.mjs';
+import {bellReady} from '../castle-interactions.mjs';
+import {baitReady,pursuitPose} from '../castle-pursuit.mjs';
+const s=create(1,'normal','adventurer');
+for(let i=0;i<3000&&!bellReady(s);i++)tick(s,.025);
+assert(bellReady(s)&&interact(s,'bell'));assert.equal(actionMotion(s),'point');assert.equal(castleMotion(s,pursuitPose(s).biko),'point');let before=s.t;s.status='retry';tick(s,.05);assert.equal(s.t,before);s.status='playing';for(let i=0;i<35;i++)tick(s,.025);assert.equal(actionMotion(s),null);
+for(let i=0;i<4000&&!baitReady(s)&&s.status==='playing';i++)tick(s,.025);
+assert(baitReady(s));assert(interact(s,'bait'));assert.equal(actionMotion(s),'throw');assert.equal(castleMotion(s,pursuitPose(s).biko),'throw');
+console.log('PASS bell gesture, timed expiry, paused clock, decoy throw, motion selection');
