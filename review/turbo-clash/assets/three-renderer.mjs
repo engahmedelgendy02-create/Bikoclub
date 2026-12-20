@@ -59,13 +59,18 @@ export function createThreeRenderer(canvas,art,{manifestURL=new URL("../../share
   if(startedLoading)return;startedLoading=true;
   try{
    const manifest=await loadManifest(manifestURL);if(dead)return;
-   // At most the selected driver is rigged per race: mobile memory remains bounded.
-   const id=s.player.id,entry=modelEntry(manifest,id),car=cars.find(c=>c.id===id);
-   if(!entry||!car){onAvatarStatus('sprite',id);return}
-   const rig=await loadRig(entry,controller.signal);if(dead){rig.dispose();return}
-   const holder=new Group();holder.position.set(0,.83,.12);holder.scale.setScalar(1.35);holder.add(rig.root);car.g.add(holder);
-   rigs.set(id,rig);if(car.driverSprite)car.driverSprite.visible=false;
-   onAvatarStatus(entry.status,id,rig.stats);
+   // Selected player first, then available opponents. One renderer, sequential
+   // loading, 10 MB declared file budget; unavailable characters keep their own art.
+   let total=0;const ordered=[s.player.id,...cars.map(c=>c.id).filter(id=>id!==s.player.id)];
+   for(const id of ordered){
+    if(dead)return;const entry=modelEntry(manifest,id),car=cars.find(c=>c.id===id),selected=id===s.player.id;
+    if(!entry||!car||total+entry.maxBytes>10_000_000){if(selected)onAvatarStatus('sprite',id);continue}
+    try{const rig=await loadRig(entry,controller.signal);if(dead){rig.dispose();return}
+     const holder=new Group();holder.position.set(0,.83,.12);holder.scale.setScalar(1.35);holder.add(rig.root);car.g.add(holder);
+     total+=entry.maxBytes;rigs.set(id,rig);if(car.driverSprite)car.driverSprite.visible=false;
+     canvas.dataset.rigCount=String(rigs.size);if(selected)onAvatarStatus(entry.status,id,rig.stats);
+    }catch(e){if(selected&&!dead)onAvatarStatus('fallback',id)}
+   }
   }catch(e){if(!dead)onAvatarStatus('fallback',s.player.id)}
  }
 
@@ -83,4 +88,5 @@ export function createThreeRenderer(canvas,art,{manifestURL=new URL("../../share
   const p=s.player,yaw=Math.atan((center(p.z+12)-center(p.z-12))/24);if(cameraMode==='side'||cameraMode==='front'){const side=cameraMode==='side';camera.position.set(-center(p.z)-p.lane+(side?7:0),elevation(p.z)+3.1,p.z+(side?1:7));camera.lookAt(-center(p.z)-p.lane,elevation(p.z)+1.3,p.z)}else{camera.position.set(-center(p.z)-p.lane*.84+Math.sin(yaw)*12,elevation(p.z)+6.6,p.z-Math.cos(yaw)*12);camera.lookAt(-center(p.z)-p.lane*.84-Math.sin(yaw)*27,elevation(p.z)+1.3,p.z+Math.cos(yaw)*27)}renderer.render(scene,camera);
  },dispose(){dead=true;controller.abort();for(const rig of rigs.values())rig.dispose();rigs.clear();const allG=new Set(),allM=new Set(),allT=new Set();scene.traverse(o=>{if(o.geometry)allG.add(o.geometry);for(const m of o.material?(Array.isArray(o.material)?o.material:[o.material]):[]){allM.add(m);if(m.map)allT.add(m.map)}});Object.values(backgrounds).forEach(t=>allT.add(t));allG.forEach(g=>g.dispose());allM.forEach(m=>m.dispose());allT.forEach(t=>t.dispose());renderer.dispose()}};
 }
+
 
