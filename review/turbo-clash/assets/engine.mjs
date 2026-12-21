@@ -1,3 +1,4 @@
+import {makeTokens,pickupRules,tokenValue} from '../../shared-game-store/policy.mjs';
 import {WORLD_RULES,RACER_TACTICS,RACE_TUNING as T,garagePaint} from './tuning.mjs';
 export const RACERS=[
  {id:'biko',name:'Biko',color:'#ffd532',trim:'#1a6fff',portrait:'biko.webp',rear:'biko-back.webp'},
@@ -56,7 +57,9 @@ export function createState(opts={}){
  for(let z=260,i=0;z<target-55;z+=T.hazardSpacing,i++){// Keep enough space from gates so the safe route is always readable.
  if(challenges.some(e=>Math.abs(e.z-z)<36))continue;challenges.push({id:'h'+i,z,lane:[-3,0,3][Math.floor(rng(z+seed+118)*3)],kind:'hazard',resolved:false})}
  challenges.sort((a,b)=>a.z-b.z);
- return {world,mode,profile,driver,racers,player:racers[0],target,pickups,patches:[],time:0,fuel:100,stars:0,badges:0,inventory:'turbo',started:false,done:false,paused:false,steps:0,parcel:mode==='hot'?0:-1,parcelTimer:12,passes:0,pops:0,notice:null,events:[],lastHint:0,rank:3,result:null,seed,paint:garagePaint(opts.paint).id,challenges,effects:[],gatesHit:0,hazardsCleared:0,hazardsHit:0,driftCharge:0,drifting:false,driftBoosts:0,draftCharge:0,draftBoosts:0,prevRank:3,lastLap:1,lapTimes:[],lapStart:0,challengeAnnounced:null,skyLane:null,skyLanes:0,transmission:opts.transmission==='manual'&&opts.profile!=='junior'?'manual':'auto',gear:1,rpm:950,shiftCut:0,lighting:['day','sunset','night'].includes(opts.lighting)?opts.lighting:'day',headlights:false,signal:0,signalSince:0,skids:[],lastSkid:-100};
+ const clubRule=pickupRules(opts.clubRule);
+ if(clubRule?.enabled){const tokens=makeTokens({start:76,end:target-25,rule:clubRule,lanes:[-3.2,0,3.2],seed,avoid:[...pickups,...challenges].map(x=>x.z)});pickups.push(...tokens);pickups.sort((a,b)=>a.z-b.z)}
+ return {world,mode,profile,driver,racers,player:racers[0],target,pickups,clubRule,clubCount:0,patches:[],time:0,fuel:100,stars:0,badges:0,inventory:'turbo',started:false,done:false,paused:false,steps:0,parcel:mode==='hot'?0:-1,parcelTimer:12,passes:0,pops:0,notice:null,events:[],lastHint:0,rank:3,result:null,seed,paint:garagePaint(opts.paint).id,challenges,effects:[],gatesHit:0,hazardsCleared:0,hazardsHit:0,driftCharge:0,drifting:false,driftBoosts:0,draftCharge:0,draftBoosts:0,prevRank:3,lastLap:1,lapTimes:[],lapStart:0,challengeAnnounced:null,skyLane:null,skyLanes:0,transmission:opts.transmission==='manual'&&opts.profile!=='junior'?'manual':'auto',gear:1,rpm:950,shiftCut:0,lighting:['day','sunset','night'].includes(opts.lighting)?opts.lighting:'day',headlights:false,signal:0,signalSince:0,skids:[],lastSkid:-100};
 }
 // Transmission and lighting are simulation state, shared by both renderers.
 export const GEAR_CAPS=[0,.38,.6,.8,1];
@@ -92,7 +95,7 @@ export function useItem(s){
 }
 export function passParcel(s){if(s.mode!=='hot'||s.parcel!==0||s.done)return false;const r=nearest(s,15);if(!r){msg(s,'Get beside a racer to pass the parcel.');return false}s.parcel=r.order;s.parcelTimer=10;s.passes++;emitFX(s,'parcel',r);msg(s,'Parcel passed! Boing!','good');return true}
 export function hint(s){const ch=nearestChallenge(s,90);const t=ch?.kind==='hazard'?WORLD_RULES[s.world.id].hazardTip:ch?.kind==='sky'?'Enter the glowing Sky Lane for a faster alternate path.':ch?.kind==='gate'||ch?.kind==='ramp'?'Aim for the glowing gate or ramp for a free boost.':s.mode==='cops'&&s.badges<5?'Look for the blue badges. Steer into them before the finish.':s.mode==='hot'&&s.parcel===0?'Get close to a racer, then tap PASS!':s.fuel<32?'Collect a green fuel can. Your kart can still finish safely.':s.inventory?'Use your '+ITEMS.find(x=>x.id===s.inventory).name+' when it helps.':'Find a sparkling item box, then choose when to use it.';msg(s,'Biko: '+t);return t}
-function pickup(s,q){q.taken=true;emitFX(s,q.type==='item'?'collect':q.type);if(q.type==='fuel'){s.fuel=clamp(s.fuel+35,0,100);msg(s,'Fuel refilled!','good')}else if(q.type==='star'){s.stars++;msg(s,'Star collected!','good')}else if(q.type==='badge'){s.badges++;msg(s,'Badge '+s.badges+'/5','good')}else if(q.type==='pad'){s.player.boost=2.4;msg(s,'Turbo strip!','good')}else{if(s.inventory){s.stars++;msg(s,'Extra star for your full item slot!','good')}else{s.inventory=q.item;msg(s,ITEMS.find(x=>x.id===q.item).name+' ready!','good')}}}
+function pickup(s,q){q.taken=true;emitFX(s,q.type==='item'?'collect':q.type);if(q.type==='clubcoin'){if(tokenValue(s.clubRule,s.clubCount)<s.clubRule.cap){s.clubCount++;msg(s,'Club token collected!','good');if(tokenValue(s.clubRule,s.clubCount)>=s.clubRule.cap)for(const other of s.pickups)if(other.type==='clubcoin')other.taken=true}return}if(q.type==='fuel'){s.fuel=clamp(s.fuel+35,0,100);msg(s,'Fuel refilled!','good')}else if(q.type==='star'){s.stars++;msg(s,'Star collected!','good')}else if(q.type==='badge'){s.badges++;msg(s,'Badge '+s.badges+'/5','good')}else if(q.type==='pad'){s.player.boost=2.4;msg(s,'Turbo strip!','good')}else{if(s.inventory){s.stars++;msg(s,'Extra star for your full item slot!','good')}else{s.inventory=q.item;msg(s,ITEMS.find(x=>x.id===q.item).name+' ready!','good')}}}
 export function step(s,dt,control={}){
  if(!s.started||s.paused||s.done)return;dt=clamp(dt,0,.065);s.time+=dt;s.steps++;const p=s.player,prev=p.z;
  for(const r of s.racers){for(const k of ['slow','boost','shield','ghost','spin','hop','hit'])r[k]=Math.max(0,r[k]-dt)}
@@ -125,7 +128,7 @@ export function step(s,dt,control={}){
  s.skids=s.skids.filter(k=>s.time-k.time<12&&k.z>p.z-32).slice(-70);
  if(s.skyLane){let ch=s.skyLane,routeLane=turboLane(ch,p.z);p.lane=routeLane+clamp(p.steer*.58,-.58,.58);if(p.z>=ch.end){p.lane=ch.lane;s.skyLane=null;emitFX(s,'gate');msg(s,'Sky lane complete!','good')}}
  s.fuel=clamp(s.fuel-dt*(p.boost>0?1.35:.67)*(control.brake?.6:1),0,100);
- for(const q of s.pickups){if(q.taken||q.z<prev-3||q.z>p.z+2)continue;if(Math.abs(p.lane-q.lane)<(auto>.8?3.15:1.65))pickup(s,q)}
+ for(const q of s.pickups){if(q.taken||q.type==='clubcoin'&&tokenValue(s.clubRule,s.clubCount)>=s.clubRule.cap||q.z<prev-3||q.z>p.z+2)continue;if(Math.abs(p.lane-q.lane)<(auto>.8?3.15:1.65))pickup(s,q)}
  for(const ch of s.challenges){
   if(ch.resolved)continue;
   if(ch.z>p.z+2||ch.z<prev-3)continue;
@@ -160,5 +163,6 @@ export function step(s,dt,control={}){
  }
  let lap=Math.min(s.mode==='race'?2:1,Math.floor(p.z/s.world.length)+1);if(lap>s.lastLap){s.lapTimes.push(s.time-s.lapStart);s.lapStart=s.time;s.lastLap=lap;emitFX(s,'lap');msg(s,'Final lap!','good')}
  s.rank=place(s);if(s.rank<s.prevRank&&s.time>3){emitFX(s,'overtake');msg(s,'Nice overtake! Position '+s.rank,'good')}s.prevRank=s.rank;
- if(p.z>=s.target){p.z=s.target;s.done=true;p.finished=true;p.finishTime=s.time;s.rank=place(s);s.lapTimes.push(s.time-s.lapStart);const missions=progressMission(s).filter(m=>m.value>=m.target).length;const medal=s.mode==='race'?s.rank===1?'Gold':s.rank<=3?'Silver':'Bronze':(s.mode==='cops'?s.badges>=5:s.passes>=1)?'Gold':'Bronze';s.result={rank:s.rank,stars:s.stars,badges:s.badges,passes:s.passes,pops:s.pops,success:s.mode==='cops'?s.badges>=5:s.mode==='hot'?s.passes>=1:s.rank<=3,seconds:Math.round(s.time),medal,missions,gates:s.gatesHit,drifts:s.driftBoosts,clears:s.hazardsCleared,drafts:s.draftBoosts,skyLanes:s.skyLanes,earned:s.stars+missions*3+(medal==='Gold'?5:medal==='Silver'?3:1),lapTimes:s.lapTimes.map(x=>Math.round(x*10)/10)};msg(s,'Finish!','good')}
+ if(p.z>=s.target){p.z=s.target;s.done=true;p.finished=true;p.finishTime=s.time;s.rank=place(s);s.lapTimes.push(s.time-s.lapStart);const missions=progressMission(s).filter(m=>m.value>=m.target).length;const medal=s.mode==='race'?s.rank===1?'Gold':s.rank<=3?'Silver':'Bronze':(s.mode==='cops'?s.badges>=5:s.passes>=1)?'Gold':'Bronze';s.result={rank:s.rank,clubCount:s.clubCount,stars:s.stars,badges:s.badges,passes:s.passes,pops:s.pops,success:s.mode==='cops'?s.badges>=5:s.mode==='hot'?s.passes>=1:s.rank<=3,seconds:Math.round(s.time),medal,missions,gates:s.gatesHit,drifts:s.driftBoosts,clears:s.hazardsCleared,drafts:s.draftBoosts,skyLanes:s.skyLanes,earned:s.stars+missions*3+(medal==='Gold'?5:medal==='Silver'?3:1),lapTimes:s.lapTimes.map(x=>Math.round(x*10)/10)};msg(s,'Finish!','good')}
 }
+

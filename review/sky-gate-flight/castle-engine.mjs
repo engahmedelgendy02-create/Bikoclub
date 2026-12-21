@@ -1,3 +1,4 @@
+import {makeTokens,pickupRules,tokenValue} from '../shared-game-store/policy.mjs';
 import {pursuitTick,bait,dash,peek,awardCharge} from './castle-pursuit.mjs';
 import {enableInteractions,ring,decoy,crossBridge,bridgeTick,weather,initRoom,roomUse} from './castle-interactions.mjs';
 export const STAGES=[
@@ -8,7 +9,7 @@ export const STAGES=[
 export const SPEEDS={explore:.8,normal:1,challenge:1.2};
 export function create(stage=0,mode='normal',profile=null){
  const c=STAGES[stage];
- const s={stage,mode,c,z:0,x:0,target:0,t:0,runTime:0,jump:0,hp:3,keys:0,score:0,hit:0,lock:null,broken:false,route:null,merge:null,end:null,checkpoint:null,status:'playing',notice:'start',serial:0,events:[],motionCue:null,objects:[{z:65,l:c.keys[0],kind:'key'},{z:c.trap+25,l:0,kind:'barrier'}],extraLock:null};return profile?enableInteractions(s,profile):s;
+ const s={stage,mode,c,z:0,x:0,target:0,t:0,runTime:0,jump:0,hp:3,keys:0,score:0,hit:0,lock:null,broken:false,route:null,merge:null,end:null,checkpoint:null,status:'playing',notice:'start',serial:0,events:[],motionCue:null,clubRule:null,clubCount:0,clubTokens:[],objects:[{z:65,l:c.keys[0],kind:'key'},{z:c.trap+25,l:0,kind:'barrier'}],extraLock:null};return profile?enableInteractions(s,profile):s;
 }
 const CUES={key:['reach',.55],bellRung:['point',.65],baitPlaced:['throw',.78],decoyPlaced:['throw',.78],bridgeCrossed:['cheer',.60],broken:['surprised',.65],guardSafe:['cheer',.6],chaseTricked:['cheer',.75],jumped:['land',.32]};
 function say(s,n){s.notice=n;s.serial++;s.events.push(n);if(CUES[n]){const [name,duration]=CUES[n];s.motionCue={name,until:s.t+duration};}}
@@ -17,6 +18,11 @@ export function move(s,d){if(s.status==='playing')s.target=Math.max(-1,Math.min(
 export function lane(s,l){if(s.status==='playing')s.target=Math.max(-1,Math.min(1,Math.round(l)))}
 export function jump(s){if(s.status==='playing'&&s.jump===0)s.jump=.9}
 function hurt(s){s.hit=.6;if(s.mode!=='explore'){s.hp--;if(!s.hp)s.status='retry'}say(s,'hit')}
+export function configureTokens(s,rule,symbol='B'){
+ s.clubRule=pickupRules(rule);s.clubSymbol=symbol;s.clubCount=0;
+ s.clubTokens=makeTokens({start:35,end:s.c.fork-15,rule:s.clubRule,lanes:[-1,0,1],seed:s.stage,avoid:[65,s.c.trap,s.c.trap+25]});
+ return s;
+}
 function route(s){
  s.route=s.broken&&s.x<-.43?'short':'long';s.merge=s.c.fork+s.c[s.route];s.end=s.merge+115;
  if(s.rules)s.bridge={z:s.merge-17,waiting:false,crossed:false,phase:-Math.PI/2};
@@ -24,6 +30,7 @@ function route(s){
  if(s.stage>=1)s.objects.push({z:s.c.fork+76,l:0,kind:'log'});
  if(s.stage>=1&&(!s.rules||s.rules.guard)&&!s.chase?.tricked)s.objects.push({z:s.c.fork+64,l:s.c.keys[1]===1?-1:1,kind:'guard'});
  if(s.mode==='challenge')s.objects.push({z:s.merge+75,l:0,kind:'log'});
+ if(s.clubRule?.enabled&&tokenValue(s.clubRule,s.clubCount)<s.clubRule.cap){const append=makeTokens({start:s.c.fork+24,end:s.end-20,rule:s.clubRule,lanes:[-1,0,1],seed:s.stage+1,avoid:[...s.objects.map(a=>a.z),s.bridge?.z??-100]});s.clubTokens.push(...append.map(t=>({...t,id:'route-'+t.id})))}
  say(s,s.route);
 }
 export function retry(s){
@@ -47,6 +54,7 @@ export function tick(s,dt){
  if(a.kind==='key'){s.keys++;s.score+=250;awardCharge(s);say(s,'key')}else if(a.kind==='barrier'){hurt(s)}else if(a.kind==='guard'){if(s.mode!=='explore'&&s.keys>0){s.keys--;say(s,'stolen')}else say(s,'guardSafe')}else if(s.jump<.12||s.jump>.8){hurt(s)}else {s.score+=40;say(s,'jumped')}
  if(s.status!=='playing')return;
  }
+ for(const q of s.clubTokens){if(q.taken||!cross(q.z)||!s.clubRule?.enabled||tokenValue(s.clubRule,s.clubCount)>=s.clubRule.cap)continue;if(Math.abs(s.x-q.lane)<.5){q.taken=true;s.clubCount++;say(s,'clubCoin');if(tokenValue(s.clubRule,s.clubCount)>=s.clubRule.cap)for(const other of s.clubTokens)other.taken=true}}
  const pursuitEvent=pursuitTick(s,dt,old);if(pursuitEvent){if(pursuitEvent==='chaseTricked'){for(const a of s.objects)if(a.kind==='guard')a.done=true}say(s,pursuitEvent)}
  if(s.bridge&&!s.bridge.crossed&&cross(s.bridge.z-12)){s.bridge.waiting=true;say(s,'bridgeWait')}
  if(s.merge&&cross(s.merge)){s.checkpoint={z:s.merge,keys:s.keys,score:s.score};say(s,'checkpoint')}
@@ -85,3 +93,4 @@ export function interact(s,action){
  if(action==='room'&&s.status==='rescue'&&s.room){const r=roomUse(s);if(r==='rescued')s.status='won';say(s,r);return ['rescued','leverHeld'].includes(r)}
  return false;
 }
+

@@ -113,10 +113,11 @@ export function draw(g,W,H,s,img,time=s.t,lang="ar",camera={}){
  }
  if(s.flag&&!s.route){const fx=W*.69,fy=H*.30;character("biki",img.biki,fx,fy,projectedCharacterHeight("biki",W,.62),"wave");line([[fx+W*.08,fy],[fx+W*.08,fy-W*.13]],'#fff1bd',2);poly([[fx+W*.08,fy-W*.13],[fx+W*.19,fy-W*.11+Math.sin(t*8)*3],[fx+W*.08,fy-W*.08]],s.flag==='left'?'#72e2a4':'#ffbb67')}
  if(s.rules&&s.z>=c.trap-88&&s.z<c.trap-48){let [x,y,k]=P(c.trap-38,0);ellipse(x,y-W*k*.17,W*k*.038,W*k*.055,s.bellUsed?'#fff5b0':'#eab34c');ellipse(x,y-W*k*.12,W*k*.053,W*k*.016,'#ffe09b');}
- const objects=[...s.objects].sort((a,b)=>b.z-a.z);
+ const objects=[...s.objects,...(s.clubTokens||[]).filter(q=>!q.taken).map(q=>({z:q.z,l:q.lane,kind:'clubcoin'}))].sort((a,b)=>b.z-a.z);
  for(const a of objects){if(a.done||!visible(a.z)||a.kind==='guard'&&s.chase?.active||a.kind==='barrier'&&s.broken)continue;let [x,y,k]=P(a.z,a.l);const u=W*k;
   ellipse(x,y,u*.075,u*.02,'#13303366');
-  if(a.kind==='key'){g.save();g.translate(x,y-u*.14+Math.sin(t*4+a.z)*u*.022);g.rotate(Math.sin(t*2)*.35);g.strokeStyle='#ffde66';g.lineWidth=Math.max(1,u*.016);g.shadowColor='#ffb500';g.shadowBlur=12*k;g.beginPath();g.arc(0,-u*.035,u*.028,0,TAU);g.stroke();line([[0,-u*.006],[0,u*.07],[u*.027,u*.07]],'#ffd65c',Math.max(1,u*.018));g.restore()}
+  if(a.kind==='clubcoin'){const yy=y-u*.13+Math.sin(t*4+a.z)*u*.012,rx=u*.044*(.72+.28*Math.abs(Math.cos(t*3+a.z))),ry=u*.05;ellipse(x,yy,rx,ry,'#bf8528');ellipse(x,yy,rx*.83,ry*.84,'#ffd561');ellipse(x,yy,rx*.61,ry*.65,'#ffe6a2');label(x,yy+ry*.38,s.clubSymbol||'B',Math.max(6,ry*1.12),'#7b4c19')}
+  else if(a.kind==='key'){g.save();g.translate(x,y-u*.14+Math.sin(t*4+a.z)*u*.022);g.rotate(Math.sin(t*2)*.35);g.strokeStyle='#ffde66';g.lineWidth=Math.max(1,u*.016);g.shadowColor='#ffb500';g.shadowBlur=12*k;g.beginPath();g.arc(0,-u*.035,u*.028,0,TAU);g.stroke();line([[0,-u*.006],[0,u*.07],[u*.027,u*.07]],'#ffd65c',Math.max(1,u*.018));g.restore()}
   else if(a.kind==='guard'){character("biso",img.biso,x,y,projectedCharacterHeight("biso",W,k),"wait",0,Math.sin(t*7)*.08);ellipse(x,y,W*k*.08,W*k*.025,'#ffd54b63');if(a.decoy){ellipse(x+W*k*.13,y-W*k*.10,W*k*.03,W*k*.03,'#ffe079');line([[x+W*k*.13,y-W*k*.10],[x+W*k*.18,y-W*k*.04]],'#ffd465',3*k)}}
   else if(a.kind==='log'){poly([[x-u*.105,y],[x+u*.105,y],[x+u*.095,y-u*.05],[x-u*.095,y-u*.05]],'#764629');line([[x-u*.082,y-u*.027],[x+u*.082,y-u*.027]],'#d2a16b',Math.max(1,3*k))}
   else {const h=u*.14;for(let j=-1;j<=1;j++){g.fillStyle='#7b492d';g.fillRect(x+j*u*.07-u*.035,y-h,u*.068,h);line([[x+j*u*.07-u*.025,y-h*.7],[x+j*u*.07+u*.025,y-h*.7]],'#d9aa65',2*k)}if(!s.chase)character("biso",img.biso,x,y-h*.75,projectedCharacterHeight("biso",W,k),"idle",0,Math.sin(t*3)*.04)}
@@ -140,4 +141,5 @@ export function draw(g,W,H,s,img,time=s.t,lang="ar",camera={}){
  if(pose.biso.visible){const p=s.chase,gap=p.gap,[px,py]=P(s.z-Math.min(18,gap*.5),p.x),h=projectedCharacterHeight("biso",W,.68+.22*(1-Math.min(1,gap/52)));ellipse(px,py,h*.35,h*.07,'#10263c55');character("biso",img.bisoRear??img.biso,px,py-(p.dazed>0?0:Math.abs(Math.sin(t*13))*4),h,p.dazed>0?"stumble":"run",Math.PI,p.dazed>0?-.22:Math.sin(t*12)*.08);if(p.dazed>0){for(let j=0;j<3;j++){const xx=px+Math.cos(t*4+j*2.1)*h*.33,yy=py-h+Math.sin(t*4+j*2.1)*h*.09;ellipse(xx,yy,3,3,'#ffe577')}}}
  g.restore();
 }
+
 

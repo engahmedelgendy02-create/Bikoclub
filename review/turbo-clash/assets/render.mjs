@@ -106,6 +106,7 @@ export function makeRenderer(c,art){
  }
  function drawPickup(s,q){
  let p=proj(center(q.z)+q.lane,elevation(q.z)+.75,q.z);if(!p||p.k<1.5)return;let k=p.k,base=proj(center(q.z)+q.lane,elevation(q.z),q.z);if(!base)return;
+ if(q.type==='clubcoin'){g.save();g.translate(p.x,p.y);const rx=k*.42*(.65+.35*Math.abs(Math.cos(s.time*3+q.z)));oval(0,0,rx,k*.49,'#bb7a1c');oval(0,-k*.025,rx*.87,k*.43,'#ffd15b');oval(0,-k*.025,rx*.68,k*.32,'#ffe8a3');text(s.clubSymbol||'B',0,k*.14,k*.43,'#6a4418');g.restore();return}
  if(q.type==='pad'){path([{x:base.x-k*.85,y:base.y},{x:base.x+k*.85,y:base.y},{x:base.x+k*.55,y:base.y-k*.38},{x:base.x-k*.55,y:base.y-k*.38}],'#4fe8ff');return}
  oval(base.x,base.y,k*.55,k*.15,'#080e3338');let bob=Math.sin(s.time*4+q.z)*k*.13;p.y+=bob;
  let col=q.type==='fuel'?'#31cf99':q.type==='badge'?'#53bdff':q.type==='star'?'#ffcf46':'#b37bff';
@@ -218,3 +219,4 @@ export function makeRenderer(c,art){
  if(s.player.boost>0){g.strokeStyle='#f7ffff75';g.lineWidth=2;for(let i=0;i<12;i++){let side=i%2?-1:1,x=w/2+side*(w*.35+rnd(i)*w*.15),y=h*.4+rnd(i+Math.floor(s.time*11))*h*.5;g.beginPath();g.moveTo(x,y);g.lineTo(x+side*w*.11,y+h*.11);g.stroke()}}
  }};
 }
+

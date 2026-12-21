@@ -1,0 +1,9 @@
+const {createCanvas,loadImage}=require('@napi-rs/canvas'),path=require('node:path'),fs=require('node:fs'),assert=require('node:assert/strict');
+(async()=>{
+ const root=path.resolve(__dirname,'..'),assets=path.resolve(process.env.BIKO_ART_ROOT||root),out=process.env.BIKO_RENDER_OUT||__dirname;
+ const {DEFAULT_POLICY}=await import('./policy.mjs'),{createState,start,step}=await import('../turbo-clash/assets/engine.mjs'),{createArt,makeRenderer}=await import('../turbo-clash/assets/render.mjs');
+ const art=await createArt(n=>loadImage(path.join(assets,'turbo-clash/assets',n))),s=createState({world:'coast',profile:'explorer',seed:1,clubRule:DEFAULT_POLICY.pickup.turbo});
+ start(s);const q=s.pickups.find(q=>q.type==='clubcoin');assert(q);for(let i=0;i<3000&&s.player.z<q.z-16;i++)step(s,.025,{steer:Math.max(-1,Math.min(1,(q.lane-s.player.lane)*.6))});assert(s.player.z<q.z&&!q.taken);const c=createCanvas(390,680);makeRenderer(c,art).draw(s);fs.writeFileSync(path.join(out,'BIKO_Turbo_Currency_Render.jpg'),c.toBuffer('image/jpeg',92));console.log('Turbo live token approach',q.z,s.player.z);
+ const {create,configureTokens,tick}=await import('../sky-gate-flight/castle-engine.mjs'),{draw}=await import('../sky-gate-flight/castle-renderer.mjs');const castle=configureTokens(create(0,'normal','explorer'),DEFAULT_POLICY.pickup.castle),q2=castle.clubTokens[0];assert(q2);const img={};for(const [k,v] of Object.entries({biko:'biko-rear',castle:'castle',biso:'biso',bisoRear:'biso-rear',koko:'koko',biki:'biki'}))img[k]=await loadImage(path.join(assets,'sky-gate-flight',v+'.webp'));
+ castle.target=q2.lane;while(castle.z<q2.z-16)tick(castle,.025);assert(!q2.taken);const cc=createCanvas(390,680);draw(cc.getContext('2d'),390,680,castle,img,castle.t,'ar');fs.writeFileSync(path.join(out,'BIKO_Castle_Currency_Render.jpg'),cc.toBuffer('image/jpeg',92));console.log('Castle live token approach',q2.z,castle.z);
+})().catch(e=>{console.error(e);process.exitCode=1});

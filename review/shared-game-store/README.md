@@ -77,3 +77,53 @@ Both existing games' engine and rendering-contract regression tests retained.
 No actual browser/mobile/WebGL verification: existing environment lacks
 a working browser executable. Verify at 320–430 px, including touch,
 modal focus, RTL and active helper placement, before launch.
+
+
+## V2 — editable currency and review ledger
+
+Open `review/shared-game-store/admin.html` on the **same local preview
+origin** as both games. This is a review console, not a protected Super Admin.
+The provisional identity is “Biko Coins / عملات بيكو”, glyph B; change both
+localized names and glyph without editing code. Configure enabled/disabled
+pickup generation per game, spacing in game-world units, unit value, capped
+pickup reward per completed run, base completion/new mastery reward, stage
+thresholds, 11 item prices, one-time video/story/puzzle reward and parent
+gift cap. Invalid settings (including unreachable stages) cannot publish.
+Settings apply to new attempts, not an active run. The game still uses the
+original keys/items/points; a separate gold club token is collision-collected
+on the real road in both engines. Two-dimensional tokens show the editable
+glyph; the optional Three mesh is a gold medallion without a custom glyph.
+Token earnings become spendable upon qualifying completion only, capped by
+policy. If the attempt fails/aborts, it does not credit pickup rewards.
+Mastery stars remain separate and cannot be purchased or spent.
+
+The shop displays one named currency total, with separate earned and
+parent-gift provenance. Earned balance buys gameplay items; cosmetics may
+use either provenance (gift first). Parent gift simulation is only on the
+explicit owner-review console, not the child store. No payment or supplier
+calls; no prompts for children to buy money. The activity simulator emits
+synthetic events only. Real episode/story/puzzle verification is not wired.
+
+`ledger.mjs` is a self-contained Node 24 SQLite **internal server contract**:
+persistent per-child accounts, bound parent, role-checked operations,
+permanent unique event IDs, atomic balance/entitlement updates and audit
+deltas, revision-checked administrator policies. It accepts principals
+ONLY from a future trusted authentication layer and rewards ONLY from a
+trusted game/content/gift verifier. This is not an HTTP endpoint and isn't
+connected to localStorage/game clients; never trust a frontend supplied role,
+proof or payment status. Gift verifier must validate a parent-authorized
+settled payment if that feature is later approved. Server wallet and local
+preview are explicitly separate. Physical goods, parental purchase approval,
+session/API, server result/content verification, rate/spend limits and
+production DB migration remain integration gates. No actual money.
+
+Verification:
+- `node --test review/shared-game-store/test*.mjs`: 24 passed (14 V1,
+  6 V2 policy/pickup/content tests, 4 persistent ledger tests).
+- Legacy engine regression: Turbo 65 baseline +37 V2 +8 driving; Castle
+  existing engine scenarios, 1 action-motion, 4 render-scale tests.
+- `BIKO_RENDER_OUT=/tmp NODE_PATH=... node review/shared-game-store/render-tokens.cjs`
+  renders live engine coin approaches using the existing art at 390×680;
+  optional BIKO_ART_ROOT points at local approved-art directory.
+- WebGL and real phone/browser/RTL layout remain **unverified** because
+  Chromium executable is unavailable. No deployment.
